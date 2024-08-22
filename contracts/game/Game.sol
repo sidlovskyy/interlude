@@ -647,8 +647,20 @@ contract Game is IGame {
     /// @param adventurerId A adventurerId representing the unique ID of the adventurer.
     /// @param name A string representing the new name of the adventurer.
     function updateAdventurerName(uint256 adventurerId, bytes32 name) external {
+        // verify caller owns adventurer
         _assertOwnership(adventurerId);
+
+        // load adventurer (save gas by not loading boosts)
+        AdventurerLib.Adventurer memory adventurer = _loadAdventurerNoBoosts(adventurerId);
+
+        // no name changes for dead or expired adventurers
+        _assertNotDead(adventurer);
+        if (_isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
+
+        // emit updated name event
         _adventurerName[adventurerId] = name;
+
+        // emit updated name event
         emit IGameEvents.UpdatedAdventurerName(adventurerId, name);
     }
 

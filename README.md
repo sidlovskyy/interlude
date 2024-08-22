@@ -14,7 +14,7 @@ npx hardhat ignition deploy ./ignition/modules/Lock.ts
 
 Projects is based on:
 
-https://github.com/Provable-Games/loot-survivor/tree/3aaf0bab401b40c805fea5f9a0facf4f64dbbee2
+https://github.com/Provable-Games/loot-survivor/commit/06ffc9168d089f0368adbacaf237a3f9ac3e24f9
 
 commit.
 
