@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
+import "../Types.sol";
+
 import "../loot/LootConstants.sol";
 
 library ItemLib {
@@ -9,22 +11,17 @@ library ItemLib {
     uint16 internal constant MAX_PACKABLE_XP = 511;
     uint16 internal constant MAX_ITEM_XP = 400;
 
-    struct Item {
-        uint8 id;
-        uint16 xp;
-    }
-
     /// @notice creates a new Item with the given id
     /// @param itemId the id of the item
     /// @return the new Item
-    function newItem(uint8 itemId) external pure returns (Item memory) {
-        return Item(itemId, 0);
+    function newItem(uint8 itemId) external pure returns (Types.Item memory) {
+        return Types.Item(itemId, 0);
     }
 
     /// @notice checks if the item is a jewelery
     /// @param item the Item to check
     /// @return bool: true if the item is a jewelery, false otherwise
-    function isJewelry(Item memory item) external pure returns (bool) {
+    function isJewelry(Types.Item memory item) external pure returns (bool) {
         return (item.id == ItemId.BronzeRing ||
             item.id == ItemId.SilverRing ||
             item.id == ItemId.GoldRing ||
@@ -39,7 +36,7 @@ library ItemLib {
     /// @param item: the Item to increase the xp of
     /// @param amount: the amount to increase the xp by
     function increaseXp(
-        Item memory item,
+        Types.Item memory item,
         uint16 amount
     ) external pure returns (uint8 previousLevel, uint8 newLevel) {
         previousLevel = getGreatness(item);
@@ -54,7 +51,7 @@ library ItemLib {
     /// @notice gets the greatness of an item
     /// @param item the Item to get the greatness of
     /// @return uint8: the greatness of the item
-    function getGreatness(Item memory item) public pure returns (uint8) {
+    function getGreatness(Types.Item memory item) public pure returns (uint8) {
         if (item.xp == 0) {
             return 1;
         } else {

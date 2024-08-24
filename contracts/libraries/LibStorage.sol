@@ -1,8 +1,31 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity ^0.8.0;
 
+import { Types } from "./Types.sol";
+
 struct GameStorage {
-    uint256 gameCount;
+    mapping(uint256 => Types.Adventurer) _adventurers;
+    mapping(uint256 => Types.AdventurerMetadata) _adventurerMeta;
+    mapping(uint256 => bytes32) _adventurerName;
+    mapping(uint256 => bytes32) _adventurerObituary;
+    mapping(uint256 => Types.Bag) _bags;
+    address _collectibleBeasts;
+    address _dao;
+    address _pgAddress;
+    uint256 _gameCount;
+    uint64 _genesisBlock;
+    uint64 _genesisTimestamp;
+    Types.Leaderboard _leaderboard;
+    address _lords;
+    address _ethAddress;
+    uint128 _costToPlay;
+    uint64 _terminalTimestamp;
+    address _randomnessContractAddress;
+    address _oracleAddress;
+    address _defaultRenderer;
+    mapping(uint256 => address) _customRenderer;
+    mapping(uint256 => uint128) _playerVrfAllowance;
+    address erc721;
 }
 
 struct GameConstants {

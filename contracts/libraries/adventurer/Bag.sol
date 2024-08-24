@@ -1,57 +1,39 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
+import "../Types.sol";
+
 import "./Item.sol";
+
 import "../loot/LootConstants.sol";
 
 library BagLib {
-    using ItemLib for ItemLib.Item;
+    using ItemLib for Types.Item;
 
     error ItemNotInBagError();
     error BagIsFullError();
     error ItemIdCannotBeZeroError();
 
-    // Bag is used for storing gear not equipped to the adventurer
-    // Bag is a fixed at 15 items to fit in a felt252
-    struct Bag {
-        ItemLib.Item item1;
-        ItemLib.Item item2;
-        ItemLib.Item item3;
-        ItemLib.Item item4;
-        ItemLib.Item item5;
-        ItemLib.Item item6;
-        ItemLib.Item item7;
-        ItemLib.Item item8;
-        ItemLib.Item item9;
-        ItemLib.Item item10;
-        ItemLib.Item item11;
-        ItemLib.Item item12;
-        ItemLib.Item item13;
-        ItemLib.Item item14;
-        ItemLib.Item item15;
-        bool mutated;
-    }
-
     // @notice Creates a new instance of the Bag
     // @return The instance of the Bag
-    function newBag() public pure returns (Bag memory) {
+    function newBag() public pure returns (Types.Bag memory) {
         return
-            Bag({
-                item1: ItemLib.Item(0, 0),
-                item2: ItemLib.Item(0, 0),
-                item3: ItemLib.Item(0, 0),
-                item4: ItemLib.Item(0, 0),
-                item5: ItemLib.Item(0, 0),
-                item6: ItemLib.Item(0, 0),
-                item7: ItemLib.Item(0, 0),
-                item8: ItemLib.Item(0, 0),
-                item9: ItemLib.Item(0, 0),
-                item10: ItemLib.Item(0, 0),
-                item11: ItemLib.Item(0, 0),
-                item12: ItemLib.Item(0, 0),
-                item13: ItemLib.Item(0, 0),
-                item14: ItemLib.Item(0, 0),
-                item15: ItemLib.Item(0, 0),
+            Types.Bag({
+                item1: Types.Item(0, 0),
+                item2: Types.Item(0, 0),
+                item3: Types.Item(0, 0),
+                item4: Types.Item(0, 0),
+                item5: Types.Item(0, 0),
+                item6: Types.Item(0, 0),
+                item7: Types.Item(0, 0),
+                item8: Types.Item(0, 0),
+                item9: Types.Item(0, 0),
+                item10: Types.Item(0, 0),
+                item11: Types.Item(0, 0),
+                item12: Types.Item(0, 0),
+                item13: Types.Item(0, 0),
+                item14: Types.Item(0, 0),
+                item15: Types.Item(0, 0),
                 mutated: false
             });
     }
@@ -62,9 +44,9 @@ library BagLib {
     // @param itemId The id of the item to be retrieved
     // @return The item from the bag with the specified id
     function getItem(
-        BagLib.Bag memory bag,
+        Types.Bag memory bag,
         uint8 itemId
-    ) public pure returns (ItemLib.Item memory) {
+    ) public pure returns (Types.Item memory) {
         if (bag.item1.id == itemId) {
             return bag.item1;
         } else if (bag.item2.id == itemId) {
@@ -105,8 +87,8 @@ library BagLib {
     // @param adventurer The instance of the Adventurer
     // @param itemId The id of the item to be added
     // TODO: Adventurer is removed from parameters here
-    function addNewItem(BagLib.Bag memory bag, uint8 itemId) external pure {
-        ItemLib.Item memory item = ItemLib.newItem(itemId);
+    function addNewItem(Types.Bag memory bag, uint8 itemId) external pure {
+        Types.Item memory item = ItemLib.newItem(itemId);
         addItem(bag, item);
     }
 
@@ -114,7 +96,7 @@ library BagLib {
     // @dev If the bag is full, it throws an error
     // @param self The instance of the Bag
     // @param item The item to be added to the bag
-    function addItem(BagLib.Bag memory bag, ItemLib.Item memory item) public pure {
+    function addItem(Types.Bag memory bag, Types.Item memory item) public pure {
         if (item.id == 0) revert ItemIdCannotBeZeroError();
 
         if (bag.item1.id == 0) {
@@ -160,10 +142,10 @@ library BagLib {
     // @param itemId The id of the item to be removed
     // @return The item that was removed from the bag
     function removeItem(
-        Bag memory bag,
+        Types.Bag memory bag,
         uint8 itemId
-    ) external pure returns (ItemLib.Item memory) {
-        ItemLib.Item memory removedItem = getItem(bag, itemId);
+    ) external pure returns (Types.Item memory) {
+        Types.Item memory removedItem = getItem(bag, itemId);
 
         if (bag.item1.id == itemId) {
             bag.item1.id = 0;
@@ -225,7 +207,7 @@ library BagLib {
     // @dev A bag is considered full if all item slots are occupied (id of the item is non-zero)
     // @param self The instance of the Bag
     // @return A boolean value indicating whether the bag is full
-    function isFull(Bag memory bag) public pure returns (bool) {
+    function isFull(Types.Bag memory bag) public pure returns (bool) {
         return (bag.item1.id != 0 &&
             bag.item2.id != 0 &&
             bag.item3.id != 0 &&
@@ -248,9 +230,9 @@ library BagLib {
     // @param item The id of the item to search for
     // @return A bool indicating whether the item is present in the bag
     function contains(
-        Bag memory bag,
+        Types.Bag memory bag,
         uint8 itemId
-    ) external pure returns (bool, ItemLib.Item memory) {
+    ) external pure returns (bool, Types.Item memory) {
         if (itemId == 0) revert ItemIdCannotBeZeroError();
         if (bag.item1.id == itemId) {
             return (true, bag.item1);
@@ -283,7 +265,7 @@ library BagLib {
         } else if (bag.item15.id == itemId) {
             return (true, bag.item15);
         } else {
-            return (false, ItemLib.Item(0, 0));
+            return (false, Types.Item(0, 0));
         }
     }
 
@@ -291,9 +273,9 @@ library BagLib {
     // @param self The instance of the Bag
     // @return An array of all the jewelry items in the bag
     function getJewelry(
-        Bag memory bag
-    ) public pure returns (ItemLib.Item[] memory) {
-        ItemLib.Item[] memory jewelry = new ItemLib.Item[](15);
+        Types.Bag memory bag
+    ) public pure returns (Types.Item[] memory) {
+        Types.Item[] memory jewelry = new Types.Item[](15);
         uint8 count = 0;
 
         if (bag.item1.isJewelry()) jewelry[count++] = bag.item1;
@@ -312,7 +294,7 @@ library BagLib {
         if (bag.item14.isJewelry()) jewelry[count++] = bag.item14;
         if (bag.item15.isJewelry()) jewelry[count++] = bag.item15;
 
-        ItemLib.Item[] memory result = new ItemLib.Item[](count);
+        Types.Item[] memory result = new Types.Item[](count);
         for (uint8 i = 0; i < count; i++) {
             result[i] = jewelry[i];
         }
@@ -322,8 +304,8 @@ library BagLib {
     // @notice Gets the total greatness of all jewelry items in the bag
     // @param self The instance of the Bag
     // @return The total greatness of all jewelry items in the bag
-    function getJewelryGreatness(Bag memory bag) external pure returns (uint8) {
-        ItemLib.Item[] memory jewelry = getJewelry(bag);
+    function getJewelryGreatness(Types.Bag memory bag) external pure returns (uint8) {
+        Types.Item[] memory jewelry = getJewelry(bag);
         uint8 totalGreatness = 0;
         for (uint8 i = 0; i < jewelry.length; i++) {
             totalGreatness += jewelry[i].getGreatness();
@@ -334,7 +316,7 @@ library BagLib {
     // @notice checks if the bag has any items with specials.
     // @param self The Bag to check for specials.
     // @return Returns true if bag has specials, false otherwise.
-    function hasSpecials(Bag memory bag) external pure returns (bool) {
+    function hasSpecials(Types.Bag memory bag) external pure returns (bool) {
         return
             (bag.item1.getGreatness() >=
                 LootSettings.SUFFIX_UNLOCK_GREATNESS) ||

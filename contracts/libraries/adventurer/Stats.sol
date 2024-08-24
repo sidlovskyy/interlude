@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
+import "../Types.sol";
+
 import "../loot/LootConstants.sol";
 
 library StatsLib {
@@ -16,21 +18,11 @@ library StatsLib {
     uint256 internal constant TWO_POW_20 = 0x100000;
     uint256 internal constant TWO_POW_25 = 0x2000000;
 
-    struct Stats {
-        uint8 strength;
-        uint8 dexterity;
-        uint8 vitality;
-        uint8 intelligence;
-        uint8 wisdom;
-        uint8 charisma;
-        uint8 luck; // dynamically generated, not stored
-    }
-
     /// @notice Creates a new Stats instance with all stats set to 0.
     /// @return A new Stats instance with all stats set to 0.
-    function newStats() external pure returns (Stats memory) {
+    function newStats() external pure returns (Types.Stats memory) {
         return
-            Stats({
+            Types.Stats({
                 strength: 0,
                 dexterity: 0,
                 vitality: 0,
@@ -44,7 +36,7 @@ library StatsLib {
     /// @notice applies stat boosts to adventurer
     /// @param self The Adventurer to apply stat boosts to.
     /// @param stats The stat boosts to apply to the adventurer.
-    function applyStats(Stats memory self, Stats memory stats) external pure {
+    function applyStats(Types.Stats memory self, Types.Stats memory stats) external pure {
         self.strength += stats.strength;
         self.dexterity += stats.dexterity;
         self.vitality += stats.vitality;
@@ -56,7 +48,7 @@ library StatsLib {
     /// @notice removes stat boosts from adventurer
     /// @param self The Stats to remove stat boosts from.
     /// @param stats The stat boosts to remove from the adventurer.
-    function removeStats(Stats memory self, Stats memory stats) external pure {
+    function removeStats(Types.Stats memory self, Types.Stats memory stats) external pure {
         self.strength -= stats.strength;
         self.dexterity -= stats.dexterity;
         self.vitality -= stats.vitality;
@@ -88,7 +80,7 @@ library StatsLib {
     //
     // @param self A mutable reference to the Adventurer Stats on which the function operates.
     // @param suffix A uint8 value representing the suffix tied to the attribute enhancement.
-    function applySuffixBoost(Stats memory self, uint8 suffix) public pure {
+    function applySuffixBoost(Types.Stats memory self, uint8 suffix) public pure {
         if (suffix == ItemSuffix.of_Power) {
             self.strength += 3;
         } else if (suffix == ItemSuffix.of_Giant) {
@@ -140,7 +132,7 @@ library StatsLib {
     /// @notice removes stat boosts from adventurer
     /// @param self The Stats to remove stat boosts from.
     /// @param suffix The suffix to remove from the adventurer's stats.
-    function removeSuffixBoost(Stats memory self, uint8 suffix) external pure {
+    function removeSuffixBoost(Types.Stats memory self, uint8 suffix) external pure {
         if (suffix == ItemSuffix.of_Power) {
             self.strength -= 3;
         } else if (suffix == ItemSuffix.of_Giant) {
@@ -192,7 +184,7 @@ library StatsLib {
     /// @notice Generates starting stats for the Adventurer.
     /// @param seed The seed to generate the stats from.
     /// @return The starting stats.
-    function generateStartingStats(uint64 seed) external pure returns (Stats memory) {
+    function generateStartingStats(uint64 seed) external pure returns (Types.Stats memory) {
         uint64 entropy;
         uint8 stat1;
         uint8 stat2;
@@ -214,7 +206,7 @@ library StatsLib {
         (entropy, stat8) = uint64SafeDivMod(entropy, SIX_NZ);
         (, stat9) = uint64SafeDivMod(entropy, SIX_NZ);
 
-        Stats memory stats = Stats(0, 0, 0, 0, 0, 0, 0);
+        Types.Stats memory stats = Types.Stats(0, 0, 0, 0, 0, 0, 0);
 
         applyStat(stats, stat1);
         applyStat(stats, stat2);
@@ -232,7 +224,7 @@ library StatsLib {
     /// @notice applies a stat to the adventurer
     /// @param self The Stats to apply the stat to.
     /// @param stat The stat to apply.
-    function applyStat(Stats memory self, uint8 stat) public pure {
+    function applyStat(Types.Stats memory self, uint8 stat) public pure {
         if (stat == 0) {
             self.strength += 1;
         } else if (stat == 1) {

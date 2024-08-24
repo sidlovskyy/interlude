@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import "../LootTypes.sol";
+import "../../Types.sol";
 import "../LootConstants.sol";
-import "../../combat/CombatTypes.sol";
 
 library ItemUtils {
     function isNecklace(uint8 id) public pure returns (bool) {
@@ -62,412 +61,412 @@ library ItemUtils {
         return id > ItemId.LeatherGloves;
     }
 
-    function getPendant() public pure returns (Loot memory) {
-        return Loot(ItemId.Pendant, Tier.T1, ItemType.Necklace, Slot.Neck);
+    function getPendant() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Pendant, Types.Tier.T1, Types.ItemType.Necklace, Types.Slot.Neck);
     }
 
-    function getNecklace() public pure returns (Loot memory) {
-        return Loot(ItemId.Necklace, Tier.T1, ItemType.Necklace, Slot.Neck);
+    function getNecklace() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Necklace, Types.Tier.T1, Types.ItemType.Necklace, Types.Slot.Neck);
     }
 
-    function getAmulet() public pure returns (Loot memory) {
-        return Loot(ItemId.Amulet, Tier.T1, ItemType.Necklace, Slot.Neck);
+    function getAmulet() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Amulet, Types.Tier.T1, Types.ItemType.Necklace, Types.Slot.Neck);
     }
 
-    function getBronzeRing() public pure returns (Loot memory) {
-        return Loot(ItemId.BronzeRing, Tier.T3, ItemType.Ring, Slot.Ring);
+    function getBronzeRing() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.BronzeRing, Types.Tier.T3, Types.ItemType.Ring, Types.Slot.Ring);
     }
 
-    function getSilverRing() public pure returns (Loot memory) {
-        return Loot(ItemId.SilverRing, Tier.T2, ItemType.Ring, Slot.Ring);
+    function getSilverRing() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.SilverRing, Types.Tier.T2, Types.ItemType.Ring, Types.Slot.Ring);
     }
 
-    function getGoldRing() public pure returns (Loot memory) {
-        return Loot(ItemId.GoldRing, Tier.T1, ItemType.Ring, Slot.Ring);
+    function getGoldRing() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.GoldRing, Types.Tier.T1, Types.ItemType.Ring, Types.Slot.Ring);
     }
 
-    function getPlatinumRing() public pure returns (Loot memory) {
-        return Loot(ItemId.PlatinumRing, Tier.T1, ItemType.Ring, Slot.Ring);
+    function getPlatinumRing() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.PlatinumRing, Types.Tier.T1, Types.ItemType.Ring, Types.Slot.Ring);
     }
 
-    function getTitaniumRing() public pure returns (Loot memory) {
-        return Loot(ItemId.TitaniumRing, Tier.T1, ItemType.Ring, Slot.Ring);
+    function getTitaniumRing() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.TitaniumRing, Types.Tier.T1, Types.ItemType.Ring, Types.Slot.Ring);
     }
 
-    function getGhostWand() public pure returns (Loot memory) {
-        return Loot(ItemId.GhostWand, Tier.T1, ItemType.Magic_or_Cloth, Slot.Weapon);
+    function getGhostWand() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.GhostWand, Types.Tier.T1, Types.ItemType.Magic_or_Cloth, Types.Slot.Weapon);
     }
 
-    function getGraveWand() public pure returns (Loot memory) {
-        return Loot(ItemId.GraveWand, Tier.T2, ItemType.Magic_or_Cloth, Slot.Weapon);
+    function getGraveWand() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.GraveWand, Types.Tier.T2, Types.ItemType.Magic_or_Cloth, Types.Slot.Weapon);
     }
 
-    function getBoneWand() public pure returns (Loot memory) {
-        return Loot(ItemId.BoneWand, Tier.T3, ItemType.Magic_or_Cloth, Slot.Weapon);
+    function getBoneWand() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.BoneWand, Types.Tier.T3, Types.ItemType.Magic_or_Cloth, Types.Slot.Weapon);
     }
 
-    function getWand() public pure returns (Loot memory) {
-        return Loot(ItemId.Wand, Tier.T5, ItemType.Magic_or_Cloth, Slot.Weapon);
+    function getWand() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Wand, Types.Tier.T5, Types.ItemType.Magic_or_Cloth, Types.Slot.Weapon);
     }
 
-    function getGrimoire() public pure returns (Loot memory) {
-        return Loot(ItemId.Grimoire, Tier.T1, ItemType.Magic_or_Cloth, Slot.Weapon);
+    function getGrimoire() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Grimoire, Types.Tier.T1, Types.ItemType.Magic_or_Cloth, Types.Slot.Weapon);
     }
 
-    function getChronicle() public pure returns (Loot memory) {
-        return Loot(ItemId.Chronicle, Tier.T2, ItemType.Magic_or_Cloth, Slot.Weapon);
+    function getChronicle() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Chronicle, Types.Tier.T2, Types.ItemType.Magic_or_Cloth, Types.Slot.Weapon);
     }
 
-    function getTome() public pure returns (Loot memory) {
-        return Loot(ItemId.Tome, Tier.T3, ItemType.Magic_or_Cloth, Slot.Weapon);
+    function getTome() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Tome, Types.Tier.T3, Types.ItemType.Magic_or_Cloth, Types.Slot.Weapon);
     }
 
-    function getBook() public pure returns (Loot memory) {
-        return Loot(ItemId.Book, Tier.T5, ItemType.Magic_or_Cloth, Slot.Weapon);
+    function getBook() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Book, Types.Tier.T5, Types.ItemType.Magic_or_Cloth, Types.Slot.Weapon);
     }
 
-    function getDivineRobe() public pure returns (Loot memory) {
-        return Loot(ItemId.DivineRobe, Tier.T1, ItemType.Magic_or_Cloth, Slot.Chest);
+    function getDivineRobe() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DivineRobe, Types.Tier.T1, Types.ItemType.Magic_or_Cloth, Types.Slot.Chest);
     }
 
-    function getSilkRobe() public pure returns (Loot memory) {
-        return Loot(ItemId.SilkRobe, Tier.T2, ItemType.Magic_or_Cloth, Slot.Chest);
+    function getSilkRobe() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.SilkRobe, Types.Tier.T2, Types.ItemType.Magic_or_Cloth, Types.Slot.Chest);
     }
 
-    function getLinenRobe() public pure returns (Loot memory) {
-        return Loot(ItemId.LinenRobe, Tier.T3, ItemType.Magic_or_Cloth, Slot.Chest);
+    function getLinenRobe() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.LinenRobe, Types.Tier.T3, Types.ItemType.Magic_or_Cloth, Types.Slot.Chest);
     }
 
-    function getRobe() public pure returns (Loot memory) {
-        return Loot(ItemId.Robe, Tier.T4, ItemType.Magic_or_Cloth, Slot.Chest);
+    function getRobe() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Robe, Types.Tier.T4, Types.ItemType.Magic_or_Cloth, Types.Slot.Chest);
     }
 
-    function getShirt() public pure returns (Loot memory) {
-        return Loot(ItemId.Shirt, Tier.T5, ItemType.Magic_or_Cloth, Slot.Chest);
+    function getShirt() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Shirt, Types.Tier.T5, Types.ItemType.Magic_or_Cloth, Types.Slot.Chest);
     }
 
-    function getCrown() public pure returns (Loot memory) {
-        return Loot(ItemId.Crown, Tier.T1, ItemType.Magic_or_Cloth, Slot.Head);
+    function getCrown() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Crown, Types.Tier.T1, Types.ItemType.Magic_or_Cloth, Types.Slot.Head);
     }
 
-    function getDivineHood() public pure returns (Loot memory) {
-        return Loot(ItemId.DivineHood, Tier.T2, ItemType.Magic_or_Cloth, Slot.Head);
+    function getDivineHood() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DivineHood, Types.Tier.T2, Types.ItemType.Magic_or_Cloth, Types.Slot.Head);
     }
 
-    function getSilkHood() public pure returns (Loot memory) {
-        return Loot(ItemId.SilkHood, Tier.T3, ItemType.Magic_or_Cloth, Slot.Head);
+    function getSilkHood() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.SilkHood, Types.Tier.T3, Types.ItemType.Magic_or_Cloth, Types.Slot.Head);
     }
 
-    function getLinenHood() public pure returns (Loot memory) {
-        return Loot(ItemId.LinenHood, Tier.T4, ItemType.Magic_or_Cloth, Slot.Head);
+    function getLinenHood() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.LinenHood, Types.Tier.T4, Types.ItemType.Magic_or_Cloth, Types.Slot.Head);
     }
 
-    function getHood() public pure returns (Loot memory) {
-        return Loot(ItemId.Hood, Tier.T5, ItemType.Magic_or_Cloth, Slot.Head);
+    function getHood() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Hood, Types.Tier.T5, Types.ItemType.Magic_or_Cloth, Types.Slot.Head);
     }
 
-    function getBrightsilkSash() public pure returns (Loot memory) {
-        return Loot(ItemId.BrightsilkSash, Tier.T1, ItemType.Magic_or_Cloth, Slot.Waist);
+    function getBrightsilkSash() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.BrightsilkSash, Types.Tier.T1, Types.ItemType.Magic_or_Cloth, Types.Slot.Waist);
     }
 
-    function getSilkSash() public pure returns (Loot memory) {
-        return Loot(ItemId.SilkSash, Tier.T2, ItemType.Magic_or_Cloth, Slot.Waist);
+    function getSilkSash() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.SilkSash, Types.Tier.T2, Types.ItemType.Magic_or_Cloth, Types.Slot.Waist);
     }
 
-    function getWoolSash() public pure returns (Loot memory) {
-        return Loot(ItemId.WoolSash, Tier.T3, ItemType.Magic_or_Cloth, Slot.Waist);
+    function getWoolSash() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.WoolSash, Types.Tier.T3, Types.ItemType.Magic_or_Cloth, Types.Slot.Waist);
     }
 
-    function getLinenSash() public pure returns (Loot memory) {
-        return Loot(ItemId.LinenSash, Tier.T4, ItemType.Magic_or_Cloth, Slot.Waist);
+    function getLinenSash() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.LinenSash, Types.Tier.T4, Types.ItemType.Magic_or_Cloth, Types.Slot.Waist);
     }
 
-    function getSash() public pure returns (Loot memory) {
-        return Loot(ItemId.Sash, Tier.T5, ItemType.Magic_or_Cloth, Slot.Waist);
+    function getSash() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Sash, Types.Tier.T5, Types.ItemType.Magic_or_Cloth, Types.Slot.Waist);
     }
 
-    function getDivineSlippers() public pure returns (Loot memory) {
-        return Loot(ItemId.DivineSlippers, Tier.T1, ItemType.Magic_or_Cloth, Slot.Foot);
+    function getDivineSlippers() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DivineSlippers, Types.Tier.T1, Types.ItemType.Magic_or_Cloth, Types.Slot.Foot);
     }
 
-    function getSilkSlippers() public pure returns (Loot memory) {
-        return Loot(ItemId.SilkSlippers, Tier.T2, ItemType.Magic_or_Cloth, Slot.Foot);
+    function getSilkSlippers() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.SilkSlippers, Types.Tier.T2, Types.ItemType.Magic_or_Cloth, Types.Slot.Foot);
     }
 
-    function getWoolShoes() public pure returns (Loot memory) {
-        return Loot(ItemId.WoolShoes, Tier.T3, ItemType.Magic_or_Cloth, Slot.Foot);
+    function getWoolShoes() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.WoolShoes, Types.Tier.T3, Types.ItemType.Magic_or_Cloth, Types.Slot.Foot);
     }
 
-    function getLinenShoes() public pure returns (Loot memory) {
-        return Loot(ItemId.LinenShoes, Tier.T4, ItemType.Magic_or_Cloth, Slot.Foot);
+    function getLinenShoes() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.LinenShoes, Types.Tier.T4, Types.ItemType.Magic_or_Cloth, Types.Slot.Foot);
     }
 
-    function getShoes() public pure returns (Loot memory) {
-        return Loot(ItemId.Shoes, Tier.T5, ItemType.Magic_or_Cloth, Slot.Foot);
+    function getShoes() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Shoes, Types.Tier.T5, Types.ItemType.Magic_or_Cloth, Types.Slot.Foot);
     }
 
-    function getDivineGloves() public pure returns (Loot memory) {
-        return Loot(ItemId.DivineGloves, Tier.T1, ItemType.Magic_or_Cloth, Slot.Hand);
+    function getDivineGloves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DivineGloves, Types.Tier.T1, Types.ItemType.Magic_or_Cloth, Types.Slot.Hand);
     }
 
-    function getSilkGloves() public pure returns (Loot memory) {
-        return Loot(ItemId.SilkGloves, Tier.T2, ItemType.Magic_or_Cloth, Slot.Hand);
+    function getSilkGloves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.SilkGloves, Types.Tier.T2, Types.ItemType.Magic_or_Cloth, Types.Slot.Hand);
     }
 
-    function getWoolGloves() public pure returns (Loot memory) {
-        return Loot(ItemId.WoolGloves, Tier.T3, ItemType.Magic_or_Cloth, Slot.Hand);
+    function getWoolGloves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.WoolGloves, Types.Tier.T3, Types.ItemType.Magic_or_Cloth, Types.Slot.Hand);
     }
 
-    function getLinenGloves() public pure returns (Loot memory) {
-        return Loot(ItemId.LinenGloves, Tier.T4, ItemType.Magic_or_Cloth, Slot.Hand);
+    function getLinenGloves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.LinenGloves, Types.Tier.T4, Types.ItemType.Magic_or_Cloth, Types.Slot.Hand);
     }
 
-    function getGloves() public pure returns (Loot memory) {
-        return Loot(ItemId.Gloves, Tier.T5, ItemType.Magic_or_Cloth, Slot.Hand);
+    function getGloves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Gloves, Types.Tier.T5, Types.ItemType.Magic_or_Cloth, Types.Slot.Hand);
     }
 
-    function getKatana() public pure returns (Loot memory) {
-        return Loot(ItemId.Katana, Tier.T1, ItemType.Blade_or_Hide, Slot.Weapon);
+    function getKatana() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Katana, Types.Tier.T1, Types.ItemType.Blade_or_Hide, Types.Slot.Weapon);
     }
 
-    function getFalchion() public pure returns (Loot memory) {
-        return Loot(ItemId.Falchion, Tier.T2, ItemType.Blade_or_Hide, Slot.Weapon);
+    function getFalchion() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Falchion, Types.Tier.T2, Types.ItemType.Blade_or_Hide, Types.Slot.Weapon);
     }
 
-    function getScimitar() public pure returns (Loot memory) {
-        return Loot(ItemId.Scimitar, Tier.T3, ItemType.Blade_or_Hide, Slot.Weapon);
+    function getScimitar() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Scimitar, Types.Tier.T3, Types.ItemType.Blade_or_Hide, Types.Slot.Weapon);
     }
 
-    function getLongSword() public pure returns (Loot memory) {
-        return Loot(ItemId.LongSword, Tier.T4, ItemType.Blade_or_Hide, Slot.Weapon);
+    function getLongSword() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.LongSword, Types.Tier.T4, Types.ItemType.Blade_or_Hide, Types.Slot.Weapon);
     }
 
-    function getShortSword() public pure returns (Loot memory) {
-        return Loot(ItemId.ShortSword, Tier.T5, ItemType.Blade_or_Hide, Slot.Weapon);
+    function getShortSword() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.ShortSword, Types.Tier.T5, Types.ItemType.Blade_or_Hide, Types.Slot.Weapon);
     }
 
-    function getDemonHusk() public pure returns (Loot memory) {
-        return Loot(ItemId.DemonHusk, Tier.T1, ItemType.Blade_or_Hide, Slot.Chest);
+    function getDemonHusk() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DemonHusk, Types.Tier.T1, Types.ItemType.Blade_or_Hide, Types.Slot.Chest);
     }
 
-    function getDragonskinArmor() public pure returns (Loot memory) {
-        return Loot(ItemId.DragonskinArmor, Tier.T2, ItemType.Blade_or_Hide, Slot.Chest);
+    function getDragonskinArmor() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DragonskinArmor, Types.Tier.T2, Types.ItemType.Blade_or_Hide, Types.Slot.Chest);
     }
 
-    function getStuddedLeatherArmor() public pure returns (Loot memory) {
-        return Loot(ItemId.StuddedLeatherArmor, Tier.T3, ItemType.Blade_or_Hide, Slot.Chest);
+    function getStuddedLeatherArmor() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.StuddedLeatherArmor, Types.Tier.T3, Types.ItemType.Blade_or_Hide, Types.Slot.Chest);
     }
 
-    function getHardLeatherArmor() public pure returns (Loot memory) {
-        return Loot(ItemId.HardLeatherArmor, Tier.T4, ItemType.Blade_or_Hide, Slot.Chest);
+    function getHardLeatherArmor() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.HardLeatherArmor, Types.Tier.T4, Types.ItemType.Blade_or_Hide, Types.Slot.Chest);
     }
 
-    function getLeatherArmor() public pure returns (Loot memory) {
-        return Loot(ItemId.LeatherArmor, Tier.T5, ItemType.Blade_or_Hide, Slot.Chest);
+    function getLeatherArmor() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.LeatherArmor, Types.Tier.T5, Types.ItemType.Blade_or_Hide, Types.Slot.Chest);
     }
 
-    function getDemonCrown() public pure returns (Loot memory) {
-        return Loot(ItemId.DemonCrown, Tier.T1, ItemType.Blade_or_Hide, Slot.Head);
+    function getDemonCrown() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DemonCrown, Types.Tier.T1, Types.ItemType.Blade_or_Hide, Types.Slot.Head);
     }
 
-    function getDragonsCrown() public pure returns (Loot memory) {
-        return Loot(ItemId.DragonsCrown, Tier.T2, ItemType.Blade_or_Hide, Slot.Head);
+    function getDragonsCrown() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DragonsCrown, Types.Tier.T2, Types.ItemType.Blade_or_Hide, Types.Slot.Head);
     }
 
-    function getWarCap() public pure returns (Loot memory) {
-        return Loot(ItemId.WarCap, Tier.T3, ItemType.Blade_or_Hide, Slot.Head);
+    function getWarCap() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.WarCap, Types.Tier.T3, Types.ItemType.Blade_or_Hide, Types.Slot.Head);
     }
 
-    function getLeatherCap() public pure returns (Loot memory) {
-        return Loot(ItemId.LeatherCap, Tier.T4, ItemType.Blade_or_Hide, Slot.Head);
+    function getLeatherCap() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.LeatherCap, Types.Tier.T4, Types.ItemType.Blade_or_Hide, Types.Slot.Head);
     }
 
-    function getCap() public pure returns (Loot memory) {
-        return Loot(ItemId.Cap, Tier.T5, ItemType.Blade_or_Hide, Slot.Head);
+    function getCap() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Cap, Types.Tier.T5, Types.ItemType.Blade_or_Hide, Types.Slot.Head);
     }
 
-    function getDemonhideBelt() public pure returns (Loot memory) {
-        return Loot(ItemId.DemonhideBelt, Tier.T1, ItemType.Blade_or_Hide, Slot.Waist);
+    function getDemonhideBelt() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DemonhideBelt, Types.Tier.T1, Types.ItemType.Blade_or_Hide, Types.Slot.Waist);
     }
 
-    function getDragonskinBelt() public pure returns (Loot memory) {
-        return Loot(ItemId.DragonskinBelt, Tier.T2, ItemType.Blade_or_Hide, Slot.Waist);
+    function getDragonskinBelt() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DragonskinBelt, Types.Tier.T2, Types.ItemType.Blade_or_Hide, Types.Slot.Waist);
     }
 
-    function getStuddedLeatherBelt() public pure returns (Loot memory) {
-        return Loot(ItemId.StuddedLeatherBelt, Tier.T3, ItemType.Blade_or_Hide, Slot.Waist);
+    function getStuddedLeatherBelt() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.StuddedLeatherBelt, Types.Tier.T3, Types.ItemType.Blade_or_Hide, Types.Slot.Waist);
     }
 
-    function getHardLeatherBelt() public pure returns (Loot memory) {
-        return Loot(ItemId.HardLeatherBelt, Tier.T4, ItemType.Blade_or_Hide, Slot.Waist);
+    function getHardLeatherBelt() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.HardLeatherBelt, Types.Tier.T4, Types.ItemType.Blade_or_Hide, Types.Slot.Waist);
     }
 
-    function getLeatherBelt() public pure returns (Loot memory) {
-        return Loot(ItemId.LeatherBelt, Tier.T5, ItemType.Blade_or_Hide, Slot.Waist);
+    function getLeatherBelt() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.LeatherBelt, Types.Tier.T5, Types.ItemType.Blade_or_Hide, Types.Slot.Waist);
     }
 
-    function getDemonhideBoots() public pure returns (Loot memory) {
-        return Loot(ItemId.DemonhideBoots, Tier.T1, ItemType.Blade_or_Hide, Slot.Foot);
+    function getDemonhideBoots() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DemonhideBoots, Types.Tier.T1, Types.ItemType.Blade_or_Hide, Types.Slot.Foot);
     }
 
-    function getDragonskinBoots() public pure returns (Loot memory) {
-        return Loot(ItemId.DragonskinBoots, Tier.T2, ItemType.Blade_or_Hide, Slot.Foot);
+    function getDragonskinBoots() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DragonskinBoots, Types.Tier.T2, Types.ItemType.Blade_or_Hide, Types.Slot.Foot);
     }
 
-    function getStuddedLeatherBoots() public pure returns (Loot memory) {
-        return Loot(ItemId.StuddedLeatherBoots, Tier.T3, ItemType.Blade_or_Hide, Slot.Foot);
+    function getStuddedLeatherBoots() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.StuddedLeatherBoots, Types.Tier.T3, Types.ItemType.Blade_or_Hide, Types.Slot.Foot);
     }
 
-    function getHardLeatherBoots() public pure returns (Loot memory) {
-        return Loot(ItemId.HardLeatherBoots, Tier.T4, ItemType.Blade_or_Hide, Slot.Foot);
+    function getHardLeatherBoots() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.HardLeatherBoots, Types.Tier.T4, Types.ItemType.Blade_or_Hide, Types.Slot.Foot);
     }
 
-    function getLeatherBoots() public pure returns (Loot memory) {
-        return Loot(ItemId.LeatherBoots, Tier.T5, ItemType.Blade_or_Hide, Slot.Foot);
+    function getLeatherBoots() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.LeatherBoots, Types.Tier.T5, Types.ItemType.Blade_or_Hide, Types.Slot.Foot);
     }
 
-    function getDemonsHands() public pure returns (Loot memory) {
-        return Loot(ItemId.DemonsHands, Tier.T1, ItemType.Blade_or_Hide, Slot.Hand);
+    function getDemonsHands() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DemonsHands, Types.Tier.T1, Types.ItemType.Blade_or_Hide, Types.Slot.Hand);
     }
 
-    function getDragonskinGloves() public pure returns (Loot memory) {
-        return Loot(ItemId.DragonskinGloves, Tier.T2, ItemType.Blade_or_Hide, Slot.Hand);
+    function getDragonskinGloves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.DragonskinGloves, Types.Tier.T2, Types.ItemType.Blade_or_Hide, Types.Slot.Hand);
     }
 
-    function getStuddedLeatherGloves() public pure returns (Loot memory) {
-        return Loot(ItemId.StuddedLeatherGloves, Tier.T3, ItemType.Blade_or_Hide, Slot.Hand);
+    function getStuddedLeatherGloves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.StuddedLeatherGloves, Types.Tier.T3, Types.ItemType.Blade_or_Hide, Types.Slot.Hand);
     }
 
-    function getHardLeatherGloves() public pure returns (Loot memory) {
-        return Loot(ItemId.HardLeatherGloves, Tier.T4, ItemType.Blade_or_Hide, Slot.Hand);
+    function getHardLeatherGloves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.HardLeatherGloves, Types.Tier.T4, Types.ItemType.Blade_or_Hide, Types.Slot.Hand);
     }
 
-    function getLeatherGloves() public pure returns (Loot memory) {
-        return Loot(ItemId.LeatherGloves, Tier.T5, ItemType.Blade_or_Hide, Slot.Hand);
+    function getLeatherGloves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.LeatherGloves, Types.Tier.T5, Types.ItemType.Blade_or_Hide, Types.Slot.Hand);
     }
 
-    function getWarhammer() public pure returns (Loot memory) {
-        return Loot(ItemId.Warhammer, Tier.T1, ItemType.Bludgeon_or_Metal, Slot.Weapon);
+    function getWarhammer() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Warhammer, Types.Tier.T1, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Weapon);
     }
 
-    function getQuarterstaff() public pure returns (Loot memory) {
-        return Loot(ItemId.Quarterstaff, Tier.T2, ItemType.Bludgeon_or_Metal, Slot.Weapon);
+    function getQuarterstaff() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Quarterstaff, Types.Tier.T2, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Weapon);
     }
 
-    function getMaul() public pure returns (Loot memory) {
-        return Loot(ItemId.Maul, Tier.T3, ItemType.Bludgeon_or_Metal, Slot.Weapon);
+    function getMaul() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Maul, Types.Tier.T3, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Weapon);
     }
 
-    function getMace() public pure returns (Loot memory) {
-        return Loot(ItemId.Mace, Tier.T4, ItemType.Bludgeon_or_Metal, Slot.Weapon);
+    function getMace() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Mace, Types.Tier.T4, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Weapon);
     }
 
-    function getClub() public pure returns (Loot memory) {
-        return Loot(ItemId.Club, Tier.T5, ItemType.Bludgeon_or_Metal, Slot.Weapon);
+    function getClub() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Club, Types.Tier.T5, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Weapon);
     }
 
-    function getHolyChestplate() public pure returns (Loot memory) {
-        return Loot(ItemId.HolyChestplate, Tier.T1, ItemType.Bludgeon_or_Metal, Slot.Chest);
+    function getHolyChestplate() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.HolyChestplate, Types.Tier.T1, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Chest);
     }
 
-    function getOrnateChestplate() public pure returns (Loot memory) {
-        return Loot(ItemId.OrnateChestplate, Tier.T2, ItemType.Bludgeon_or_Metal, Slot.Chest);
+    function getOrnateChestplate() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.OrnateChestplate, Types.Tier.T2, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Chest);
     }
 
-    function getPlateMail() public pure returns (Loot memory) {
-        return Loot(ItemId.PlateMail, Tier.T3, ItemType.Bludgeon_or_Metal, Slot.Chest);
+    function getPlateMail() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.PlateMail, Types.Tier.T3, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Chest);
     }
 
-    function getChainMail() public pure returns (Loot memory) {
-        return Loot(ItemId.ChainMail, Tier.T4, ItemType.Bludgeon_or_Metal, Slot.Chest);
+    function getChainMail() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.ChainMail, Types.Tier.T4, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Chest);
     }
 
-    function getRingMail() public pure returns (Loot memory) {
-        return Loot(ItemId.RingMail, Tier.T5, ItemType.Bludgeon_or_Metal, Slot.Chest);
+    function getRingMail() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.RingMail, Types.Tier.T5, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Chest);
     }
 
-    function getAncientHelm() public pure returns (Loot memory) {
-        return Loot(ItemId.AncientHelm, Tier.T1, ItemType.Bludgeon_or_Metal, Slot.Head);
+    function getAncientHelm() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.AncientHelm, Types.Tier.T1, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Head);
     }
 
-    function getOrnateHelm() public pure returns (Loot memory) {
-        return Loot(ItemId.OrnateHelm, Tier.T2, ItemType.Bludgeon_or_Metal, Slot.Head);
+    function getOrnateHelm() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.OrnateHelm, Types.Tier.T2, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Head);
     }
 
-    function getGreatHelm() public pure returns (Loot memory) {
-        return Loot(ItemId.GreatHelm, Tier.T3, ItemType.Bludgeon_or_Metal, Slot.Head);
+    function getGreatHelm() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.GreatHelm, Types.Tier.T3, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Head);
     }
 
-    function getFullHelm() public pure returns (Loot memory) {
-        return Loot(ItemId.FullHelm, Tier.T4, ItemType.Bludgeon_or_Metal, Slot.Head);
+    function getFullHelm() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.FullHelm, Types.Tier.T4, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Head);
     }
 
-    function getHelm() public pure returns (Loot memory) {
-        return Loot(ItemId.Helm, Tier.T5, ItemType.Bludgeon_or_Metal, Slot.Head);
+    function getHelm() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Helm, Types.Tier.T5, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Head);
     }
 
-    function getOrnateBelt() public pure returns (Loot memory) {
-        return Loot(ItemId.OrnateBelt, Tier.T1, ItemType.Bludgeon_or_Metal, Slot.Waist);
+    function getOrnateBelt() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.OrnateBelt, Types.Tier.T1, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Waist);
     }
 
-    function getWarBelt() public pure returns (Loot memory) {
-        return Loot(ItemId.WarBelt, Tier.T2, ItemType.Bludgeon_or_Metal, Slot.Waist);
+    function getWarBelt() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.WarBelt, Types.Tier.T2, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Waist);
     }
 
-    function getPlatedBelt() public pure returns (Loot memory) {
-        return Loot(ItemId.PlatedBelt, Tier.T3, ItemType.Bludgeon_or_Metal, Slot.Waist);
+    function getPlatedBelt() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.PlatedBelt, Types.Tier.T3, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Waist);
     }
 
-    function getMeshBelt() public pure returns (Loot memory) {
-        return Loot(ItemId.MeshBelt, Tier.T4, ItemType.Bludgeon_or_Metal, Slot.Waist);
+    function getMeshBelt() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.MeshBelt, Types.Tier.T4, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Waist);
     }
 
-    function getHeavyBelt() public pure returns (Loot memory) {
-        return Loot(ItemId.HeavyBelt, Tier.T5, ItemType.Bludgeon_or_Metal, Slot.Waist);
+    function getHeavyBelt() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.HeavyBelt, Types.Tier.T5, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Waist);
     }
 
-    function getHolyGreaves() public pure returns (Loot memory) {
-        return Loot(ItemId.HolyGreaves, Tier.T1, ItemType.Bludgeon_or_Metal, Slot.Foot);
+    function getHolyGreaves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.HolyGreaves, Types.Tier.T1, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Foot);
     }
 
-    function getOrnateGreaves() public pure returns (Loot memory) {
-        return Loot(ItemId.OrnateGreaves, Tier.T2, ItemType.Bludgeon_or_Metal, Slot.Foot);
+    function getOrnateGreaves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.OrnateGreaves, Types.Tier.T2, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Foot);
     }
 
-    function getGreaves() public pure returns (Loot memory) {
-        return Loot(ItemId.Greaves, Tier.T3, ItemType.Bludgeon_or_Metal, Slot.Foot);
+    function getGreaves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Greaves, Types.Tier.T3, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Foot);
     }
 
-    function getChainBoots() public pure returns (Loot memory) {
-        return Loot(ItemId.ChainBoots, Tier.T4, ItemType.Bludgeon_or_Metal, Slot.Foot);
+    function getChainBoots() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.ChainBoots, Types.Tier.T4, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Foot);
     }
 
-    function getHeavyBoots() public pure returns (Loot memory) {
-        return Loot(ItemId.HeavyBoots, Tier.T5, ItemType.Bludgeon_or_Metal, Slot.Foot);
+    function getHeavyBoots() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.HeavyBoots, Types.Tier.T5, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Foot);
     }
 
-    function getHolyGauntlets() public pure returns (Loot memory) {
-        return Loot(ItemId.HolyGauntlets, Tier.T1, ItemType.Bludgeon_or_Metal, Slot.Hand);
+    function getHolyGauntlets() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.HolyGauntlets, Types.Tier.T1, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Hand);
     }
 
-    function getOrnateGauntlets() public pure returns (Loot memory) {
-        return Loot(ItemId.OrnateGauntlets, Tier.T2, ItemType.Bludgeon_or_Metal, Slot.Hand);
+    function getOrnateGauntlets() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.OrnateGauntlets, Types.Tier.T2, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Hand);
     }
 
-    function getGauntlets() public pure returns (Loot memory) {
-        return Loot(ItemId.Gauntlets, Tier.T3, ItemType.Bludgeon_or_Metal, Slot.Hand);
+    function getGauntlets() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.Gauntlets, Types.Tier.T3, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Hand);
     }
 
-    function getChainGloves() public pure returns (Loot memory) {
-        return Loot(ItemId.ChainGloves, Tier.T4, ItemType.Bludgeon_or_Metal, Slot.Hand);
+    function getChainGloves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.ChainGloves, Types.Tier.T4, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Hand);
     }
 
-    function getHeavyGloves() public pure returns (Loot memory) {
-        return Loot(ItemId.HeavyGloves, Tier.T5, ItemType.Bludgeon_or_Metal, Slot.Hand);
+    function getHeavyGloves() public pure returns (Types.Loot memory) {
+        return Types.Loot(ItemId.HeavyGloves, Types.Tier.T5, Types.ItemType.Bludgeon_or_Metal, Types.Slot.Hand);
     }
 
-    function getBlankItem() public pure returns (Loot memory) {
-        return Loot(0, Tier.None, ItemType.None, Slot.None);
+    function getBlankItem() public pure returns (Types.Loot memory) {
+        return Types.Loot(0, Types.Tier.None, Types.ItemType.None, Types.Slot.None);
     }
 
     function getT5Items() public pure returns (uint8[] memory) {

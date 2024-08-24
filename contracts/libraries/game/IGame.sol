@@ -3,7 +3,6 @@ pragma solidity ^0.8.0;
 
 import "../adventurer/Adventurer.sol";
 import "../adventurer/AdventurerMeta.sol";
-import "../adventurer/Leaderboard.sol";
 import "../adventurer/Stats.sol";
 import "../adventurer/Bag.sol";
 import "../adventurer/Item.sol";
@@ -19,7 +18,7 @@ interface IGame {
         address customRenderer
     ) external returns (uint256);
 
-    function explore(uint256 adventurerId, bool tillBeast) external returns (ExploreResult[] memory);
+    function explore(uint256 adventurerId, bool tillBeast) external returns (Types.ExploreResult[] memory);
 
     function attack(uint256 adventurerId, bool toTheDeath) external;
 
@@ -32,8 +31,8 @@ interface IGame {
     function upgrade(
         uint256 adventurerId,
         uint8 potions,
-        StatsLib.Stats calldata statUpgrades,
-        ItemPurchase[] calldata items
+        Types.Stats calldata statUpgrades,
+        Types.ItemPurchase[] calldata items
     ) external;
 
     function receiveRandomWords(
@@ -57,17 +56,17 @@ interface IGame {
 
     // View Functions
 
-    function getAdventurer(uint256 adventurerId) external view returns (AdventurerLib.Adventurer memory);
+    function getAdventurer(uint256 adventurerId) external view returns (Types.Adventurer memory);
 
     function getAdventurerName(uint256 adventurerId) external view returns (bytes32);
 
     function getAdventurerObituary(uint256 adventurerId) external view returns (bytes32);
 
-    function getAdventurerNoBoosts(uint256 adventurerId) external view returns (AdventurerLib.Adventurer memory);
+    function getAdventurerNoBoosts(uint256 adventurerId) external view returns (Types.Adventurer memory);
 
-    function getAdventurerMeta(uint256 adventurerId) external view returns (AdventurerMetadata memory);
+    function getAdventurerMeta(uint256 adventurerId) external view returns (Types.AdventurerMetadata memory);
 
-    function getBag(uint256 adventurerId) external view returns (BagLib.Bag memory);
+    function getBag(uint256 adventurerId) external view returns (Types.Bag memory);
 
     function getMarket(uint256 adventurerId) external view returns (uint8[] memory);
 
@@ -75,9 +74,9 @@ interface IGame {
 
     function getItemPrice(uint256 adventurerId, uint8 itemId) external view returns (uint16);
 
-    function getAttackingBeast(uint256 adventurerId) external view returns (Beast memory);
+    function getAttackingBeast(uint256 adventurerId) external view returns (Types.Beast memory);
 
-    function getItemSpecials(uint256 adventurerId) external view returns (AdventurerLib.ItemSpecial[] memory);
+    function getItemSpecials(uint256 adventurerId) external view returns (Types.ItemSpecial[] memory);
 
     function obstacleCriticalHitChance(uint256 adventurerId) external view returns (uint8);
 
@@ -91,7 +90,7 @@ interface IGame {
 
     function getLordsAddress() external view returns (address);
 
-    function getLeaderboard() external view returns (Leaderboard memory);
+    function getLeaderboard() external view returns (Types.Leaderboard memory);
 
     function getCostToPlay() external view returns (uint128);
 

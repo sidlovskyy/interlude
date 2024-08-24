@@ -6,7 +6,7 @@ import "../Adventurer.sol";
 contract TestAdventurer {
     function createAdventurer(
         uint8 startingItem
-    ) public pure returns (AdventurerLib.Adventurer memory) {
+    ) public pure returns (Types.Adventurer memory) {
         return AdventurerLib.createAdventurer(startingItem);
     }
 }

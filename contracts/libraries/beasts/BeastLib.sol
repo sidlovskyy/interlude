@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import "../combat/CombatTypes.sol";
+import "../Types.sol";
+
 import "../combat/CombatLib.sol";
 
 import "./BeastConstants.sol";
-import "./BeastTypes.sol";
 
 library BeastLib {
-    using CombatLib for CombatSpec;
+    using CombatLib for Types.CombatSpec;
 
     error InvalidWeaponError();
     error InvalidBeastTierError();
@@ -19,35 +19,35 @@ library BeastLib {
     /// @param seed: the random seed
     /// @return a beast that is weak against the weapon type
     function getStarterBeast(
-        ItemType starterWeaponType,
+        Types.ItemType starterWeaponType,
         uint32 seed
-    ) external pure returns (Beast memory) {
+    ) external pure returns (Types.Beast memory) {
         uint8 beastId = uint8(BeastId.Gnome);
 
-        if (starterWeaponType == ItemType.None) {
+        if (starterWeaponType == Types.ItemType.None) {
             revert InvalidWeaponError();
-        } else if (starterWeaponType == ItemType.Magic_or_Cloth) {
+        } else if (starterWeaponType == Types.ItemType.Magic_or_Cloth) {
             beastId = uint8(seed % 5) + BeastId.Troll;
-        } else if (starterWeaponType == ItemType.Blade_or_Hide) {
+        } else if (starterWeaponType == Types.ItemType.Blade_or_Hide) {
             beastId = uint8(seed % 5) + BeastId.Fairy;
-        } else if (starterWeaponType == ItemType.Bludgeon_or_Metal) {
+        } else if (starterWeaponType == Types.ItemType.Bludgeon_or_Metal) {
             beastId = uint8(seed % 5) + BeastId.Bear;
         } else if (
-            starterWeaponType == ItemType.Necklace ||
-            starterWeaponType == ItemType.Ring
+            starterWeaponType == Types.ItemType.Necklace ||
+            starterWeaponType == Types.ItemType.Ring
         ) {
             revert WeaponCannotBeNecklaceOrRingError();
         }
 
         return
-            Beast({
+            Types.Beast({
                 id: beastId,
                 startingHealth: BeastSettings.STARTER_BEAST_HEALTH,
-                combatSpec: CombatSpec({
+                combatSpec: Types.CombatSpec({
                     tier: getTier(beastId),
                     itemType: getType(beastId),
                     level: 1,
-                    specials: SpecialPowers({
+                    specials: Types.SpecialPowers({
                         special1: 0,
                         special2: 0,
                         special3: 0
@@ -93,9 +93,9 @@ library BeastLib {
     /// @param special2Seed: the random seed for the second special
     /// @param special3Seed: the random seed for the third special
     /// @return the specials for the beast
-    function getSpecials(uint8 special2Seed, uint8 special3Seed) external pure returns (SpecialPowers memory) {
+    function getSpecials(uint8 special2Seed, uint8 special3Seed) external pure returns (Types.SpecialPowers memory) {
         return
-            SpecialPowers({
+            Types.SpecialPowers({
                 special1: 0,
                 special2: uint8(1 + (special2Seed % BeastSettings.MAX_SPECIAL2)),
                 special3: uint8(1 + (special3Seed % BeastSettings.MAX_SPECIAL3))
@@ -131,7 +131,7 @@ library BeastLib {
     /// @param adventurerLevel: the level of the adventurer
     /// @return the xp reward for defeating the beast
     function getXpReward(
-        Beast memory self,
+        Types.Beast memory self,
         uint8 adventurerLevel
     ) public pure returns (uint16) {
         uint16 xpReward = self.combatSpec.getBaseReward(adventurerLevel);
@@ -145,24 +145,24 @@ library BeastLib {
     /// @notice gets the gold reward for defeating a beast
     /// @param self: the beast being defeated
     /// @return the gold reward for defeating the beast
-    function getGoldReward(Beast memory self) public pure returns (uint16) {
-        if (self.combatSpec.tier == Tier.T1) {
+    function getGoldReward(Types.Beast memory self) public pure returns (uint16) {
+        if (self.combatSpec.tier == Types.Tier.T1) {
             return
                 (GoldMultiplier.T1 * self.combatSpec.level) /
                 BeastSettings.GOLD_REWARD_DIVISOR;
-        } else if (self.combatSpec.tier == Tier.T2) {
+        } else if (self.combatSpec.tier == Types.Tier.T2) {
             return
                 (GoldMultiplier.T2 * self.combatSpec.level) /
                 BeastSettings.GOLD_REWARD_DIVISOR;
-        } else if (self.combatSpec.tier == Tier.T3) {
+        } else if (self.combatSpec.tier == Types.Tier.T3) {
             return
                 (GoldMultiplier.T3 * self.combatSpec.level) /
                 BeastSettings.GOLD_REWARD_DIVISOR;
-        } else if (self.combatSpec.tier == Tier.T4) {
+        } else if (self.combatSpec.tier == Types.Tier.T4) {
             return
                 (GoldMultiplier.T4 * self.combatSpec.level) /
                 BeastSettings.GOLD_REWARD_DIVISOR;
-        } else if (self.combatSpec.tier == Tier.T5) {
+        } else if (self.combatSpec.tier == Types.Tier.T5) {
             return
                 (GoldMultiplier.T5 * self.combatSpec.level) /
                 BeastSettings.GOLD_REWARD_DIVISOR;
@@ -174,32 +174,32 @@ library BeastLib {
     /// @notice gets the type of a beast
     /// @param id: the id of the beast
     /// @return the type of the beast
-    function getType(uint8 id) public pure returns (ItemType) {
+    function getType(uint8 id) public pure returns (Types.ItemType) {
         if (id < 26) {
-            return ItemType.Magic_or_Cloth;
+            return Types.ItemType.Magic_or_Cloth;
         } else if (id < 51) {
-            return ItemType.Blade_or_Hide;
+            return Types.ItemType.Blade_or_Hide;
         } else if (id < 76) {
-            return ItemType.Bludgeon_or_Metal;
+            return Types.ItemType.Bludgeon_or_Metal;
         } else {
-            return ItemType.None;
+            return Types.ItemType.None;
         }
     }
 
     /// @notice gets the tier of a beast
     /// @param id: the id of the beast
     /// @return the tier of the beast
-    function getTier(uint8 id) public pure returns (Tier) {
+    function getTier(uint8 id) public pure returns (Types.Tier) {
         if (isT1(id)) {
-            return Tier.T1;
+            return Types.Tier.T1;
         } else if (isT2(id)) {
-            return Tier.T2;
+            return Types.Tier.T2;
         } else if (isT3(id)) {
-            return Tier.T3;
+            return Types.Tier.T3;
         } else if (isT4(id)) {
-            return Tier.T4;
+            return Types.Tier.T4;
         } else {
-            return Tier.T5;
+            return Types.Tier.T5;
         }
     }
 

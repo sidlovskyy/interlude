@@ -1,16 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import "./constants/AdventurerConstants.sol";
+import "../Types.sol";
 
-struct AdventurerMetadata {
-    uint64 birthDate;
-    uint64 deathDate;
-    uint64 levelSeed;
-    uint16 itemSpecialsSeed;
-    uint8 rankAtDeath;
-    bool delayStatReveal;
-}
+import "./constants/AdventurerConstants.sol";
 
 library AdventurerMetadataLib {
     uint64 internal constant U64_MAX = 18446744073709551615;
@@ -27,9 +20,9 @@ library AdventurerMetadataLib {
     function newAdventurer(
         uint64 birthDate,
         bool delayStatReveal
-    ) external pure returns (AdventurerMetadata memory) {
+    ) external pure returns (Types.AdventurerMetadata memory) {
         return
-            AdventurerMetadata({
+            Types.AdventurerMetadata({
                 birthDate: birthDate,
                 deathDate: 0,
                 levelSeed: 0,

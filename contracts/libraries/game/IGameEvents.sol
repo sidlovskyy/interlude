@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import "../combat/CombatTypes.sol";
-
 import "../market/MarketLib.sol";
 
 import "../adventurer/Adventurer.sol";
@@ -13,12 +11,12 @@ interface IGameEvents {
         address owner;
         uint256 adventurerId;
         uint64 levelSeed;
-        AdventurerLib.Adventurer adventurer;
+        Types.Adventurer adventurer;
     }
 
     struct AdventurerStateWithBag {
         AdventurerState adventurerState;
-        BagLib.Bag bag;
+        Types.Bag bag;
     }
 
     struct ObstacleDetails {
@@ -34,7 +32,7 @@ interface IGameEvents {
     struct BattleDetails {
         uint32 seed;
         uint8 id;
-        CombatSpec beastSpecs;
+        Types.CombatSpec beastSpecs;
         uint16 damage;
         bool criticalHit;
         uint8 location;
@@ -44,7 +42,7 @@ interface IGameEvents {
         AdventurerState adventurerState;
         uint32 seed;
         uint8 id;
-        CombatSpec beastSpecs;
+        Types.CombatSpec beastSpecs;
     }
 
     struct DeathDetails {
@@ -72,7 +70,7 @@ interface IGameEvents {
 
     event StartGame(
         AdventurerState adventurerState,
-        AdventurerMetadata adventurerMeta,
+        Types.AdventurerMetadata adventurerMeta,
         bytes32 adventurerName,
         address customRenderer
     );
@@ -86,7 +84,7 @@ interface IGameEvents {
         AdventurerState adventurerState,
         uint32 seed,
         uint8 id,
-        CombatSpec beastSpecs
+        Types.CombatSpec beastSpecs
     );
 
     event AmbushedByBeast(AdventurerState adventurerState, BattleDetails beastBattleDetails);
@@ -97,7 +95,7 @@ interface IGameEvents {
         AdventurerState adventurerState,
         uint32 seed,
         uint8 id,
-        CombatSpec beastSpecs,
+        Types.CombatSpec beastSpecs,
         uint16 damageDealt,
         bool criticalHit,
         uint16 xpEarnedAdventurer,
@@ -117,7 +115,7 @@ interface IGameEvents {
 
     event PurchasedItems(
         AdventurerStateWithBag adventurerStateWithBag,
-        LootWithPrice[] purchases
+        Types.LootWithPrice[] purchases
     );
 
     event EquipmentChanged(
@@ -140,7 +138,7 @@ interface IGameEvents {
 
     event ItemsLeveledUp(
         AdventurerState adventurerState,
-        EquipmentLib.ItemLeveledUp[] items
+        Types.ItemLeveledUp[] items
     );
 
     event NewHighScore(

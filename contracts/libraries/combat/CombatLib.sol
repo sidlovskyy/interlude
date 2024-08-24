@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
+import "../Types.sol";
+
 import "./CombatConstants.sol";
-import "./CombatTypes.sol";
 
 library CombatLib {
     error InvalidSlotError();
@@ -10,8 +11,8 @@ library CombatLib {
 
     /// @notice Calculates the damage dealt to a defender based on various combat specifications and statistics
     /// @dev This function computes elemental adjusted damage, strength bonus, critical hit bonus, and weapon special bonus to find out the total damage.
-    /// @param weapon The weapon CombatSpec of the attacker
-    /// @param armor The armor CombatSpec of the defender
+    /// @param weapon The weapon Types.CombatSpec of the attacker
+    /// @param armor The armor Types.CombatSpec of the defender
     /// @param minimumDamage The minimum damage the attacker can inflict
     /// @param attackerStrength The strength statistic of the attacker
     /// @param defenderStrength The strength statistic of the defender (Note: unused in this function, can potentially be removed if not needed elsewhere)
@@ -19,14 +20,14 @@ library CombatLib {
     /// @param criticalHitRnd A random value to determine certain random aspects of the combat, like critical hits
     /// @return Returns a CombatResult object containing detailed damage calculations, including base attack, base armor, elemental adjusted damage, strength bonus, critical hit bonus, weapon special bonus, and total damage inflicted.
     function calculateDamage(
-        CombatSpec memory weapon,
-        CombatSpec memory armor,
+        Types.CombatSpec memory weapon,
+        Types.CombatSpec memory armor,
         uint8 minimumDamage,
         uint8 attackerStrength,
         uint8 defenderStrength,
         uint8 criticalHitChance,
         uint8 criticalHitRnd
-    ) public pure returns (CombatResult memory) {
+    ) public pure returns (Types.CombatResult memory) {
         // get base attack and armor
         uint16 baseAttack = getAttackHp(weapon);
         uint16 baseArmor = getArmorHp(armor);
@@ -72,7 +73,7 @@ library CombatLib {
 
         // return the resulting damages
         return
-            CombatResult({
+            Types.CombatResult({
             baseAttack: baseAttack,
             baseArmor: baseArmor,
             elementalAdjustedDamage: elementalAdjustedDamage,
@@ -87,19 +88,19 @@ library CombatLib {
     /// @param weapon: the weapon used to attack
     /// @return uint16: the attack HP of the weapon
     function getAttackHp(
-        CombatSpec memory weapon
+        Types.CombatSpec memory weapon
     ) internal pure returns (uint16) {
         // TODO: This could be simplified
-        if (weapon.tier == Tier.T1)
-            return weapon.level * getTierDamageMultiplier(Tier.T1);
-        if (weapon.tier == Tier.T2)
-            return weapon.level * getTierDamageMultiplier(Tier.T2);
-        if (weapon.tier == Tier.T3)
-            return weapon.level * getTierDamageMultiplier(Tier.T3);
-        if (weapon.tier == Tier.T4)
-            return weapon.level * getTierDamageMultiplier(Tier.T4);
-        if (weapon.tier == Tier.T5)
-            return weapon.level * getTierDamageMultiplier(Tier.T5);
+        if (weapon.tier == Types.Tier.T1)
+            return weapon.level * getTierDamageMultiplier(Types.Tier.T1);
+        if (weapon.tier == Types.Tier.T2)
+            return weapon.level * getTierDamageMultiplier(Types.Tier.T2);
+        if (weapon.tier == Types.Tier.T3)
+            return weapon.level * getTierDamageMultiplier(Types.Tier.T3);
+        if (weapon.tier == Types.Tier.T4)
+            return weapon.level * getTierDamageMultiplier(Types.Tier.T4);
+        if (weapon.tier == Types.Tier.T5)
+            return weapon.level * getTierDamageMultiplier(Types.Tier.T5);
         return 0;
     }
 
@@ -107,19 +108,19 @@ library CombatLib {
     /// @param armor: the armor worn by the defender
     /// @return u16: the armor HP of the armor
     function getArmorHp(
-        CombatSpec memory armor
+        Types.CombatSpec memory armor
     ) internal pure returns (uint16) {
         // TODO: This could be simplified
-        if (armor.tier == Tier.T1)
-            return armor.level * getTierDamageMultiplier(Tier.T1);
-        if (armor.tier == Tier.T2)
-            return armor.level * getTierDamageMultiplier(Tier.T2);
-        if (armor.tier == Tier.T3)
-            return armor.level * getTierDamageMultiplier(Tier.T3);
-        if (armor.tier == Tier.T4)
-            return armor.level * getTierDamageMultiplier(Tier.T4);
-        if (armor.tier == Tier.T5)
-            return armor.level * getTierDamageMultiplier(Tier.T5);
+        if (armor.tier == Types.Tier.T1)
+            return armor.level * getTierDamageMultiplier(Types.Tier.T1);
+        if (armor.tier == Types.Tier.T2)
+            return armor.level * getTierDamageMultiplier(Types.Tier.T2);
+        if (armor.tier == Types.Tier.T3)
+            return armor.level * getTierDamageMultiplier(Types.Tier.T3);
+        if (armor.tier == Types.Tier.T4)
+            return armor.level * getTierDamageMultiplier(Types.Tier.T4);
+        if (armor.tier == Types.Tier.T5)
+            return armor.level * getTierDamageMultiplier(Types.Tier.T5);
         return 0;
     }
 
@@ -130,20 +131,20 @@ library CombatLib {
     /// @return uint16: the adjusted damage value after considering the elemental effectiveness
     function getElementalAdjustedDamage(
         uint16 damage,
-        ItemType weaponType,
-        ItemType armorType
+        Types.ItemType weaponType,
+        Types.ItemType armorType
     ) internal pure returns (uint16) {
         // elemental damage impact is based on global constants
         uint16 elementalEffect = damage / CombatSettings.ELEMENTAL_DAMAGE_BONUS;
 
         // get weapon and qualify effectiveness of weapon against armor
-        WeaponEffectiveness weaponEffectiveness = getElementalEffectiveness(
+        Types.WeaponEffectiveness weaponEffectiveness = getElementalEffectiveness(
             weaponType,
             armorType
         );
-        if (weaponEffectiveness == WeaponEffectiveness.Weak)
+        if (weaponEffectiveness == Types.WeaponEffectiveness.Weak)
             return damage - elementalEffect;
-        if (weaponEffectiveness == WeaponEffectiveness.Fair) return damage;
+        if (weaponEffectiveness == Types.WeaponEffectiveness.Fair) return damage;
         return damage + elementalEffect;
     }
 
@@ -152,40 +153,40 @@ library CombatLib {
     /// @param armorType: the type of armor worn by the defender
     /// @return WeaponEffectiveness: the effectiveness of the weapon against the armor
     function getElementalEffectiveness(
-        ItemType weaponType,
-        ItemType armorType
-    ) internal pure returns (WeaponEffectiveness) {
-        if (weaponType == ItemType.None) return WeaponEffectiveness.Fair;
+        Types.ItemType weaponType,
+        Types.ItemType armorType
+    ) internal pure returns (Types.WeaponEffectiveness) {
+        if (weaponType == Types.ItemType.None) return Types.WeaponEffectiveness.Fair;
         // Magic is strong against metal, fair against cloth, and weak against hide
-        if (weaponType == ItemType.Magic_or_Cloth) {
+        if (weaponType == Types.ItemType.Magic_or_Cloth) {
             // weapon is strong against no armor
-            if (armorType == ItemType.None) return WeaponEffectiveness.Strong;
-            if (armorType == ItemType.Magic_or_Cloth)
-                return WeaponEffectiveness.Fair;
-            if (armorType == ItemType.Blade_or_Hide)
-                return WeaponEffectiveness.Weak;
-            if (armorType == ItemType.Bludgeon_or_Metal)
-                return WeaponEffectiveness.Strong;
-        } else if (weaponType == ItemType.Blade_or_Hide) {
+            if (armorType == Types.ItemType.None) return Types.WeaponEffectiveness.Strong;
+            if (armorType == Types.ItemType.Magic_or_Cloth)
+                return Types.WeaponEffectiveness.Fair;
+            if (armorType == Types.ItemType.Blade_or_Hide)
+                return Types.WeaponEffectiveness.Weak;
+            if (armorType == Types.ItemType.Bludgeon_or_Metal)
+                return Types.WeaponEffectiveness.Strong;
+        } else if (weaponType == Types.ItemType.Blade_or_Hide) {
             // weapon is strong against no armor
-            if (armorType == ItemType.None) return WeaponEffectiveness.Strong;
-            if (armorType == ItemType.Magic_or_Cloth)
-                return WeaponEffectiveness.Strong;
-            if (armorType == ItemType.Blade_or_Hide)
-                return WeaponEffectiveness.Fair;
-            if (armorType == ItemType.Bludgeon_or_Metal)
-                return WeaponEffectiveness.Weak;
-        } else if (weaponType == ItemType.Bludgeon_or_Metal) {
+            if (armorType == Types.ItemType.None) return Types.WeaponEffectiveness.Strong;
+            if (armorType == Types.ItemType.Magic_or_Cloth)
+                return Types.WeaponEffectiveness.Strong;
+            if (armorType == Types.ItemType.Blade_or_Hide)
+                return Types.WeaponEffectiveness.Fair;
+            if (armorType == Types.ItemType.Bludgeon_or_Metal)
+                return Types.WeaponEffectiveness.Weak;
+        } else if (weaponType == Types.ItemType.Bludgeon_or_Metal) {
             // weapon is strong against no armor
-            if (armorType == ItemType.None) return WeaponEffectiveness.Strong;
-            if (armorType == ItemType.Bludgeon_or_Metal)
-                return WeaponEffectiveness.Fair;
-            if (armorType == ItemType.Blade_or_Hide)
-                return WeaponEffectiveness.Strong;
-            if (armorType == ItemType.Magic_or_Cloth)
-                return WeaponEffectiveness.Weak;
+            if (armorType == Types.ItemType.None) return Types.WeaponEffectiveness.Strong;
+            if (armorType == Types.ItemType.Bludgeon_or_Metal)
+                return Types.WeaponEffectiveness.Fair;
+            if (armorType == Types.ItemType.Blade_or_Hide)
+                return Types.WeaponEffectiveness.Strong;
+            if (armorType == Types.ItemType.Magic_or_Cloth)
+                return Types.WeaponEffectiveness.Weak;
         }
-        return WeaponEffectiveness.Fair;
+        return Types.WeaponEffectiveness.Fair;
     }
 
     /// @notice determines if the attack is a critical hit
@@ -245,8 +246,8 @@ library CombatLib {
     /// @return uint16: the bonus damage done by a special item
     function getWeaponSpecialBonus(
         uint16 baseDamage,
-        SpecialPowers memory weaponSpecials,
-        SpecialPowers memory armorSpecials
+        Types.SpecialPowers memory weaponSpecials,
+        Types.SpecialPowers memory armorSpecials
     ) internal pure returns (uint16) {
         uint16 special2Bonus = getSpecial2Bonus(
             baseDamage,
@@ -347,7 +348,7 @@ library CombatLib {
     /// @param adventurerLevel: the level of the adventurer
     /// @return uint16: the base reward
     function getBaseReward(
-        CombatSpec memory spec,
+        Types.CombatSpec memory spec,
         uint8 adventurerLevel
     ) public pure returns (uint16) {
         uint16 levelDecayPercentage = uint16(adventurerLevel) * 2;
@@ -356,18 +357,18 @@ library CombatLib {
         }
 
         uint16 tierMultiplier;
-        if (spec.tier == Tier.None) {
+        if (spec.tier == Types.Tier.None) {
             revert InvalidTierError();
-        } else if (spec.tier == Tier.T1) {
-            tierMultiplier = getXpMultiplier(Tier.T1);
-        } else if (spec.tier == Tier.T2) {
-            tierMultiplier = getXpMultiplier(Tier.T2);
-        } else if (spec.tier == Tier.T3) {
-            tierMultiplier = getXpMultiplier(Tier.T3);
-        } else if (spec.tier == Tier.T4) {
-            tierMultiplier = getXpMultiplier(Tier.T4);
-        } else if (spec.tier == Tier.T5) {
-            tierMultiplier = getXpMultiplier(Tier.T5);
+        } else if (spec.tier == Types.Tier.T1) {
+            tierMultiplier = getXpMultiplier(Types.Tier.T1);
+        } else if (spec.tier == Types.Tier.T2) {
+            tierMultiplier = getXpMultiplier(Types.Tier.T2);
+        } else if (spec.tier == Types.Tier.T3) {
+            tierMultiplier = getXpMultiplier(Types.Tier.T3);
+        } else if (spec.tier == Types.Tier.T4) {
+            tierMultiplier = getXpMultiplier(Types.Tier.T4);
+        } else if (spec.tier == Types.Tier.T5) {
+            tierMultiplier = getXpMultiplier(Types.Tier.T5);
         }
 
         uint16 rewardAmount = (tierMultiplier * spec.level) /
@@ -380,56 +381,56 @@ library CombatLib {
     /// @notice converts a uint8 to a slot
     /// @param value: the uint8 value to convert
     /// @return Slot: the slot of the uint8 value
-    function u8ToSlot(uint8 value) internal pure returns (Slot) {
-        if (value == 1) return Slot.Weapon;
-        if (value == 2) return Slot.Chest;
-        if (value == 3) return Slot.Head;
-        if (value == 4) return Slot.Waist;
-        if (value == 5) return Slot.Foot;
-        if (value == 6) return Slot.Hand;
-        if (value == 7) return Slot.Neck;
-        if (value == 8) return Slot.Ring;
-        return Slot.None;
+    function u8ToSlot(uint8 value) internal pure returns (Types.Slot) {
+        if (value == 1) return Types.Slot.Weapon;
+        if (value == 2) return Types.Slot.Chest;
+        if (value == 3) return Types.Slot.Head;
+        if (value == 4) return Types.Slot.Waist;
+        if (value == 5) return Types.Slot.Foot;
+        if (value == 6) return Types.Slot.Hand;
+        if (value == 7) return Types.Slot.Neck;
+        if (value == 8) return Types.Slot.Ring;
+        return Types.Slot.None;
     }
 
     /// @notice converts a slot to a uint8
     /// @param slot: the slot to convert
     /// @return uint8: the uint8 value of the slot
-    function slotToU8(Slot slot) public pure returns (uint8) {
-        if (slot == Slot.None) return 0;
-        if (slot == Slot.Weapon) return 1;
-        if (slot == Slot.Chest) return 2;
-        if (slot == Slot.Head) return 3;
-        if (slot == Slot.Waist) return 4;
-        if (slot == Slot.Foot) return 5;
-        if (slot == Slot.Hand) return 6;
-        if (slot == Slot.Neck) return 7;
-        if (slot == Slot.Ring) return 8;
+    function slotToU8(Types.Slot slot) public pure returns (uint8) {
+        if (slot == Types.Slot.None) return 0;
+        if (slot == Types.Slot.Weapon) return 1;
+        if (slot == Types.Slot.Chest) return 2;
+        if (slot == Types.Slot.Head) return 3;
+        if (slot == Types.Slot.Waist) return 4;
+        if (slot == Types.Slot.Foot) return 5;
+        if (slot == Types.Slot.Hand) return 6;
+        if (slot == Types.Slot.Neck) return 7;
+        if (slot == Types.Slot.Ring) return 8;
         revert InvalidSlotError();
     }
 
     /// @notice converts a uint8 to a tier
     /// @param value: the uint8 value to convert
     /// @return Tier: the tier of the uint8 value
-    function u8ToTier(uint8 value) internal pure returns (Tier) {
-        if (value == 1) return Tier.T1;
-        if (value == 2) return Tier.T2;
-        if (value == 3) return Tier.T3;
-        if (value == 4) return Tier.T4;
-        if (value == 5) return Tier.T5;
-        return Tier.None;
+    function u8ToTier(uint8 value) internal pure returns (Types.Tier) {
+        if (value == 1) return Types.Tier.T1;
+        if (value == 2) return Types.Tier.T2;
+        if (value == 3) return Types.Tier.T3;
+        if (value == 4) return Types.Tier.T4;
+        if (value == 5) return Types.Tier.T5;
+        return Types.Tier.None;
     }
 
     /// @notice converts a uint8 to an item type
     /// @param value: the uint8 value to convert
     /// @return Type: the item type of the uint8 value
-    function u8ToType(uint8 value) internal pure returns (ItemType) {
-        if (value == 1) return ItemType.Magic_or_Cloth;
-        if (value == 2) return ItemType.Blade_or_Hide;
-        if (value == 3) return ItemType.Bludgeon_or_Metal;
-        if (value == 4) return ItemType.Necklace;
-        if (value == 5) return ItemType.Ring;
-        return ItemType.None;
+    function u8ToType(uint8 value) internal pure returns (Types.ItemType) {
+        if (value == 1) return Types.ItemType.Magic_or_Cloth;
+        if (value == 2) return Types.ItemType.Blade_or_Hide;
+        if (value == 3) return Types.ItemType.Bludgeon_or_Metal;
+        if (value == 4) return Types.ItemType.Necklace;
+        if (value == 5) return Types.ItemType.Ring;
+        return Types.ItemType.None;
     }
 
     /// @notice determines if the adventurer can avoid the threat based on their level and relevant stat
@@ -447,24 +448,22 @@ library CombatLib {
     }
 
     // Determines xp multiplier for each tier
-    function getXpMultiplier(Tier tier) internal pure returns (uint16) {
-        if (tier == Tier.T1) return 5;
-        if (tier == Tier.T2) return 4;
-        if (tier == Tier.T3) return 3;
-        if (tier == Tier.T4) return 2;
-        if (tier == Tier.T5) return 1;
+    function getXpMultiplier(Types.Tier tier) internal pure returns (uint16) {
+        if (tier == Types.Tier.T1) return 5;
+        if (tier == Types.Tier.T2) return 4;
+        if (tier == Types.Tier.T3) return 3;
+        if (tier == Types.Tier.T4) return 2;
+        if (tier == Types.Tier.T5) return 1;
         return 0;
     }
 
     // Determines damage multiplier for each tier
-    function getTierDamageMultiplier(
-        Tier tier
-    ) internal pure returns (uint16) {
-        if (tier == Tier.T1) return 5;
-        if (tier == Tier.T2) return 4;
-        if (tier == Tier.T3) return 3;
-        if (tier == Tier.T4) return 2;
-        if (tier == Tier.T5) return 1;
+    function getTierDamageMultiplier(Types.Tier tier) internal pure returns (uint16) {
+        if (tier == Types.Tier.T1) return 5;
+        if (tier == Types.Tier.T2) return 4;
+        if (tier == Types.Tier.T3) return 3;
+        if (tier == Types.Tier.T4) return 2;
+        if (tier == Types.Tier.T5) return 1;
         return 0;
     }
 }

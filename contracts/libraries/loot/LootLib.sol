@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import "../combat/CombatTypes.sol";
-
-import "./LootTypes.sol";
+import "../Types.sol";
 import "./LootConstants.sol";
 import "./utils/ItemUtils.sol";
 
@@ -76,14 +74,14 @@ library LootLib {
         uint8 id,
         uint8 greatness,
         uint16 seed
-    ) external pure returns (SpecialPowers memory) {
+    ) external pure returns (Types.SpecialPowers memory) {
         if (greatness < LootSettings.SUFFIX_UNLOCK_GREATNESS) {
-            return SpecialPowers(0, 0, 0);
+            return Types.SpecialPowers(0, 0, 0);
         } else if (greatness < LootSettings.PREFIXES_UNLOCK_GREATNESS) {
-            return SpecialPowers(getSuffix(id, seed), 0, 0);
+            return Types.SpecialPowers(getSuffix(id, seed), 0, 0);
         } else {
             return
-                SpecialPowers(
+                Types.SpecialPowers(
                     getSuffix(id, seed),
                     getPrefix1(id, seed),
                     getPrefix2(id, seed)
@@ -94,7 +92,7 @@ library LootLib {
     // @notice gets Loot item from item id
     // @param id the id of the item to get
     // @return the Loot item
-    function getItem(uint8 id) public pure returns (Loot memory) {
+    function getItem(uint8 id) public pure returns (Types.Loot memory) {
         if (id == ItemId.Pendant) {
             return ItemUtils.getPendant();
         } else if (id == ItemId.Necklace) {
@@ -305,26 +303,26 @@ library LootLib {
     // @notice gets the type of a Loot item
     // @param id the id of the Loot item to get type for
     // @return Type the type of the Loot item
-    function getType(uint8 id) external pure returns (ItemType) {
+    function getType(uint8 id) external pure returns (Types.ItemType) {
         if (ItemUtils.isNecklace(id)) {
-            return ItemType.Necklace;
+            return Types.ItemType.Necklace;
         } else if (ItemUtils.isRing(id)) {
-            return ItemType.Ring;
+            return Types.ItemType.Ring;
         } else if (ItemUtils.isMagic_or_Cloth(id)) {
-            return ItemType.Magic_or_Cloth;
+            return Types.ItemType.Magic_or_Cloth;
         } else if (ItemUtils.isBlade_or_Hide(id)) {
-            return ItemType.Blade_or_Hide;
+            return Types.ItemType.Blade_or_Hide;
         } else if (ItemUtils.isBludgeon_or_Metal(id)) {
-            return ItemType.Bludgeon_or_Metal;
+            return Types.ItemType.Bludgeon_or_Metal;
         } else {
-            return ItemType.None;
+            return Types.ItemType.None;
         }
     }
 
     // @notice gets the tier of an item.
     // @param id The item id.
     // @return The tier of the item.
-    function getTier(uint8 id) public pure returns (Tier) {
+    function getTier(uint8 id) public pure returns (Types.Tier) {
         // TODO: Note this one was simplified compared to the original
         return getItem(id).tier;
     }
@@ -332,7 +330,7 @@ library LootLib {
     // @notice gets the slot for a Loot item
     // @param id the id of the Loot item to get slot for
     // @return Slot the slot of the Loot item
-    function getSlot(uint8 id) public pure returns (Slot) {
+    function getSlot(uint8 id) public pure returns (Types.Slot) {
         // TODO: Note this one was simplified compared to the original
         return getItem(id).slot;
     }
@@ -340,24 +338,24 @@ library LootLib {
     // @notice gets the number of Loot items for a given slot
     // @param slot the slot to get number of items for
     // @return u8 the number of items for the given slot
-    function getSlotLength(Slot slot) internal pure returns (uint8) {
-        if (slot == Slot.Weapon) {
+    function getSlotLength(Types.Slot slot) internal pure returns (uint8) {
+        if (slot == Types.Slot.Weapon) {
             return ItemSlotLength.SlotItemsLengthWeapon;
-        } else if (slot == Slot.Chest) {
+        } else if (slot == Types.Slot.Chest) {
             return ItemSlotLength.SlotItemsLengthChest;
-        } else if (slot == Slot.Head) {
+        } else if (slot == Types.Slot.Head) {
             return ItemSlotLength.SlotItemsLengthHead;
-        } else if (slot == Slot.Waist) {
+        } else if (slot == Types.Slot.Waist) {
             return ItemSlotLength.SlotItemsLengthWaist;
-        } else if (slot == Slot.Foot) {
+        } else if (slot == Types.Slot.Foot) {
             return ItemSlotLength.SlotItemsLengthFoot;
-        } else if (slot == Slot.Hand) {
+        } else if (slot == Types.Slot.Hand) {
             return ItemSlotLength.SlotItemsLengthHand;
-        } else if (slot == Slot.Neck) {
+        } else if (slot == Types.Slot.Neck) {
             return ItemSlotLength.SlotItemsLengthNeck;
-        } else if (slot == Slot.Ring) {
+        } else if (slot == Types.Slot.Ring) {
             return ItemSlotLength.SlotItemsLengthRing;
-        } else if (slot == Slot.None) {
+        } else if (slot == Types.Slot.None) {
             return 0;
         }
         revert InvalidSlotError();

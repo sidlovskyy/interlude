@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import "../combat/CombatTypes.sol";
+import "../Types.sol";
 
-import "../beasts/BeastTypes.sol";
 import "../beasts/BeastLib.sol";
 
 import "../loot/LootLib.sol";
 
-import "../obstacles/ObstacleTypes.sol";
 import "../obstacles/ObstacleLib.sol";
 
 import "./Stats.sol";
@@ -16,50 +14,31 @@ import "./Equipment.sol";
 import "./Bag.sol";
 
 import "./constants/AdventurerConstants.sol";
-import "./constants/DiscoveryConstants.sol";
 
 /// Adventurer Implementation
 /// @notice This module provides the implementation for the Adventurer struct.
 library AdventurerLib {
-    using BeastLib for Beast;
-    using EquipmentLib for EquipmentLib.Equipment;
-    using ItemLib for ItemLib.Item;
-    using BagLib for BagLib.Bag;
+    using BeastLib for Types.Beast;
+    using EquipmentLib for Types.Equipment;
+    using ItemLib for Types.Item;
+    using BagLib for Types.Bag;
 
     error SlotOutOfRange();
-
-    struct Adventurer {
-        uint16 health;
-        uint16 xp;
-        uint16 gold;
-        uint16 beastHealth;
-        uint8 statUpgradesAvailable;
-        StatsLib.Stats stats;
-        EquipmentLib.Equipment equipment;
-        uint8 battleActionCount;
-        bool mutated;
-        bool awaitingItemSpecials;
-    }
-
-    struct ItemSpecial {
-        uint8 itemId;
-        SpecialPowers specialPower;
-    }
 
     /// @notice Creates a new Adventurer struct.
     /// @param startingItem The ID of the starting weapon item.
     /// @return The new Adventurer struct.
     function createAdventurer(
         uint8 startingItem
-    ) external pure returns (Adventurer memory) {
+    ) external pure returns (Types.Adventurer memory) {
         return
-            Adventurer({
+            Types.Adventurer({
                 health: AdventurerConstants.STARTING_HEALTH,
                 xp: 0,
                 gold: AdventurerConstants.STARTING_GOLD,
                 beastHealth: 0,
                 statUpgradesAvailable: 0,
-                stats: StatsLib.Stats({
+                stats: Types.Stats({
                     strength: 0,
                     dexterity: 0,
                     vitality: 0,
@@ -68,15 +47,15 @@ library AdventurerLib {
                     charisma: 0,
                     luck: 0
                 }),
-                equipment: EquipmentLib.Equipment({
-                    weapon: ItemLib.Item({id: startingItem, xp: 0}),
-                    chest: ItemLib.Item({id: 0, xp: 0}),
-                    head: ItemLib.Item({id: 0, xp: 0}),
-                    waist: ItemLib.Item({id: 0, xp: 0}),
-                    foot: ItemLib.Item({id: 0, xp: 0}),
-                    hand: ItemLib.Item({id: 0, xp: 0}),
-                    neck: ItemLib.Item({id: 0, xp: 0}),
-                    ring: ItemLib.Item({id: 0, xp: 0})
+                equipment: Types.Equipment({
+                    weapon: Types.Item({id: startingItem, xp: 0}),
+                    chest: Types.Item({id: 0, xp: 0}),
+                    head: Types.Item({id: 0, xp: 0}),
+                    waist: Types.Item({id: 0, xp: 0}),
+                    foot: Types.Item({id: 0, xp: 0}),
+                    hand: Types.Item({id: 0, xp: 0}),
+                    neck: Types.Item({id: 0, xp: 0}),
+                    ring: Types.Item({id: 0, xp: 0})
                 }),
                 battleActionCount: 0,
                 mutated: false,
@@ -87,7 +66,7 @@ library AdventurerLib {
     /// @notice Calculates the charisma potion discount for the adventurer based on their charisma stat.
     /// @return The charisma potion discount.
     function charismaPotionDiscount(
-        StatsLib.Stats memory stats
+        Types.Stats memory stats
     ) internal pure returns (uint16) {
         return AdventurerConstants.CHARISMA_POTION_DISCOUNT * stats.charisma;
     }
@@ -95,7 +74,7 @@ library AdventurerLib {
     /// @notice Calculates the charisma item discount for the adventurer based on their charisma stat.
     /// @return The charisma item discount.
     function charismaItemDiscount(
-        StatsLib.Stats memory stats
+        Types.Stats memory stats
     ) internal pure returns (uint16) {
         return AdventurerConstants.CHARISMA_POTION_DISCOUNT * stats.charisma;
     }
@@ -104,7 +83,7 @@ library AdventurerLib {
     /// @param itemCost The original cost of the item.
     /// @return The final cost of the item after applying discounts.
     function charismaAdjustedItemPrice(
-        StatsLib.Stats memory stats,
+        Types.Stats memory stats,
         uint16 itemCost
     ) external pure returns (uint16) {
         uint16 charismaDiscount = charismaItemDiscount(stats);
@@ -119,7 +98,7 @@ library AdventurerLib {
     /// @param adventurer: Adventurer to get the potion cost for after charisma discounts
     /// @return The final cost of the potion after applying discounts.
     function charismaAdjustedPotionPrice(
-        Adventurer memory adventurer
+        Types.Adventurer memory adventurer
     ) external pure returns (uint16) {
         uint16 charismaDiscount = charismaPotionDiscount(adventurer.stats);
         uint16 potionPrice = AdventurerConstants.BASE_POTION_PRICE * getLevel(adventurer);
@@ -133,7 +112,7 @@ library AdventurerLib {
 
     /// @notice Deducts a specified amount of gold from the adventurer, preventing underflow.
     /// @param amount The amount of gold to be deducted.
-    function deductGold(Adventurer memory adventurer, uint16 amount) external pure {
+    function deductGold(Types.Adventurer memory adventurer, uint16 amount) external pure {
         // underflow protection
         if (amount > adventurer.gold) {
             adventurer.gold = 0;
@@ -146,7 +125,7 @@ library AdventurerLib {
     /// @param adventurer: Adventurer to get level for
     /// @return The current level of the adventurer.
     function getLevel(
-        Adventurer memory adventurer
+        Types.Adventurer memory adventurer
     ) public pure returns (uint8) {
         return CombatLib.getLevelFromXp(adventurer.xp);
     }
@@ -168,31 +147,31 @@ library AdventurerLib {
         uint16 levelRnd,
         uint8 special2Rnd,
         uint8 special3Rnd
-    ) external pure returns (Beast memory) {
+    ) external pure returns (Types.Beast memory) {
         if (adventurerLevel == 1) {
             return BeastLib.getStarterBeast(LootLib.getType(adventurerWeaponId), seed);
         } else {
             uint8 id = BeastLib.getBeastId(seed);
             uint16 startingHealth = BeastLib.getStartingHealth(adventurerLevel, healthRnd);
-            Tier beastTier = BeastLib.getTier(id);
-            ItemType beastType = BeastLib.getType(id);
+            Types.Tier beastTier = BeastLib.getTier(id);
+            Types.ItemType beastType = BeastLib.getType(id);
             uint16 level = BeastLib.getLevel(adventurerLevel, levelRnd);
 
-            SpecialPowers memory specials;
+            Types.SpecialPowers memory specials;
             if (level >= AdventurerConstants.BEAST_SPECIAL_NAME_LEVEL_UNLOCK) {
                 specials = BeastLib.getSpecials(special2Rnd, special3Rnd);
             } else {
-                specials = SpecialPowers({ special1: 0, special2: 0, special3: 0 });
+                specials = Types.SpecialPowers({ special1: 0, special2: 0, special3: 0 });
             }
 
-            CombatSpec memory combatSpec = CombatSpec({
+            Types.CombatSpec memory combatSpec = Types.CombatSpec({
                 tier: beastTier,
                 itemType: beastType,
                 level: level,
                 specials: specials
             });
 
-            return Beast({ id: id, startingHealth: startingHealth, combatSpec: combatSpec });
+            return Types.Beast({ id: id, startingHealth: startingHealth, combatSpec: combatSpec });
         }
     }
 
@@ -216,24 +195,24 @@ library AdventurerLib {
         uint8 discoveryTypeRnd,
         uint8 amountRnd1,
         uint8 amountRnd2
-    ) external pure returns (DiscoveryType, uint16, uint8) {
+    ) external pure returns (Types.DiscoveryType, uint16, uint8) {
         uint8 discoveryType = scaleU8ToPercent(discoveryTypeRnd);
 
         if (discoveryType < 45) {
             return (
-                DiscoveryType.Gold,
+                Types.DiscoveryType.Gold,
                 getGoldDiscovery(adventurerLevel, amountRnd1),
                 0
             );
         } else if (discoveryType < 90) {
             return (
-                DiscoveryType.Health,
+                Types.DiscoveryType.Health,
                 getHealthDiscovery(adventurerLevel, amountRnd1),
                 0
             );
         } else {
             return (
-                DiscoveryType.Loot,
+                Types.DiscoveryType.Loot,
                 0,
                 getLootDiscovery(amountRnd1, amountRnd2)
             );
@@ -309,8 +288,8 @@ library AdventurerLib {
     /// @param bag: Bag to calculate luck for
     /// @return The adventurer's luck based on their equipment and bag
     function calculateLuck(
-        EquipmentLib.Equipment memory equipment,
-        BagLib.Bag memory bag
+        Types.Equipment memory equipment,
+        Types.Bag memory bag
     ) internal pure returns (uint8) {
         uint8 equippedNecklaceLuck = equipment.neck.getGreatness();
         uint8 equippedRingLuck = equipment.ring.getGreatness();
@@ -327,8 +306,8 @@ library AdventurerLib {
     /// @param adventurer: Adventurer to set luck for
     /// @param bag: Bag needed for calculating luck
     function setLuck(
-        Adventurer memory adventurer,
-        BagLib.Bag memory bag
+        Types.Adventurer memory adventurer,
+        Types.Bag memory bag
     ) external pure {
         adventurer.stats.luck = calculateLuck(adventurer.equipment, bag);
     }
@@ -336,7 +315,7 @@ library AdventurerLib {
     /// @notice Checks if the adventurer is in battle
     /// @param adventurer: Adventurer to check if in battle
     /// @return bool: True if the adventurer is in battle, false if not
-    function inBattle(Adventurer memory adventurer) external pure returns (bool) {
+    function inBattle(Types.Adventurer memory adventurer) external pure returns (bool) {
         return adventurer.beastHealth != 0;
     }
 
@@ -344,7 +323,7 @@ library AdventurerLib {
     /// @param adventurer: Adventurer to deduct beast health from
     /// @param amount: Amount of health to deduct from the beast
     function deductBeastHealth(
-        Adventurer memory adventurer,
+        Types.Adventurer memory adventurer,
         uint16 amount
     ) external pure {
         // underflow protection
@@ -359,7 +338,7 @@ library AdventurerLib {
     /// @param adventurer: Adventurer to set beast health for
     /// @param amount: Amount of health to set the beast's health to
     function setBeastHealth(
-        Adventurer memory adventurer,
+        Types.Adventurer memory adventurer,
         uint16 amount
     ) external pure {
         // check for overflow
@@ -377,7 +356,7 @@ library AdventurerLib {
     /// @param adventurer: Adventurer to add health to
     /// @param amount: Amount of health to add to the adventurer
     function increaseHealth(
-        Adventurer memory adventurer,
+        Types.Adventurer memory adventurer,
         uint16 amount
     ) public pure {
         uint16 newHp = adventurer.health + amount;
@@ -395,7 +374,7 @@ library AdventurerLib {
     /// @param adventurer: Adventurer to deduct health from
     /// @param amount: Amount of health to deduct from the adventurer
     function decreaseHealth(
-        Adventurer memory adventurer,
+        Types.Adventurer memory adventurer,
         uint16 amount
     ) external pure {
         if (amount > adventurer.health) {
@@ -408,7 +387,7 @@ library AdventurerLib {
     /// @notice Increases the adventurer's gold by the given value
     /// @param adventurer: Adventurer to add gold to
     /// @param amount: Amount of gold to add to the adventurer
-    function increaseGold(Adventurer memory adventurer, uint16 amount) external pure {
+    function increaseGold(Types.Adventurer memory adventurer, uint16 amount) external pure {
         uint16 newAmount = adventurer.gold + amount;
         if (newAmount > AdventurerConstants.MAX_GOLD) {
             adventurer.gold = AdventurerConstants.MAX_GOLD;
@@ -423,7 +402,7 @@ library AdventurerLib {
     /// @param amount: Amount of experience points to add to the adventurer
     /// @return A tuple containing the adventurer's level before and after the XP addition
     function increaseAdventurerXp(
-        Adventurer memory adventurer,
+        Types.Adventurer memory adventurer,
         uint16 amount
     ) external pure returns (uint8, uint8) {
         uint8 previousLevel = getLevel(adventurer);
@@ -450,7 +429,7 @@ library AdventurerLib {
     /// @param adventurer: Adventurer to add stat upgrades to
     /// @param amount: Amount of stat upgrades to add to the adventurer
     function increaseStatUpgradesAvailable(
-        Adventurer memory adventurer,
+        Types.Adventurer memory adventurer,
         uint8 amount
     ) public pure {
         uint8 newAmount = adventurer.statUpgradesAvailable + amount;
@@ -487,7 +466,7 @@ library AdventurerLib {
     /// @param item: Item to calculate bonus luck for
     /// @return The amount of bonus luck, or 0 if the item does not provide a luck bonus
     function jewelryBonusLuck(
-        ItemLib.Item memory item
+        Types.Item memory item
     ) internal pure returns (uint8) {
         if (item.id == ItemId.SilverRing) {
             return
@@ -503,7 +482,7 @@ library AdventurerLib {
     /// @param baseGoldAmount: Base gold amount before the jewelry bonus is applied
     /// @return The amount of bonus gold, or 0 if the item does not provide a gold bonus
     function jewelryGoldBonus(
-        ItemLib.Item memory item,
+        Types.Item memory item,
         uint16 baseGoldAmount
     ) external pure returns (uint16) {
         if (item.id == ItemId.GoldRing) {
@@ -522,7 +501,7 @@ library AdventurerLib {
     /// @param baseDamage: Base damage amount before the jewelry bonus is applied
     /// @return The amount of bonus damage, or 0 if the item does not provide a name match damage bonus
     function nameMatchBonusDamage(
-        ItemLib.Item memory item,
+        Types.Item memory item,
         uint16 baseDamage
     ) internal pure returns (uint16) {
         if (item.id == ItemId.PlatinumRing) {
@@ -541,7 +520,7 @@ library AdventurerLib {
     /// @param baseDamage: Base damage amount before the jewelry bonus is applied
     /// @return The amount of bonus damage, or 0 if the item does not provide a critical hit damage bonus
     function criticalHitBonusDamage(
-        ItemLib.Item memory item,
+        Types.Item memory item,
         uint16 baseDamage
     ) internal pure returns (uint16) {
         if (item.id == ItemId.TitaniumRing) {
@@ -559,9 +538,9 @@ library AdventurerLib {
     /// @param adventurer: Adventurer to get equipped items for
     /// @return Array<Item>: the adventurer's equipped items
     function getEquippedItems(
-        Adventurer memory adventurer
-    ) external pure returns (ItemLib.Item[] memory) {
-        ItemLib.Item[] memory equippedItems = new ItemLib.Item[](8);
+        Types.Adventurer memory adventurer
+    ) external pure returns (Types.Item[] memory) {
+        Types.Item[] memory equippedItems = new Types.Item[](8);
         uint8 count = 0;
 
         if (adventurer.equipment.weapon.id != 0) {
@@ -589,7 +568,7 @@ library AdventurerLib {
             equippedItems[count++] = adventurer.equipment.ring;
         }
 
-        ItemLib.Item[] memory resultEquippedItems = new ItemLib.Item[](count);
+        Types.Item[] memory resultEquippedItems = new Types.Item[](count);
         for (uint8 i = 0; i < count; i++) {
             resultEquippedItems[i] = equippedItems[i];
         }
@@ -601,7 +580,7 @@ library AdventurerLib {
     /// @param adventurer: Adventurer to check if they can explore
     /// @return bool: True if the adventurer can explore, false if not
     function canExplore(
-        Adventurer memory adventurer
+        Types.Adventurer memory adventurer
     ) external pure returns (bool) {
         return (adventurer.health != 0 &&
             adventurer.beastHealth == 0 &&
@@ -623,16 +602,16 @@ library AdventurerLib {
     /// @return Returns a CombatResult object containing the details of the attack's
     /// outcome.
     function attack(
-        Adventurer memory adventurer,
-        CombatSpec memory weaponCombatSpec,
-        Beast memory beast,
+        Types.Adventurer memory adventurer,
+        Types.CombatSpec memory weaponCombatSpec,
+        Types.Beast memory beast,
         uint8 critHitRnd
-    ) external pure returns (CombatResult memory) {
+    ) external pure returns (Types.CombatResult memory) {
         // no strength for beasts in this version
         uint8 beastStrength = 0;
 
         // calculate attack damage
-        CombatResult memory combatResults = CombatLib.calculateDamage(
+        Types.CombatResult memory combatResults = CombatLib.calculateDamage(
             weaponCombatSpec,
             beast.combatSpec,
             AdventurerConstants.MINIMUM_DAMAGE_TO_BEASTS,
@@ -672,22 +651,22 @@ library AdventurerLib {
     /// @param isAmbush: Whether the attack is an ambush
     /// @return A tuple containing the combat result and jewelry armor bonus
     function defend(
-        Adventurer memory adventurer,
-        Beast memory beast,
-        ItemLib.Item memory armor,
-        SpecialPowers memory armorSpecials,
+        Types.Adventurer memory adventurer,
+        Types.Beast memory beast,
+        Types.Item memory armor,
+        Types.SpecialPowers memory armorSpecials,
         uint8 critHitRnd,
         bool isAmbush
-    ) external pure returns (CombatResult memory, uint16) {
+    ) external pure returns (Types.CombatResult memory, uint16) {
         // adventurer strength isn't used for defense
         uint8 attackerStrength = 0;
         uint8 beastStrength = 0;
 
         // get armor details
-        Loot memory armorDetails = LootLib.getItem(armor.id);
+        Types.Loot memory armorDetails = LootLib.getItem(armor.id);
 
         // get combat spec for armor
-        CombatSpec memory armorCombatSpec = CombatSpec({
+        Types.CombatSpec memory armorCombatSpec = Types.CombatSpec({
             tier: armorDetails.tier,
             itemType: armorDetails.itemType,
             level: armor.getGreatness(),
@@ -700,7 +679,7 @@ library AdventurerLib {
         );
 
         // calculate damage
-        CombatResult memory combatResult = CombatLib.calculateDamage(
+        Types.CombatResult memory combatResult = CombatLib.calculateDamage(
             beast.combatSpec,
             armorCombatSpec,
             AdventurerConstants.MINIMUM_DAMAGE_FROM_BEASTS,
@@ -737,21 +716,21 @@ library AdventurerLib {
     /// @param idSeed A random value used to determine the obstacle id.
     /// @param levelSeed A random value used to determine the obstacle level.
     /// @return The generated obstacle.
-    function getRandomObstacle(uint8 adventurerLevel, uint32 idSeed, uint16 levelSeed) external pure returns (Obstacle memory) {
+    function getRandomObstacle(uint8 adventurerLevel, uint32 idSeed, uint16 levelSeed) external pure returns (Types.Obstacle memory) {
         uint8 id = ObstacleLib.getRandomId(idSeed);
         uint16 level = CombatLib.getRandomLevel(adventurerLevel, levelSeed);
 
         // obstacles do not receive special powers in Loot Survivor
-        SpecialPowers memory specials = SpecialPowers(0, 0, 0);
+        Types.SpecialPowers memory specials = Types.SpecialPowers(0, 0, 0);
 
-        CombatSpec memory combatSpec = CombatSpec({
+        Types.CombatSpec memory combatSpec = Types.CombatSpec({
             tier: ObstacleLib.getTier(id),
             itemType: ObstacleLib.getType(id),
             level: level,
             specials: specials
         });
 
-        return Obstacle({
+        return Types.Obstacle({
             id: id,
             combatSpec: combatSpec
         });
@@ -764,30 +743,30 @@ library AdventurerLib {
     /// @param criticalHitRnd A u8 random value used to determine if attack is a critical hit
     /// @return A tuple containing the combat result and jewelry armor bonus.
     function getObstacleDamage(
-        Adventurer memory self,
-        Obstacle memory obstacle,
-        ItemLib.Item memory armor,
+        Types.Adventurer memory self,
+        Types.Obstacle memory obstacle,
+        Types.Item memory armor,
         uint8 criticalHitRnd
-    ) external pure returns (CombatResult memory, uint16) {
+    ) external pure returns (Types.CombatResult memory, uint16) {
         // adventurer strength isn't used for obstacle encounters
         uint8 attackerStrength = 0;
         uint8 beastStrength = 0;
 
         // get armor details
-        Loot memory armorDetails = LootLib.getItem(armor.id);
+        Types.Loot memory armorDetails = LootLib.getItem(armor.id);
 
         // get combat spec for armor, no need to fetch armor specials since they don't apply to obstacles
-        CombatSpec memory armorCombatSpec = CombatSpec({
+        Types.CombatSpec memory armorCombatSpec = Types.CombatSpec({
             tier: armorDetails.tier,
             itemType: armorDetails.itemType,
             level: uint8(armor.getGreatness()),
-            specials: SpecialPowers({ special1: 0, special2: 0, special3: 0 })
+            specials: Types.SpecialPowers({ special1: 0, special2: 0, special3: 0 })
         });
 
         uint8 criticalHitChance = getDynamicCriticalHitChance(getLevel(self));
 
         // calculate damage
-        CombatResult memory combatResult = CombatLib.calculateDamage(
+        Types.CombatResult memory combatResult = CombatLib.calculateDamage(
             obstacle.combatSpec,
             armorCombatSpec,
             AdventurerConstants.MINIMUM_DAMAGE_FROM_OBSTACLES,
@@ -844,25 +823,25 @@ library AdventurerLib {
     ///
     /// @return The bonus armor value provided by the jewelry to the armor. Returns 0 if no bonus.
     function getJewelryArmorBonus(
-        ItemLib.Item memory item,
-        ItemType armorType,
+        Types.Item memory item,
+        Types.ItemType armorType,
         uint16 baseArmor
     ) internal pure returns (uint16) {
         // qualify no bonus outcomes and return 0
         if (
-            armorType == ItemType.None ||
-            armorType == ItemType.Necklace ||
-            armorType == ItemType.Ring
+            armorType == Types.ItemType.None ||
+            armorType == Types.ItemType.Necklace ||
+            armorType == Types.ItemType.Ring
         ) {
             return 0;
         }
-        if (armorType == ItemType.Magic_or_Cloth && item.id != ItemId.Amulet) {
+        if (armorType == Types.ItemType.Magic_or_Cloth && item.id != ItemId.Amulet) {
             return 0;
         }
-        if (armorType == ItemType.Blade_or_Hide && item.id != ItemId.Pendant) {
+        if (armorType == Types.ItemType.Blade_or_Hide && item.id != ItemId.Pendant) {
             return 0;
         }
-        if (armorType == ItemType.Bludgeon_or_Metal && item.id != ItemId.Necklace) {
+        if (armorType == Types.ItemType.Bludgeon_or_Metal && item.id != ItemId.Necklace) {
             return 0;
         }
 
@@ -877,7 +856,7 @@ library AdventurerLib {
     /// @param stats: The stats of the adventurer
     /// @return The maximum health for the adventurer
     function getMaxHealth(
-        StatsLib.Stats memory stats
+        Types.Stats memory stats
     ) public pure returns (uint16) {
         uint16 vitalityHealthBoost = stats.vitality *
             AdventurerConstants.HEALTH_INCREASE_PER_VITALITY;
@@ -895,7 +874,7 @@ library AdventurerLib {
     /// @param adventurer: The adventurer
     /// @param vitality: The vitality of the adventurer
     function applyVitalityHealthBoost(
-        Adventurer memory adventurer,
+        Types.Adventurer memory adventurer,
         uint8 vitality
     ) external pure {
         increaseHealth(
@@ -906,7 +885,7 @@ library AdventurerLib {
 
     /// @notice Increment the battle action count
     /// @param adventurer: The adventurer
-    function incrementBattleActionCount(Adventurer memory adventurer) external pure {
+    function incrementBattleActionCount(Types.Adventurer memory adventurer) external pure {
         if (adventurer.battleActionCount < type(uint8).max) {
             adventurer.battleActionCount += 1;
         } else {
@@ -918,14 +897,14 @@ library AdventurerLib {
     /// @notice gets random explore based on provided entropy
     /// @param seed: the seed used to generate a random explore
     /// @return ExploreResult: a random explore enum with the result
-    function getRandomExplore(uint8 seed) external pure returns (ExploreResult) {
+    function getRandomExplore(uint8 seed) external pure returns (Types.ExploreResult) {
         uint8 result = seed % 3;
         if (result == 0) {
-            return ExploreResult.Beast;
+            return Types.ExploreResult.Beast;
         } else if (result == 1) {
-            return ExploreResult.Obstacle;
+            return Types.ExploreResult.Obstacle;
         } else {
-            return ExploreResult.Discovery;
+            return Types.ExploreResult.Discovery;
         }
     }
 
@@ -933,18 +912,18 @@ library AdventurerLib {
     /// @notice determines a random attack location based on the provided entropy
     /// @param seed: the seed used to generate a random attack location
     /// @return Slot: a Slot type which represents the randomly determined attack location
-    function getAttackLocation(uint8 seed) external pure returns (Slot) {
+    function getAttackLocation(uint8 seed) external pure returns (Types.Slot) {
         uint8 slot = seed % 5;
         if (slot == 0) {
-            return Slot.Chest;
+            return Types.Slot.Chest;
         } else if (slot == 1) {
-            return Slot.Head;
+            return Types.Slot.Head;
         } else if (slot == 2) {
-            return Slot.Waist;
+            return Types.Slot.Waist;
         } else if (slot == 3) {
-            return Slot.Foot;
+            return Types.Slot.Foot;
         } else if (slot == 4) {
-            return Slot.Hand;
+            return Types.Slot.Hand;
         } else {
             revert SlotOutOfRange();
         }
@@ -1097,7 +1076,7 @@ library AdventurerLib {
         return uint256(keccak256(abi.encodePacked(adventurerXp, adventurerId)));
     }
 
-    function applyHealthBoostFromVitalityUnlock(Adventurer memory adventurer, SpecialPowers memory itemSpecials) external {
+    function applyHealthBoostFromVitalityUnlock(Types.Adventurer memory adventurer, Types.SpecialPowers memory itemSpecials) external {
         // get the vitality boost for the special
         uint8 vitBoost = getVitalityItemBoost(itemSpecials.special1);
 

@@ -6,11 +6,11 @@ import "../../combat/CombatLib.sol";
 import "../ObstacleLib.sol";
 
 contract TestObstacleLib {
-    function getTier(uint8 id) public pure returns (Tier) {
+    function getTier(uint8 id) public pure returns (Types.Tier) {
         return ObstacleLib.getTier(id);
     }
 
-    function getType(uint8 id) public pure returns (ItemType) {
+    function getType(uint8 id) public pure returns (Types.ItemType) {
         return ObstacleLib.getType(id);
     }
 }

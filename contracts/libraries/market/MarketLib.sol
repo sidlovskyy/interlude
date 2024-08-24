@@ -1,20 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import "../combat/CombatTypes.sol";
-
+import "../Types.sol";
 import "../loot/LootLib.sol";
-import "../loot/LootTypes.sol";
-
-    struct LootWithPrice {
-        Loot item;
-        uint16 price;
-    }
-
-    struct ItemPurchase {
-        uint8 itemId;
-        bool equip;
-    }
 
 // @dev: While we could abstract the loop in many of the functions of this class
 //       we intentionally don't to provide maximum gas efficiency. For example, we could
@@ -39,16 +27,16 @@ library MarketLib {
     // price multiplier for each tier
     uint16 internal constant TIER_PRICE = 4;
 
-    // @notice Retrieves the price associated with an item tier.
-    // @param tier - A Tier enum indicating the item tier.
+    // @notice Retrieves the price associated with an item Types.Tier.
+    // @param tier - A Tier enum indicating the item Types.Tier.
     // @return The price as an unsigned 16-bit integer.
-    function getPrice(Tier tier) external pure returns (uint16) {
-        if (tier == Tier.None) return 0;
-        if (tier == Tier.T1) return 5 * TIER_PRICE;
-        if (tier == Tier.T2) return 4 * TIER_PRICE;
-        if (tier == Tier.T3) return 3 * TIER_PRICE;
-        if (tier == Tier.T4) return 2 * TIER_PRICE;
-        if (tier == Tier.T5) return 1 * TIER_PRICE;
+    function getPrice(Types.Tier tier) external pure returns (uint16) {
+        if (tier == Types.Tier.None) return 0;
+        if (tier == Types.Tier.T1) return 5 * TIER_PRICE;
+        if (tier == Types.Tier.T2) return 4 * TIER_PRICE;
+        if (tier == Types.Tier.T3) return 3 * TIER_PRICE;
+        if (tier == Types.Tier.T4) return 2 * TIER_PRICE;
+        if (tier == Types.Tier.T5) return 1 * TIER_PRICE;
         revert InvalidTierError();
     }
 
