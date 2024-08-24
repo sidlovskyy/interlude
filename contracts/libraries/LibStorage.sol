@@ -3,29 +3,30 @@ pragma solidity ^0.8.0;
 
 import { Types } from "./Types.sol";
 
+import "./game/GameERC721.sol";
+
 struct GameStorage {
-    mapping(uint256 => Types.Adventurer) _adventurers;
-    mapping(uint256 => Types.AdventurerMetadata) _adventurerMeta;
-    mapping(uint256 => bytes32) _adventurerName;
-    mapping(uint256 => bytes32) _adventurerObituary;
-    mapping(uint256 => Types.Bag) _bags;
-    address _collectibleBeasts;
-    address _dao;
-    address _pgAddress;
-    uint256 _gameCount;
-    uint64 _genesisBlock;
-    uint64 _genesisTimestamp;
-    Types.Leaderboard _leaderboard;
-    address _lords;
-    address _ethAddress;
-    uint128 _costToPlay;
-    uint64 _terminalTimestamp;
-    address _randomnessContractAddress;
-    address _oracleAddress;
-    address _defaultRenderer;
-    mapping(uint256 => address) _customRenderer;
-    mapping(uint256 => uint128) _playerVrfAllowance;
-    address erc721;
+    mapping(uint256 => Types.Adventurer) adventurers;
+    mapping(uint256 => Types.AdventurerMetadata) adventurerMeta;
+    mapping(uint256 => bytes32) adventurerName;
+    mapping(uint256 => bytes32) adventurerObituary;
+    mapping(uint256 => Types.Bag) bags;
+    address collectibleBeasts;
+    address dao;
+    address pgAddress;
+    uint256 gameCount;
+    uint64 genesisTimestamp;
+    Types.Leaderboard leaderboard;
+    address lords;
+    address ethAddress;
+    uint128 costToPlay;
+    uint64 terminalTimestamp;
+    address randomnessContractAddress;
+    address oracleAddress;
+    address defaultRenderer;
+    mapping(uint256 => address) customRenderer;
+    mapping(uint256 => uint128) playerVrfAllowance;
+    IGameERC721 erc721;
 }
 
 struct GameConstants {

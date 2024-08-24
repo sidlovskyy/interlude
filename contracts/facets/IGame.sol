@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import "../adventurer/Adventurer.sol";
-import "../adventurer/AdventurerMeta.sol";
-import "../adventurer/Stats.sol";
-import "../adventurer/Bag.sol";
-import "../adventurer/Item.sol";
-import "../market/MarketLib.sol";
+import "../libraries/adventurer/Adventurer.sol";
+import "../libraries/adventurer/AdventurerMeta.sol";
+import "../libraries/adventurer/Stats.sol";
+import "../libraries/adventurer/Bag.sol";
+import "../libraries/adventurer/Item.sol";
+import "../libraries/market/MarketLib.sol";
 
-interface IGame {
+interface IGameFacet {
     // Game Actions
     function newGame(
         address clientRewardAddress,
