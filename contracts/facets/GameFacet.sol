@@ -78,7 +78,6 @@ contract GameFacet is WithStorage, IGameFacet {
         gs().terminalTimestamp = terminalTimestamp;
         gs().randomnessContractAddress = randomnessContractAddress;
         gs().oracleAddress = oracleAddress;
-        gs().defaultRenderer = renderContract;
 
         // TODO: Setting offchain uri here for later use, however it is not used in the current implementation
         gs().erc721 = IGameERC721(erc721Address);
@@ -160,14 +159,12 @@ contract GameFacet is WithStorage, IGameFacet {
     /// @param weapon A uint8 representing the weapon to start the game with. Valid options are: {wand: 12, book: 17, short sword: 46, club: 76}
     /// @param name A string value representing the player's name.
     /// @param delayReveal Whether the game should wait to reveal starting stats till after starter beast is defeated
-    /// @param customRenderer A ContractAddress to use for rendering the NFT. Provide 0 to use the default renderer.
     /// @return A uint256 representing the adventurer id.
     function newGame(
         address clientRewardAddress,
         uint8 weapon,
         bytes32 name,
-        bool delayReveal,
-        address customRenderer
+        bool delayReveal
     ) external returns (uint256) {
         // assert game terminal time has not been reached
         _assertTerminalTimeNotReached();
@@ -186,7 +183,7 @@ contract GameFacet is WithStorage, IGameFacet {
         }
 
         // start the game
-        return _startGame(weapon, name, customRenderer, delayReveal);
+        return _startGame(weapon, name, delayReveal);
     }
 
     /// Explore Function
@@ -594,15 +591,6 @@ contract GameFacet is WithStorage, IGameFacet {
         return newPrice;
     }
 
-    /// Set Custom Renderer
-    /// @notice Allows an adventurer to set a custom renderer for their NFT.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param renderContract A address to use for rendering the NFT. Provide 0 to switch back to default renderer.
-    function setCustomRenderer(uint256 adventurerId, address renderContract) external {
-        if (_getOwner(adventurerId) != msg.sender) revert IGameErrors.NotOwnerError();
-        gs().customRenderer[adventurerId] = renderContract;
-    }
-
     // Increase VRF Allowance
     /// @notice Allows an adventurer to increase their VRF allowance.
     /// @param adventurerId A uint256 representing the unique ID of the adventurer.
@@ -720,14 +708,6 @@ contract GameFacet is WithStorage, IGameFacet {
 
     function getRandomnessAddress() external override view returns (address) {
         return gs().randomnessContractAddress;
-    }
-
-    function usesCustomRenderer(uint256 adventurerId) external override view returns (bool) {
-        return gs().customRenderer[adventurerId] != address(0);
-    }
-
-    function getCustomRenderer(uint256 adventurerId) external override view returns (address) {
-        return gs().customRenderer[adventurerId];
     }
 
     function getPlayerVrfAllowance(uint256 adventurerId) external override view returns (uint128) {
@@ -1282,12 +1262,10 @@ contract GameFacet is WithStorage, IGameFacet {
     /// @dev This function is called when a new game is started.
     /// @param weapon A uint8 representing the weapon for the adventurer.
     /// @param name A bytes32 representing the name of the adventurer.
-    /// @param customRenderer A ContractAddress representing the address of the custom renderer.
     /// @return A uint256 representing the adventurer id.
     function _startGame(
         uint8 weapon,
         bytes32 name,
-        address customRenderer,
         bool delayStatReveal
     ) internal returns (uint256) {
         // increment adventurer id (first adventurer is id 1)
@@ -1317,11 +1295,6 @@ contract GameFacet is WithStorage, IGameFacet {
         // increment the adventurer id counter
         gs().gameCount = adventurerId;
 
-        // set custom renderer if provided
-        if (customRenderer != address(0)) {
-            gs().customRenderer[adventurerId] = customRenderer;
-        }
-
         gs().erc721.mint(msg.sender, adventurerId);
 
         // emit events
@@ -1329,8 +1302,7 @@ contract GameFacet is WithStorage, IGameFacet {
             adventurer,
             adventurerId,
             adventurerMeta,
-            name,
-            customRenderer
+            name
         );
         _eventAmbushedByBeast(
             adventurer,
@@ -2962,15 +2934,13 @@ contract GameFacet is WithStorage, IGameFacet {
         Types.Adventurer memory adventurer,
         uint256 adventurerId,
         Types.AdventurerMetadata memory adventurerMeta,
-        bytes32 adventurerName,
-        address customRenderer
+        bytes32 adventurerName
     ) internal {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.StartGame(
             adventurerState,
             adventurerMeta,
-            adventurerName,
-            customRenderer
+            adventurerName
         );
     }
 

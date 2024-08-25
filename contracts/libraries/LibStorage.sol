@@ -23,8 +23,6 @@ struct GameStorage {
     uint64 terminalTimestamp;
     address randomnessContractAddress;
     address oracleAddress;
-    address defaultRenderer;
-    mapping(uint256 => address) customRenderer;
     mapping(uint256 => uint128) playerVrfAllowance;
     IGameERC721 erc721;
 }

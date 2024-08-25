@@ -14,8 +14,7 @@ interface IGameFacet {
         address clientRewardAddress,
         uint8 weapon,
         bytes32 name,
-        bool delayReveal,
-        address customRenderer
+        bool delayReveal
     ) external returns (uint256);
 
     function explore(uint256 adventurerId, bool tillBeast) external returns (Types.ExploreResult[] memory);
@@ -43,8 +42,6 @@ interface IGameFacet {
     ) external;
 
     function updateCostToPlay() external returns (uint128);
-
-    function setCustomRenderer(uint256 adventurerId, address renderContract) external;
 
     function increaseVRFAllowance(uint256 adventurerId, uint128 amount) external;
 
@@ -95,10 +92,6 @@ interface IGameFacet {
     function getCostToPlay() external view returns (uint128);
 
     function getRandomnessAddress() external view returns (address);
-
-    function usesCustomRenderer(uint256 adventurerId) external view returns (bool);
-
-    function getCustomRenderer(uint256 adventurerId) external view returns (address);
 
     function getPlayerVrfAllowance(uint256 adventurerId) external view returns (uint128);
 }

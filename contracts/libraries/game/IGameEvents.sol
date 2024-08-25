@@ -71,8 +71,7 @@ interface IGameEvents {
     event StartGame(
         AdventurerState adventurerState,
         Types.AdventurerMetadata adventurerMeta,
-        bytes32 adventurerName,
-        address customRenderer
+        bytes32 adventurerName
     );
 
     event DiscoveredGold(AdventurerState adventurerState, uint16 amount);
