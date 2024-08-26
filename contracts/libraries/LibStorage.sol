@@ -27,7 +27,7 @@ struct GameStorage {
     IGameERC721 erc721;
 }
 
-struct GameConstants {
+struct GamesConstants {
     uint128 COST_TO_PLAY;
 }
 
@@ -86,7 +86,7 @@ library LibStorage {
         }
     }
 
-    function gameConstants() internal pure returns (GameConstants storage gc) {
+    function gameConstants() internal pure returns (GamesConstants storage gc) {
         bytes32 position = GAME_CONSTANTS_POSITION;
         assembly {
             gc.slot := position
@@ -108,7 +108,7 @@ contract WithStorage {
         return LibStorage.gameStorage();
     }
 
-    function gameConstants() internal pure returns (GameConstants storage) {
+    function gameConstants() internal pure returns (GamesConstants storage) {
         return LibStorage.gameConstants();
     }
 }

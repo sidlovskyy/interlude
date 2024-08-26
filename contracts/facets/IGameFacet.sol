@@ -10,6 +10,7 @@ import "../libraries/market/MarketLib.sol";
 
 interface IGameFacet {
     // Game Actions
+
     function newGame(
         address clientRewardAddress,
         uint8 weapon,
@@ -34,16 +35,7 @@ interface IGameFacet {
         Types.ItemPurchase[] calldata items
     ) external;
 
-    function receiveRandomWords(
-        address requestorAddress,
-        uint64 requestId,
-        uint256[] calldata randomWords,
-        uint256[] calldata calldata_
-    ) external;
-
     function updateCostToPlay() external returns (uint128);
-
-    function increaseVRFAllowance(uint256 adventurerId, uint128 amount) external;
 
     function updateAdventurerName(uint256 adventurerId, bytes32 name) external;
 
@@ -90,8 +82,4 @@ interface IGameFacet {
     function getLeaderboard() external view returns (Types.Leaderboard memory);
 
     function getCostToPlay() external view returns (uint128);
-
-    function getRandomnessAddress() external view returns (address);
-
-    function getPlayerVrfAllowance(uint256 adventurerId) external view returns (uint128);
 }
