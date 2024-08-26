@@ -45,65 +45,6 @@ contract GameFacet is WithStorage, IGameFacet {
     using AdventurerLib for Types.Adventurer;
     using ObstacleLib for Types.Obstacle;
 
-    // Constructor
-    // @notice Initializes the contract
-    // @param lords The address of the LORDS contract
-    // @param ethAddress The address of the ETH contract
-    // @param dao The address of the DAO contract
-    // @param pgAddress The address of the PG contract
-    // @param collectibleBeasts The address of the collectible beasts contract
-    // @param terminalTimestamp The timestamp at which the game is terminal
-    // @param randomnessContractAddress The address of the randomness contract
-    // @param randomnessRotationInterval The interval at which the randomness contract rotates
-    // @param oracleAddress The address of the price oracle contract
-    // @param previousFirstPlace The address of the previous first place
-    // @param previousSecondPlace The address of the previous second place
-    // @param previousThirdPlace The address of the previous third place
-    constructor(
-        address lords,
-        address ethAddress,
-        address dao,
-        address pgAddress,
-        address collectibleBeasts,
-        uint64 terminalTimestamp,
-        address randomnessContractAddress,
-        uint8 randomnessRotationInterval,
-        address oracleAddress,
-        address renderContract,
-        address erc721Address
-    ) {
-        // init storage
-        gs().lords = lords;
-        gs().ethAddress = ethAddress;
-        gs().dao = dao;
-        gs().pgAddress = pgAddress;
-        gs().collectibleBeasts = collectibleBeasts;
-        gs().terminalTimestamp = terminalTimestamp;
-        gs().randomnessContractAddress = randomnessContractAddress;
-        gs().oracleAddress = oracleAddress;
-
-        // TODO: Setting offchain uri here for later use, however it is not used in the current implementation
-        gs().erc721 = IGameERC721(erc721Address);
-
-        // On mainnet, set genesis timestamp to LSV1.0 genesis to preserve same reward distribution schedule for V1.1
-        if (block.chainid == GameConstants.MAINNET_CHAIN_ID) {
-            // TODO: This is wrong one
-            gs().genesisTimestamp = 1699552291;
-        } else {
-            // on non-mainnet, use the current block timestamp so tests run correctly
-            gs().genesisTimestamp = uint64(block.timestamp);
-        }
-
-        // set the cost to play
-        gs().costToPlay = GameConstants.COST_TO_PLAY;
-
-        // give VRF provider approval for all ETH in the contract since the only
-        // reason ETH will be in the contract is to cover VRF costs
-        if (_networkSupportsVRF()) {
-            IERC20(gs().ethAddress).approve(gs().randomnessContractAddress, type(uint256).max);
-        }
-    }
-
     // ------------------------------------------ //
     // ------------ Impl ------------------------ //
     // ------------------------------------------ //
