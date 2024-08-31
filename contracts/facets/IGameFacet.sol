@@ -18,10 +18,6 @@ interface IGameFacet {
         bool delayReveal
     ) external returns (uint256);
 
-    function attack(uint256 adventurerId, bool toTheDeath) external;
-
-    function flee(uint256 adventurerId, bool toTheDeath) external;
-
     function equip(uint256 adventurerId, uint8[] calldata items) external;
 
     function drop(uint256 adventurerId, uint8[] calldata items) external;
