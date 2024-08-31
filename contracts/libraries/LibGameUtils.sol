@@ -264,4 +264,133 @@ library LibGameUtils {
         Types.AdventurerMetadata storage adventurerMeta = gs().adventurerMeta[adventurerId];
         adventurerMeta.levelSeed = seed;
     }
+
+    function _isExpired(uint256 adventurerId) internal view returns (bool) {
+        uint256 currentTime = block.timestamp;
+        uint256 birthDate = _loadAdventurerMetadata(adventurerId).birthDate;
+        uint256 expiryTime = birthDate + GameConstants.GAME_EXPIRY_DAYS * GameConstants.SECONDS_IN_DAY;
+        return currentTime > expiryTime;
+    }
+
+    // Asserts
+
+    function _assertOwnership(uint256 adventurerId) internal view {
+        if (gs().erc721.ownerOf(adventurerId) != msg.sender) revert IGameErrors.NotOwnerError();
+    }
+
+    function _assertInBattle(Types.Adventurer memory adventurer) internal pure {
+        if (adventurer.beastHealth == 0) revert IGameErrors.NotInBattleError();
+    }
+
+    function _assertDexterityNotZero(Types.Adventurer memory adventurer) internal pure {
+        if (adventurer.stats.dexterity == 0) revert IGameErrors.ZeroDexterityError();
+    }
+
+    function _assertNotInBattle(Types.Adventurer memory adventurer) internal pure {
+        if (adventurer.beastHealth != 0) revert IGameErrors.ActionNotAllowedDuringBattleError();
+    }
+
+    function _assertUpgradesAvailable(uint8 statUpgradesAvailable) internal pure {
+        if (statUpgradesAvailable == 0) revert IGameErrors.MarketClosedError();
+    }
+
+    function _assertItemNotOwned(Types.Adventurer memory adventurer, Types.Bag memory bag, uint8 itemId) internal pure {
+        (bool bagContains,) = bag.contains(itemId);
+        if (adventurer.equipment.isEquipped(itemId) && !bagContains) revert IGameErrors.ItemAlreadyOwnedError();
+    }
+
+    function _assertValidItemId(uint8 itemId) internal pure {
+        if (itemId <= 0 || itemId > 101) revert IGameErrors.InvalidItemIdError();
+    }
+
+    function _assertItemIsAvailable(
+        uint8[] memory inventory,
+        uint8 itemId
+    ) internal pure {
+        if (!MarketLib.isItemAvailable(inventory, itemId)) revert IGameErrors.ItemDoesNotExistError();
+    }
+
+    function _assertCantFleeStarterBeast(Types.Adventurer memory adventurer) internal pure {
+        if (adventurer.getLevel() <= 1) revert IGameErrors.CantFleeStarterBeastError();
+    }
+
+    function _assertCantDropDuringStarterBeast(Types.Adventurer memory adventurer) internal pure {
+        if (adventurer.getLevel() <= 1) revert IGameErrors.CantDropDuringStarterBeastError();
+    }
+
+    function _assertNoStatUpgradesAvailable(Types.Adventurer memory adventurer) internal pure {
+        if (adventurer.statUpgradesAvailable != 0) revert IGameErrors.StatUpgradesAvailableError();
+    }
+
+    function _assertNotDead(Types.Adventurer memory adventurer) internal pure {
+        if (adventurer.health == 0) revert IGameErrors.DeadAdventurerError();
+    }
+
+    function _assertIsDead(Types.Adventurer memory adventurer) internal pure {
+        if (adventurer.health > 0) revert IGameErrors.AdventurerIsAliveError();
+    }
+
+    function _assertValidStarterWeapon(uint8 startingWeapon) internal pure {
+        if (!LootLib.isStartingWeapon(startingWeapon)) revert IGameErrors.InvalidStartingWeaponError();
+    }
+
+    function _assertZeroLuck(Types.Stats memory stats) internal pure {
+        if (stats.luck > 0) revert IGameErrors.NonZeroStartingLuckError();
+    }
+
+    function _assertHasEnoughGold(Types.Adventurer memory adventurer, uint16 cost) internal pure {
+        if (adventurer.gold < cost) revert IGameErrors.NotEnoughGoldError();
+    }
+
+    function _assertNotBuyingExcessHealth(Types.Adventurer memory adventurer, uint16 purchasedHealth) internal pure {
+        uint16 adventurerHealthAfterPotions = adventurer.health + purchasedHealth;
+        // assert adventurer is not buying more health than needed
+        if (adventurerHealthAfterPotions >= AdventurerLib.getMaxHealth(adventurer.stats) + AdventurerConstants.POTION_HEALTH_AMOUNT)
+            revert IGameErrors.HealthFullError();
+    }
+
+    function _assertStatBalance(Types.Stats memory statUpgrades, uint8 statUpgradesAvailable) internal pure {
+        uint8 statUpgradeCount = statUpgrades.strength
+            + statUpgrades.dexterity
+            + statUpgrades.vitality
+            + statUpgrades.intelligence
+            + statUpgrades.wisdom
+            + statUpgrades.charisma;
+
+        if (statUpgradesAvailable < statUpgradeCount) {
+            revert IGameErrors.InsufficientStatUpgradesError();
+        } else if (statUpgradesAvailable > statUpgradeCount) {
+            revert IGameErrors.MustUseAllStatsError();
+        }
+    }
+
+    function _assertValidStatSelection(Types.Adventurer memory adventurer, Types.Stats memory statUpgrades) internal pure {
+        _assertUpgradesAvailable(adventurer.statUpgradesAvailable);
+        _assertStatBalance(statUpgrades, adventurer.statUpgradesAvailable);
+        _assertZeroLuck(statUpgrades);
+    }
+
+    function _assertEntropySet(uint256 adventurerId) internal view {
+        uint64 levelSeed = _getLevelSeed(adventurerId);
+        if (levelSeed == 0) revert IGameErrors.LevelSeedNotSetError();
+    }
+
+    function _assertNotAwaitingItemSpecials(uint256 adventurerId, Types.Adventurer memory adventurer, Types.Bag memory bag) internal view {
+        // if any of the adventurer's items have specials unlocked
+        if (adventurer.equipment.hasSpecials() || bag.hasSpecials()) {
+            // assert we have the item specials seed
+            uint16 itemSpecialsSeed = _getItemSpecialsSeed(adventurerId);
+            if (itemSpecialsSeed == 0) revert IGameErrors.WaitingForItemSpecialsError();
+        }
+    }
+
+    /// Assert Terminal Time Not Reached
+    /// @notice Asserts that the terminal time has not been reached.
+    /// @dev This function checks if the terminal time has been reached and asserts if it has.
+    function _assertTerminalTimeNotReached() internal view {
+        uint256 currentTimestamp = block.timestamp;
+        uint256 terminalTimestamp = gs().terminalTimestamp;
+        if (terminalTimestamp != 0 && currentTimestamp >= terminalTimestamp)
+            revert IGameErrors.TerminalTimeReachedError();
+    }
 }

@@ -64,10 +64,10 @@ contract GameFacet is WithStorage, IGameFacet {
         bool delayReveal
     ) external returns (uint256) {
         // assert game terminal time has not been reached
-        _assertTerminalTimeNotReached();
+        LibGameUtils._assertTerminalTimeNotReached();
 
         // assert provided weapon
-        _assertValidStarterWeapon(weapon);
+        LibGameUtils._assertValidStarterWeapon(weapon);
 
         // don't process payment distributions on Katana
         uint256 chainId = block.chainid;
@@ -97,13 +97,13 @@ contract GameFacet is WithStorage, IGameFacet {
         Types.Adventurer memory immutableAdventurer = adventurer;
 
         // assert action is valid
-        _assertOwnership(adventurerId);
-        _assertNotDead(immutableAdventurer);
-        _assertNoStatUpgradesAvailable(immutableAdventurer);
-        _assertNotInBattle(immutableAdventurer);
-        _assertEntropySet(adventurerId);
-        _assertNotAwaitingItemSpecials(adventurerId, immutableAdventurer, bag);
-        if (_isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
+        LibGameUtils._assertOwnership(adventurerId);
+        LibGameUtils._assertNotDead(immutableAdventurer);
+        LibGameUtils._assertNoStatUpgradesAvailable(immutableAdventurer);
+        LibGameUtils._assertNotInBattle(immutableAdventurer);
+        LibGameUtils._assertEntropySet(adventurerId);
+        LibGameUtils._assertNotAwaitingItemSpecials(adventurerId, immutableAdventurer, bag);
+        if (LibGameUtils._isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
 
         Types.ExploreResult[] memory emptyExploreResults = new Types.ExploreResult[](0);
 
@@ -138,15 +138,15 @@ contract GameFacet is WithStorage, IGameFacet {
         Types.Adventurer memory immutableAdventurer = adventurer;
 
         // assert action is valid
-        _assertOwnership(adventurerId);
-        _assertNotDead(immutableAdventurer);
-        _assertInBattle(immutableAdventurer);
-        if (_isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
+        LibGameUtils._assertOwnership(adventurerId);
+        LibGameUtils._assertNotDead(immutableAdventurer);
+        LibGameUtils._assertInBattle(immutableAdventurer);
+        if (LibGameUtils._isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
 
         // Allow Adventurer to attack starter beast before rnd from VRF comes in
         uint8 adventurerLevel = adventurer.getLevel();
         if (adventurerLevel > 1) {
-            _assertEntropySet(adventurerId);
+            LibGameUtils._assertEntropySet(adventurerId);
         }
 
         // get weapon specials
@@ -216,13 +216,13 @@ contract GameFacet is WithStorage, IGameFacet {
         Types.Adventurer memory immutableAdventurer = adventurer;
 
         // assert action is valid
-        _assertOwnership(adventurerId);
-        _assertNotDead(immutableAdventurer);
-        _assertInBattle(immutableAdventurer);
-        _assertCantFleeStarterBeast(immutableAdventurer);
-        _assertDexterityNotZero(immutableAdventurer);
-        _assertEntropySet(adventurerId);
-        if (_isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
+        LibGameUtils._assertOwnership(adventurerId);
+        LibGameUtils._assertNotDead(immutableAdventurer);
+        LibGameUtils._assertInBattle(immutableAdventurer);
+        LibGameUtils._assertCantFleeStarterBeast(immutableAdventurer);
+        LibGameUtils._assertDexterityNotZero(immutableAdventurer);
+        LibGameUtils._assertEntropySet(adventurerId);
+        if (LibGameUtils._isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
 
         // generate xp based randomness seeds
         (
@@ -279,14 +279,14 @@ contract GameFacet is WithStorage, IGameFacet {
         (Types.Adventurer memory adventurer, uint64 levelSeed, Types.Bag memory bag) = LibGameUtils._loadPlayerAssets(adventurerId);
 
         // assert action is valid
-        _assertOwnership(adventurerId);
-        _assertNotDead(adventurer);
+        LibGameUtils._assertOwnership(adventurerId);
+        LibGameUtils._assertNotDead(adventurer);
         if (items.length == 0) revert IGameErrors.NoItemsError();
         if (items.length > 8) revert IGameErrors.TooManyItemsError();
-        if (_isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
+        if (LibGameUtils._isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
 
         // equip items and record the unequipped items for event
-        uint8[] memory unequippedItems = _equipItems(adventurer, bag, adventurerId, items, false);
+        uint8[] memory unequippedItems = LibGameActions._equipItems(adventurer, bag, adventurerId, items, false);
 
         LibGameEvents._eventEquippedItems(adventurer, adventurerId, bag, items, unequippedItems);
 
@@ -365,11 +365,11 @@ contract GameFacet is WithStorage, IGameFacet {
         (Types.Adventurer memory adventurer, , Types.Bag memory bag) = LibGameUtils._loadPlayerAssets(adventurerId);
 
         // assert action is valid (ownership of item is handled in internal function when we iterate over items)
-        _assertOwnership(adventurerId);
-        _assertNotDead(adventurer);
+        LibGameUtils._assertOwnership(adventurerId);
+        LibGameUtils._assertNotDead(adventurer);
         if (items.length == 0) revert IGameErrors.NoItemsError();
-        _assertCantDropDuringStarterBeast(adventurer);
-        if (_isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
+        LibGameUtils._assertCantDropDuringStarterBeast(adventurer);
+        if (LibGameUtils._isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
 
         // drop items
         _drop(adventurer, bag, adventurerId, items);
@@ -386,84 +386,6 @@ contract GameFacet is WithStorage, IGameFacet {
         if (bag.mutated) {
             LibGameUtils._saveBag(adventurerId, bag);
         }
-    }
-
-    /// Upgrade Function
-    /// @notice Allows an adventurer to upgrade their stats, purchase potions, and buy new items.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param potions A uint8 representing the number of potions to purchase
-    /// @param statUpgrades A Stats struct detailing the upgrades the adventurer wants to apply to their stats.
-    /// @param items An array of ItemPurchase detailing the items the adventurer wishes to purchase during the upgrade.
-    function upgrade(
-        uint256 adventurerId,
-        uint8 potions,
-        Types.Stats memory statUpgrades,
-        Types.ItemPurchase[] memory items
-    ) external {
-        // load player assets
-        (Types.Adventurer memory adventurer, , Types.Bag memory bag) = LibGameUtils._loadPlayerAssets(adventurerId);
-
-        Types.Adventurer memory immutableAdventurer = adventurer;
-
-        // assert action is valid
-        _assertOwnership(adventurerId);
-        _assertNotDead(immutableAdventurer);
-        _assertNotInBattle(immutableAdventurer);
-        _assertValidStatSelection(immutableAdventurer, statUpgrades);
-        _assertEntropySet(adventurerId);
-        _assertNotAwaitingItemSpecials(adventurerId, immutableAdventurer, bag);
-        if (_isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
-
-        // get number of stat upgrades available before we use them
-        uint8 preUpgradeStatPoints = adventurer.statUpgradesAvailable;
-
-        // reset stat upgrades available
-        adventurer.statUpgradesAvailable = 0;
-
-        // upgrade adventurer's stats
-        adventurer.stats.applyStats(statUpgrades);
-
-        // if adventurer upgraded vitality
-        if (statUpgrades.vitality != 0) {
-            // apply health boost
-            adventurer.applyVitalityHealthBoost(statUpgrades.vitality);
-        }
-
-        // if the player is buying items, process purchases
-        if (items.length != 0) {
-            (Types.LootWithPrice[] memory purchases, uint8[] memory equippedItems, uint8[] memory unequippedItems) = _buyItems(
-                adventurer,
-                bag,
-                adventurerId,
-                preUpgradeStatPoints,
-                items
-            );
-
-            // emit purchased item event
-            LibGameEvents._eventPurchasedItems(adventurer, adventurerId, bag, purchases);
-
-            // if purchase required equipment change,
-            if (equippedItems.length != 0) {
-                // emit equipped items event
-                LibGameEvents._eventEquippedItems(adventurer, adventurerId, bag, equippedItems, equippedItems);
-            }
-        }
-
-        // if the player is buying potions as part of the upgrade, process purchase
-        // @dev process potion purchase after items in case item purchases changes item stat boosts
-        if (potions != 0) {
-            _buyPotions(adventurer, adventurerId, potions);
-        }
-
-        // emit adventurer upgraded event
-        LibGameEvents._eventAdventurerUpgraded(adventurer, adventurerId, bag, statUpgrades);
-
-        // if the upgrade mutated the adventurer's bag
-        if (bag.mutated) {
-            LibGameUtils._saveBag(adventurerId, bag);
-        }
-
-        LibGameUtils._saveAdventurer(adventurer, adventurerId);
     }
 
     /// Update Cost to Play
@@ -494,14 +416,14 @@ contract GameFacet is WithStorage, IGameFacet {
     /// @param name A string representing the new name of the adventurer.
     function updateAdventurerName(uint256 adventurerId, bytes32 name) external {
         // verify caller owns adventurer
-        _assertOwnership(adventurerId);
+        LibGameUtils._assertOwnership(adventurerId);
 
         // load adventurer (save gas by not loading boosts)
         Types.Adventurer memory adventurer = LibGameUtils._loadAdventurerNoBoosts(adventurerId);
 
         // no name changes for dead or expired adventurers
-        _assertNotDead(adventurer);
-        if (_isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
+        LibGameUtils._assertNotDead(adventurer);
+        if (LibGameUtils._isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
 
         // emit updated name event
         gs().adventurerName[adventurerId] = name;
@@ -516,11 +438,11 @@ contract GameFacet is WithStorage, IGameFacet {
     /// @param obituary A ByteArray representing the obituary of the adventurer.
     function setAdventurerObituary(uint256 adventurerId, bytes32 obituary) external {
         // assert caller owners adventurer
-        _assertOwnership(adventurerId);
+        LibGameUtils._assertOwnership(adventurerId);
 
         // asset adventurer is dead
         Types.Adventurer memory adventurer = LibGameUtils._loadAdventurerNoBoosts(adventurerId);
-        _assertIsDead(adventurer);
+        LibGameUtils._assertIsDead(adventurer);
 
         // assert obituary has not already been set
         if (gs().adventurerObituary[adventurerId].length > 0) revert IGameErrors.ObituaryAlreadySetError();
@@ -673,10 +595,10 @@ contract GameFacet is WithStorage, IGameFacet {
         Types.Adventurer memory adventurer = LibGameUtils._loadAdventurerNoBoosts(adventurerId);
 
         // assert adventurer is not already dead
-        _assertNotDead(adventurer);
+        LibGameUtils._assertNotDead(adventurer);
 
         // assert adventurer is expired
-        if (!_isExpired(adventurerId)) revert IGameErrors.AdventurerNotExpiredError();
+        if (!LibGameUtils._isExpired(adventurerId)) revert IGameErrors.AdventurerNotExpiredError();
 
         // slay adventurer by setting health to 0
         adventurer.health = 0;
@@ -744,16 +666,6 @@ contract GameFacet is WithStorage, IGameFacet {
         if (playerVrfAllowance != 0) {
             gs().playerVrfAllowance[adventurerId] = 0;
         }
-    }
-
-    /// Assert Terminal Time Not Reached
-    /// @notice Asserts that the terminal time has not been reached.
-    /// @dev This function checks if the terminal time has been reached and asserts if it has.
-    function _assertTerminalTimeNotReached() internal view {
-        uint256 currentTimestamp = block.timestamp;
-        uint256 terminalTimestamp = gs().terminalTimestamp;
-        if (terminalTimestamp != 0 && currentTimestamp >= terminalTimestamp)
-            revert IGameErrors.TerminalTimeReachedError();
     }
 
     /// Process Beast Death
@@ -1843,106 +1755,6 @@ contract GameFacet is WithStorage, IGameFacet {
         }
     }
 
-    /// Equip Item
-    /// @notice Equips a specific item to the adventurer, and if there's an item already equipped in that slot, it's moved to the bag.
-    /// @dev This function is called when an item is equipped to the adventurer.
-    /// @param adventurer A reference to the adventurer.
-    /// @param bag A reference to the bag.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param item The primitive item to be equipped.
-    /// @return The ID of the item that has been unequipped.
-    function _equipItem(
-        Types.Adventurer memory adventurer,
-        Types.Bag memory bag,
-        uint256 adventurerId,
-        Types.Item memory item
-    ) internal view returns (uint8) {
-        // get the item currently equipped to the slot the item is being equipped to
-        Types.Slot slot = LootLib.getSlot(item.id);
-        Types.Item memory unequippingItem = adventurer.equipment.getItemAtSlot(slot);
-
-        // if the item exists
-        if (unequippingItem.id != 0) {
-            // put it into the adventurer's bag
-            bag.addItem(unequippingItem);
-
-            // if the item was providing a stat boosts, remove it
-            if (unequippingItem.getGreatness() >= LootSettings.SUFFIX_UNLOCK_GREATNESS) {
-                LibGameUtils._removeItemStatBoost(adventurer, adventurerId, unequippingItem);
-            }
-        }
-
-        // equip item
-        adventurer.equipment.equip(item);
-
-        // if item being equipped has stat boosts unlocked, apply it to adventurer
-        if (item.getGreatness() >= LootSettings.SUFFIX_UNLOCK_GREATNESS) {
-            LibGameUtils._applyItemStatBoost(adventurer, adventurerId, item);
-        }
-
-        // return the item being unequipped for events
-        return unequippingItem.id;
-    }
-
-    /// Equip Items
-    /// @notice Equips items to the adventurer and returns the items that were unequipped as a result.
-    /// @dev This function is called when items are equipped to the adventurer.
-    /// @param adventurer A reference to the adventurer.
-    /// @param bag A reference to the bag.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param itemsToEquip An array of uint8 representing the items to be equipped.
-    /// @param isNewlyPurchased A bool representing whether the items are newly purchased.
-    /// @return An array of uint8 representing the items that were unequipped as a result of equipping the items.
-    function _equipItems(
-        Types.Adventurer memory adventurer,
-        Types.Bag memory bag,
-        uint256 adventurerId,
-        uint8[] memory itemsToEquip,
-        bool isNewlyPurchased
-    ) internal view returns (uint8[] memory) {
-        // mutable array from returning items that were unequipped as a result of equipping the items
-        // TODO: This was converted with changes, review later
-        uint8[] memory unequippedItemsTemp = new uint8[](itemsToEquip.length);
-        uint16 unequippedItemsCount = 0;
-
-        // for each item we need to equip
-        for (uint256 index = 0; index < itemsToEquip.length; index++) {
-            // get the item id
-            uint8 itemId = itemsToEquip[index];
-
-            // assume we won't need to unequip an item to equip new one
-            uint8 unequippedItemId = 0;
-
-            if (isNewlyPurchased) {
-                // assert adventurer does not already own the item
-                _assertItemNotOwned(adventurer, bag, itemId);
-
-                // create new item, equip it, and record if we need unequipped an item
-                Types.Item memory newItem = ItemLib.newItem(itemId);
-                unequippedItemId = _equipItem(adventurer, bag, adventurerId, newItem);
-            } else {
-                // otherwise item is being equipped from bag
-                // so remove it from bag, equip it, and record if we need to unequip an item
-                Types.Item memory itemFromBag = bag.removeItem(itemId);
-                unequippedItemId = _equipItem(adventurer, bag, adventurerId, itemFromBag);
-            }
-
-            // if an item was unequipped
-            if (unequippedItemId != 0) {
-                // add it to our return array so we can emit these in events
-                unequippedItemsTemp[unequippedItemsCount++] = unequippedItemId;
-            }
-        }
-
-        // create a new array to store the items that were unequipped
-        uint8[] memory unequippedItems = new uint8[](unequippedItemsCount);
-        for (uint256 index = 0; index < unequippedItemsCount; index++) {
-            unequippedItems[index] = unequippedItemsTemp[index];
-        }
-
-        return unequippedItems;
-    }
-
     /// Drop Items
     /// @notice Drops multiple items from the adventurer's possessions, either from equipment or bag.
     /// @dev This function is called when items are dropped from the adventurer's possessions.
@@ -1980,149 +1792,6 @@ contract GameFacet is WithStorage, IGameFacet {
                 }
             }
         }
-    }
-
-    /// Buy Items
-    /// @notice Facilitates the purchase of multiple items and returns the items that were purchased, equipped, and unequipped.
-    /// @dev This function is called when the adventurer purchases items.
-    /// @param adventurer A reference to the adventurer.
-    /// @param bag A reference to the bag.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param statUpgradesAvailable A uint8 representing the number of stat points available to the adventurer.
-    /// @param itemsToPurchase An array of ItemPurchase representing the items to be purchased.
-    /// @return A tuple containing three arrays: the first contains the items purchased, the second contains the items that were equipped as part of the purchase, and the third contains the items that were unequipped as a result of equipping the newly purchased items.
-    function _buyItems(
-        Types.Adventurer memory adventurer,
-        Types.Bag memory bag,
-        uint256 adventurerId,
-        uint8 statUpgradesAvailable,
-        Types.ItemPurchase[] memory itemsToPurchase
-    ) internal view returns (Types.LootWithPrice[] memory, uint8[] memory, uint8[] memory) {
-        uint8[] memory marketInventory = LibGameUtils._getMarket(adventurerId, statUpgradesAvailable);
-
-        // mutable array for returning items that need to be equipped as part of this purchase
-        uint8[] memory unequippedItems;
-
-        // TODO: This was converted with changes, review later
-        uint16 itemsToEquipCount = 0;
-        uint8[] memory itemsToEquipTemp = new uint8[](itemsToPurchase.length);
-
-        // iterate over item ids to purchase and store results in purchases array
-        Types.LootWithPrice[] memory purchases = new Types.LootWithPrice[](itemsToPurchase.length);
-
-        for (uint32 index = 0; index < itemsToPurchase.length; index++) {
-            // get the item
-            Types.ItemPurchase memory item = itemsToPurchase[index];
-
-            // assert item is available on market
-            _assertItemIsAvailable(marketInventory, item.itemId);
-
-            // buy it and store result in our purchases array for event
-            purchases[index] = _buyItem(adventurer, bag, item.itemId);
-
-            // if item is being equipped as part of the purchase
-            if (item.equip) {
-                // add it to our array of items to equip
-                itemsToEquipTemp[itemsToEquipCount++] = item.itemId;
-            } else {
-                // if it's not being equipped, just add it to bag
-                bag.addNewItem(item.itemId);
-            }
-        }
-
-        // create a new array to store the items to equip
-        uint8[] memory itemsToEquip = new uint8[](itemsToEquipCount);
-        for (uint32 index = 0; index < itemsToEquipCount; index++) {
-            itemsToEquip[index] = itemsToEquipTemp[index];
-        }
-
-        // if we have items to equip as part of the purchase
-        if (itemsToEquip.length > 0) {
-            // equip them and record the items that were unequipped
-            unequippedItems = _equipItems(adventurer, bag, adventurerId, itemsToEquip, true);
-        }
-
-        return (purchases, itemsToEquip, unequippedItems);
-    }
-
-    /// Buy Potions
-    /// @notice Processes the purchase of potions for the adventurer and emits an event.
-    /// @dev This function is called when the adventurer purchases potions.
-    /// @param adventurer A reference to the adventurer.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param quantity A uint8 representing the number of potions to buy.
-    function _buyPotions(
-        Types.Adventurer memory adventurer,
-        uint256 adventurerId,
-        uint8 quantity
-    ) internal {
-        uint16 cost = adventurer.charismaAdjustedPotionPrice() * quantity;
-        uint16 health = AdventurerConstants.POTION_HEALTH_AMOUNT * quantity;
-
-        // assert adventurer has enough gold to buy the potions
-        _assertHasEnoughGold(adventurer, cost);
-
-        // assert adventurer is not buying more health than they can use
-        _assertNotBuyingExcessHealth(adventurer, health);
-
-        // deduct cost of potions from adventurers gold balance
-        adventurer.deductGold(cost);
-
-        // add health to adventurer
-        adventurer.increaseHealth(health);
-
-        // emit purchased potions event
-        LibGameEvents._eventPurchasedPotions(adventurer, adventurerId, quantity, cost, health);
-    }
-
-    /// Buy Item
-    /// @notice Buys an item with the item price adjusted for adventurer's charisma.
-    /// @dev This function is called when the adventurer buys an item.
-    /// @param adventurer A reference to the adventurer.
-    /// @param bag A reference to the bag.
-    /// @param itemId A uint8 representing the ID of the item to be purchased.
-    /// @return The item that was purchased and its price.
-    function _buyItem(
-        Types.Adventurer memory adventurer,
-        Types.Bag memory bag,
-        uint8 itemId
-    ) internal pure returns (Types.LootWithPrice memory) {
-        // create an immutable copy of our adventurer to use for validation
-        // TODO: Check this one, it may not be a copy of the adventurer
-        Types.Adventurer memory immutableAdventurer = adventurer;
-
-        // assert adventurer does not already own the item
-        _assertItemNotOwned(immutableAdventurer, bag, itemId);
-
-        // assert item is valid
-        _assertValidItemId(itemId);
-
-        // get item from item id
-        Types.Loot memory item = LootLib.getItem(itemId);
-
-        // get item price
-        uint16 baseItemPrice = MarketLib.getPrice(item.tier);
-
-        // get item price after charisma discount
-        uint16 charismaAdjustedPrice = AdventurerLib.charismaAdjustedItemPrice(adventurer.stats, baseItemPrice);
-
-        // check adventurer has enough gold to buy the item
-        _assertHasEnoughGold(immutableAdventurer, charismaAdjustedPrice);
-
-        // deduct charisma adjusted cost of item from adventurer's gold balance
-        adventurer.deductGold(charismaAdjustedPrice);
-
-        // return item with price
-        return Types.LootWithPrice({item: item, price: charismaAdjustedPrice});
-    }
-
-    function append(uint8[] memory array, uint8 element) internal pure returns (uint8[] memory) {
-        uint8[] memory newArray = new uint8[](array.length + 1);
-        for (uint256 i = 0; i < array.length; i++) {
-            newArray[i] = array[i];
-        }
-        newArray[array.length] = element;
-        return newArray;
     }
 
     // ------------------------------------------ //
@@ -2201,123 +1870,6 @@ contract GameFacet is WithStorage, IGameFacet {
 
             // emit the leveled up event
             LibGameEvents._eventAdventurerLeveledUp(adventurer, adventurerId, previousLevel, newLevel);
-        }
-    }
-
-    function _assertOwnership(uint256 adventurerId) internal view {
-        if (gs().erc721.ownerOf(adventurerId) != msg.sender) revert IGameErrors.NotOwnerError();
-    }
-
-    function _assertInBattle(Types.Adventurer memory adventurer) internal pure {
-        if (adventurer.beastHealth == 0) revert IGameErrors.NotInBattleError();
-    }
-
-    function _assertDexterityNotZero(Types.Adventurer memory adventurer) internal pure {
-        if (adventurer.stats.dexterity == 0) revert IGameErrors.ZeroDexterityError();
-    }
-
-    function _assertNotInBattle(Types.Adventurer memory adventurer) internal pure {
-        if (adventurer.beastHealth != 0) revert IGameErrors.ActionNotAllowedDuringBattleError();
-    }
-
-    function _assertUpgradesAvailable(uint8 statUpgradesAvailable) internal pure {
-        if (statUpgradesAvailable == 0) revert IGameErrors.MarketClosedError();
-    }
-
-    function _assertItemNotOwned(Types.Adventurer memory adventurer, Types.Bag memory bag, uint8 itemId) internal pure {
-        (bool bagContains,) = bag.contains(itemId);
-        if (adventurer.equipment.isEquipped(itemId) && !bagContains) revert IGameErrors.ItemAlreadyOwnedError();
-    }
-
-    function _assertValidItemId(uint8 itemId) internal pure {
-        if (itemId <= 0 || itemId > 101) revert IGameErrors.InvalidItemIdError();
-    }
-
-    function _assertItemIsAvailable(
-        uint8[] memory inventory,
-        uint8 itemId
-    ) internal pure {
-        if (!MarketLib.isItemAvailable(inventory, itemId)) revert IGameErrors.ItemDoesNotExistError();
-    }
-
-    function _assertCantFleeStarterBeast(Types.Adventurer memory adventurer) internal pure {
-        if (adventurer.getLevel() <= 1) revert IGameErrors.CantFleeStarterBeastError();
-    }
-
-    function _assertCantDropDuringStarterBeast(Types.Adventurer memory adventurer) internal pure {
-        if (adventurer.getLevel() <= 1) revert IGameErrors.CantDropDuringStarterBeastError();
-    }
-
-    function _assertNoStatUpgradesAvailable(Types.Adventurer memory adventurer) internal pure {
-        if (adventurer.statUpgradesAvailable != 0) revert IGameErrors.StatUpgradesAvailableError();
-    }
-
-    function _assertNotDead(Types.Adventurer memory adventurer) internal pure {
-        if (adventurer.health == 0) revert IGameErrors.DeadAdventurerError();
-    }
-
-    function _assertIsDead(Types.Adventurer memory adventurer) internal pure {
-        if (adventurer.health > 0) revert IGameErrors.AdventurerIsAliveError();
-    }
-
-    function _isExpired(uint256 adventurerId) internal view returns (bool) {
-        uint256 currentTime = block.timestamp;
-        uint256 birthDate = LibGameUtils._loadAdventurerMetadata(adventurerId).birthDate;
-        uint256 expiryTime = birthDate + GameConstants.GAME_EXPIRY_DAYS * GameConstants.SECONDS_IN_DAY;
-        return currentTime > expiryTime;
-    }
-
-    function _assertValidStarterWeapon(uint8 startingWeapon) internal pure {
-        if (!LootLib.isStartingWeapon(startingWeapon)) revert IGameErrors.InvalidStartingWeaponError();
-    }
-
-    function _assertZeroLuck(Types.Stats memory stats) internal pure {
-        if (stats.luck > 0) revert IGameErrors.NonZeroStartingLuckError();
-    }
-
-    function _assertHasEnoughGold(Types.Adventurer memory adventurer, uint16 cost) internal pure {
-        if (adventurer.gold < cost) revert IGameErrors.NotEnoughGoldError();
-    }
-
-    function _assertNotBuyingExcessHealth(Types.Adventurer memory adventurer, uint16 purchasedHealth) internal pure {
-        uint16 adventurerHealthAfterPotions = adventurer.health + purchasedHealth;
-        // assert adventurer is not buying more health than needed
-        if (adventurerHealthAfterPotions >= AdventurerLib.getMaxHealth(adventurer.stats) + AdventurerConstants.POTION_HEALTH_AMOUNT)
-            revert IGameErrors.HealthFullError();
-    }
-
-    function _assertStatBalance(Types.Stats memory statUpgrades, uint8 statUpgradesAvailable) internal pure {
-        uint8 statUpgradeCount = statUpgrades.strength
-            + statUpgrades.dexterity
-            + statUpgrades.vitality
-            + statUpgrades.intelligence
-            + statUpgrades.wisdom
-            + statUpgrades.charisma;
-
-        if (statUpgradesAvailable < statUpgradeCount) {
-            revert IGameErrors.InsufficientStatUpgradesError();
-        } else if (statUpgradesAvailable > statUpgradeCount) {
-            revert IGameErrors.MustUseAllStatsError();
-        }
-    }
-
-    function _assertValidStatSelection(Types.Adventurer memory adventurer, Types.Stats memory statUpgrades) internal pure {
-        _assertUpgradesAvailable(adventurer.statUpgradesAvailable);
-        _assertStatBalance(statUpgrades, adventurer.statUpgradesAvailable);
-        _assertZeroLuck(statUpgrades);
-    }
-
-    function _assertEntropySet(uint256 adventurerId) internal view {
-        uint64 levelSeed = LibGameUtils._getLevelSeed(adventurerId);
-        if (levelSeed == 0) revert IGameErrors.LevelSeedNotSetError();
-    }
-
-    function _assertNotAwaitingItemSpecials(uint256 adventurerId, Types.Adventurer memory adventurer, Types.Bag memory bag) internal view {
-        // if any of the adventurer's items have specials unlocked
-        if (adventurer.equipment.hasSpecials() || bag.hasSpecials()) {
-            // assert we have the item specials seed
-            uint16 itemSpecialsSeed = LibGameUtils._getItemSpecialsSeed(adventurerId);
-            if (itemSpecialsSeed == 0) revert IGameErrors.WaitingForItemSpecialsError();
         }
     }
 

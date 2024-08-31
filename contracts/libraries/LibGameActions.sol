@@ -128,4 +128,104 @@ library LibGameActions {
         // flag adventurer as mutated so it gets saved at end of execution
         adventurer.mutated = true;
     }
+
+    /// Equip Items
+    /// @notice Equips items to the adventurer and returns the items that were unequipped as a result.
+    /// @dev This function is called when items are equipped to the adventurer.
+    /// @param adventurer A reference to the adventurer.
+    /// @param bag A reference to the bag.
+    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
+    /// @param itemsToEquip An array of uint8 representing the items to be equipped.
+    /// @param isNewlyPurchased A bool representing whether the items are newly purchased.
+    /// @return An array of uint8 representing the items that were unequipped as a result of equipping the items.
+    function _equipItems(
+        Types.Adventurer memory adventurer,
+        Types.Bag memory bag,
+        uint256 adventurerId,
+        uint8[] memory itemsToEquip,
+        bool isNewlyPurchased
+    ) internal view returns (uint8[] memory) {
+        // mutable array from returning items that were unequipped as a result of equipping the items
+        // TODO: This was converted with changes, review later
+        uint8[] memory unequippedItemsTemp = new uint8[](itemsToEquip.length);
+        uint16 unequippedItemsCount = 0;
+
+        // for each item we need to equip
+        for (uint256 index = 0; index < itemsToEquip.length; index++) {
+            // get the item id
+            uint8 itemId = itemsToEquip[index];
+
+            // assume we won't need to unequip an item to equip new one
+            uint8 unequippedItemId = 0;
+
+            if (isNewlyPurchased) {
+                // assert adventurer does not already own the item
+                LibGameUtils._assertItemNotOwned(adventurer, bag, itemId);
+
+                // create new item, equip it, and record if we need unequipped an item
+                Types.Item memory newItem = ItemLib.newItem(itemId);
+                unequippedItemId = _equipItem(adventurer, bag, adventurerId, newItem);
+            } else {
+                // otherwise item is being equipped from bag
+                // so remove it from bag, equip it, and record if we need to unequip an item
+                Types.Item memory itemFromBag = bag.removeItem(itemId);
+                unequippedItemId = _equipItem(adventurer, bag, adventurerId, itemFromBag);
+            }
+
+            // if an item was unequipped
+            if (unequippedItemId != 0) {
+                // add it to our return array so we can emit these in events
+                unequippedItemsTemp[unequippedItemsCount++] = unequippedItemId;
+            }
+        }
+
+        // create a new array to store the items that were unequipped
+        uint8[] memory unequippedItems = new uint8[](unequippedItemsCount);
+        for (uint256 index = 0; index < unequippedItemsCount; index++) {
+            unequippedItems[index] = unequippedItemsTemp[index];
+        }
+
+        return unequippedItems;
+    }
+
+    /// Equip Item
+    /// @notice Equips a specific item to the adventurer, and if there's an item already equipped in that slot, it's moved to the bag.
+    /// @dev This function is called when an item is equipped to the adventurer.
+    /// @param adventurer A reference to the adventurer.
+    /// @param bag A reference to the bag.
+    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
+    /// @param item The primitive item to be equipped.
+    /// @return The ID of the item that has been unequipped.
+    function _equipItem(
+        Types.Adventurer memory adventurer,
+        Types.Bag memory bag,
+        uint256 adventurerId,
+        Types.Item memory item
+    ) internal view returns (uint8) {
+        // get the item currently equipped to the slot the item is being equipped to
+        Types.Slot slot = LootLib.getSlot(item.id);
+        Types.Item memory unequippingItem = adventurer.equipment.getItemAtSlot(slot);
+
+        // if the item exists
+        if (unequippingItem.id != 0) {
+            // put it into the adventurer's bag
+            bag.addItem(unequippingItem);
+
+            // if the item was providing a stat boosts, remove it
+            if (unequippingItem.getGreatness() >= LootSettings.SUFFIX_UNLOCK_GREATNESS) {
+                LibGameUtils._removeItemStatBoost(adventurer, adventurerId, unequippingItem);
+            }
+        }
+
+        // equip item
+        adventurer.equipment.equip(item);
+
+        // if item being equipped has stat boosts unlocked, apply it to adventurer
+        if (item.getGreatness() >= LootSettings.SUFFIX_UNLOCK_GREATNESS) {
+            LibGameUtils._applyItemStatBoost(adventurer, adventurerId, item);
+        }
+
+        // return the item being unequipped for events
+        return unequippingItem.id;
+    }
 }
