@@ -18,10 +18,6 @@ interface IGameFacet {
         bool delayReveal
     ) external returns (uint256);
 
-    function equip(uint256 adventurerId, uint8[] calldata items) external;
-
-    function drop(uint256 adventurerId, uint8[] calldata items) external;
-
     function updateCostToPlay() external returns (uint128);
 
     function updateAdventurerName(uint256 adventurerId, bytes32 name) external;
