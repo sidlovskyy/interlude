@@ -18,8 +18,6 @@ interface IGameFacet {
         bool delayReveal
     ) external returns (uint256);
 
-    function explore(uint256 adventurerId, bool tillBeast) external returns (Types.ExploreResult[] memory);
-
     function attack(uint256 adventurerId, bool toTheDeath) external;
 
     function flee(uint256 adventurerId, bool toTheDeath) external;

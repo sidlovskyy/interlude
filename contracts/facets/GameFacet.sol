@@ -71,7 +71,7 @@ contract GameFacet is WithStorage, IGameFacet {
 
         // don't process payment distributions on Katana
         uint256 chainId = block.chainid;
-        if (_networkSupportsVRF()) {
+        if (LibGameUtils._networkSupportsVRF()) {
             // process payment for game and distribute rewards
             _processPaymentAndDistributeRewards(clientRewardAddress);
 
@@ -81,49 +81,6 @@ contract GameFacet is WithStorage, IGameFacet {
 
         // start the game
         return _startGame(weapon, name, delayReveal);
-    }
-
-    /// Explore Function
-    /// @notice Allows an adventurer to explore
-    /// @param adventurerId A uint256 representing the ID of the adventurer.
-    /// @param tillBeast A boolean flag indicating if the exploration continues until encountering a beast.
-    function explore(uint256 adventurerId, bool tillBeast) external returns (Types.ExploreResult[] memory) {
-        // load player assets
-        (Types.Adventurer memory adventurer, uint64 levelSeed,) = LibGameUtils._loadPlayerAssets(adventurerId);
-
-        Types.Bag memory bag = LibGameUtils._loadBag(adventurerId);
-
-        // use an immutable adventurer for assertions
-        Types.Adventurer memory immutableAdventurer = adventurer;
-
-        // assert action is valid
-        LibGameUtils._assertOwnership(adventurerId);
-        LibGameUtils._assertNotDead(immutableAdventurer);
-        LibGameUtils._assertNoStatUpgradesAvailable(immutableAdventurer);
-        LibGameUtils._assertNotInBattle(immutableAdventurer);
-        LibGameUtils._assertEntropySet(adventurerId);
-        LibGameUtils._assertNotAwaitingItemSpecials(adventurerId, immutableAdventurer, bag);
-        if (LibGameUtils._isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
-
-        Types.ExploreResult[] memory emptyExploreResults = new Types.ExploreResult[](0);
-
-        // go explore
-        Types.ExploreResult[] memory exploreResults = _explore(
-            adventurer,
-            bag,
-            emptyExploreResults,
-            adventurerId,
-            levelSeed,
-            tillBeast
-        );
-
-        LibGameUtils._saveAdventurer(adventurer, adventurerId);
-
-        if (bag.mutated) {
-            LibGameUtils._saveBag(adventurerId, bag);
-        }
-
-        return exploreResults;
     }
 
     /// Attack Function
@@ -261,7 +218,7 @@ contract GameFacet is WithStorage, IGameFacet {
 
         // if adventurer died while attempting to flee, process death
         if (adventurer.health == 0) {
-            _processAdventurerDeath(
+            LibGameActions._processAdventurerDeath(
                 adventurer, adventurerId, beast.id, 0, false
             );
         }
@@ -328,7 +285,7 @@ contract GameFacet is WithStorage, IGameFacet {
             adventurer.incrementBattleActionCount();
 
             // process beast attack
-            IGameEvents.BattleDetails memory beastBattleDetails = _beastAttack(
+            IGameEvents.BattleDetails memory beastBattleDetails = LibGameActions._beastAttack(
                 adventurer,
                 adventurerId,
                 beast,
@@ -343,7 +300,7 @@ contract GameFacet is WithStorage, IGameFacet {
 
             // if adventurer died from counter attack, process death
             if (adventurer.health == 0) {
-                _processAdventurerDeath(adventurer, adventurerId, beast.id, 0, false);
+                LibGameActions._processAdventurerDeath(adventurer, adventurerId, beast.id, 0, false);
             }
         }
 
@@ -576,16 +533,6 @@ contract GameFacet is WithStorage, IGameFacet {
     // ------------ Internal Functions ---------- //
     // ------------------------------------------ //
 
-    /// Set Adventurer Rank at Death (internal)
-    /// @notice Allows an adventurer to set their rank at death.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param rankAtDeath A uint8 representing the rank at death of the adventurer.
-    function _recordAdventurerRankAtDeath(uint256 adventurerId, uint8 rankAtDeath) internal {
-        Types.AdventurerMetadata memory adventurerMeta = LibGameUtils._loadAdventurerMetadata(adventurerId);
-        adventurerMeta.rankAtDeath = rankAtDeath;
-        gs().adventurerMeta[adventurerId] = adventurerMeta;
-    }
-
     /// Slay Expired Adventurers (internal)
     /// @notice Slay all expired adventurers.
     /// @dev This function is called daily to slay all expired adventurers.
@@ -604,7 +551,7 @@ contract GameFacet is WithStorage, IGameFacet {
         adventurer.health = 0;
 
         // handle adventurer death
-        _processAdventurerDeath(adventurer, adventurerId, 0, 0, true);
+        LibGameActions._processAdventurerDeath(adventurer, adventurerId, 0, 0, true);
 
         // save adventurer (gg)
         LibGameUtils._saveAdventurerNoBoosts(adventurer, adventurerId);
@@ -621,51 +568,6 @@ contract GameFacet is WithStorage, IGameFacet {
         uint128 price = 1;
         if (price <= 0) revert IGameErrors.PriceFetchingError();
         return price;
-    }
-
-    /// Request Randomness
-    /// @notice Requests randomness for the adventurer and emits an event.
-    /// @dev This function is called when the randomness for VRF is received.
-    /// @param seed A uint64 representing the seed for the randomness.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param itemSpecials A uint8 representing the item specials.
-    function _requestRandomness(
-        uint64 seed,
-        uint256 adventurerId,
-        uint8 itemSpecials
-    ) internal {
-        // TODO: Implement oracle here
-//        address randomnessAddress = gs().randomnessContractAddress;
-//
-//
-//        // Request the randomness
-//        IRandomness randomnessDispatcher = IRandomness(randomnessAddress);
-//
-//        // Get base vrf callback fee
-//        uint128 maxCallbackFeeBase = _getVrfMaxCallbackFee();
-
-        // Get adventurer specific vrf callback fee
-        uint128 playerVrfAllowance = gs().playerVrfAllowance[adventurerId];
-
-//        // Calculate total callback fee
-//        uint128 maxCallbackFeeTotal = maxCallbackFeeBase + playerVrfAllowance;
-//
-//        bytes memory requestData = abi.encode(adventurerId, uint256(itemSpecials));
-//
-//        // Request the randomness
-//        randomnessDispatcher.requestRandom(
-//            seed,
-//            address(this),
-//            maxCallbackFeeTotal,
-//            PRAGMA_PUBLISH_DELAY,
-//            PRAGMA_NUM_WORDS,
-//            requestData
-//        );
-
-        // zero out player vrf allowance
-        if (playerVrfAllowance != 0) {
-            gs().playerVrfAllowance[adventurerId] = 0;
-        }
     }
 
     /// Process Beast Death
@@ -703,7 +605,7 @@ contract GameFacet is WithStorage, IGameFacet {
         // items use adventurer xp with an item multiplier so they level faster than Adventurer
         uint16 xpEarnedItems = xpEarnedAdventurer * AdventurerConstants.ITEM_XP_MULTIPLIER_BEASTS;
         // assigning xp to items is more complex so we delegate to an internal function
-        Types.ItemLeveledUp[] memory itemsLeveledUp = _grantXpToEquippedItems(
+        Types.ItemLeveledUp[] memory itemsLeveledUp = LibGameActions._grantXpToEquippedItems(
             adventurer,
             adventurerId,
             xpEarnedItems
@@ -731,13 +633,13 @@ contract GameFacet is WithStorage, IGameFacet {
         // if adventurer gained stat points
         if (adventurer.statUpgradesAvailable > 0) {
             // emit events
-            _processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
+            LibGameActions._processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
         }
 
         // if beast beast level is above collectible threshold
         if (beast.combatSpec.level >= AdventurerConstants.BEAST_SPECIAL_NAME_LEVEL_UNLOCK) {
             uint256 chainId = block.chainid;
-            if (_networkSupportsVRF()) {
+            if (LibGameUtils._networkSupportsVRF()) {
                 // mint beast to the owner of the adventurer
                 _mintBeast(beast, LibGameUtils._getOwner(adventurerId));
             }
@@ -771,51 +673,6 @@ contract GameFacet is WithStorage, IGameFacet {
 //                beast.startingHealth
 //            );
 //        }
-    }
-
-    /// Process Adventurer Death
-    /// @notice Processes the death of an adventurer and emits an event.
-    /// @dev This function is called when an adventurer dies.
-    /// @param adventurer A reference to the adventurer.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param beastId A uint8 representing the ID of the beast that killed the adventurer.
-    /// @param obstacleId A uint8 representing the ID of the obstacle that killed the adventurer.
-    function _processAdventurerDeath(
-        Types.Adventurer memory adventurer,
-        uint256 adventurerId,
-        uint8 beastId,
-        uint8 obstacleId,
-        bool killedByOldAge
-    ) internal {
-        uint64 levelSeed = LibGameUtils._getLevelSeed(adventurerId);
-        IGameEvents.AdventurerState memory adventurerState = IGameEvents.AdventurerState({
-            owner: LibGameUtils._getOwner(adventurerId),
-            adventurerId: adventurerId,
-            levelSeed: levelSeed,
-            adventurer: adventurer
-        });
-
-        IGameEvents.DeathDetails memory deathDetails = IGameEvents.DeathDetails({
-            killedByBeast: beastId,
-            killedByObstacle: obstacleId,
-            killedByOldAge: killedByOldAge
-        });
-
-        _setDeathDate(adventurerId);
-
-        LibGameEvents._eventAdventurerDied(adventurerState, deathDetails);
-
-        // and adventurer got a top score
-        if (_isTopScore(adventurer.xp)) {
-            // update the leaderboard
-            _updateLeaderboard(adventurerId, adventurer);
-        }
-    }
-
-    function _setDeathDate(uint256 adventurerId) internal {
-        Types.AdventurerMetadata memory adventurerMeta = gs().adventurerMeta[adventurerId];
-        adventurerMeta.deathDate = uint64(block.timestamp);
-        gs().adventurerMeta[adventurerId] = adventurerMeta;
     }
 
     function _lordsDispatcher() internal view returns (IERC20) {
@@ -969,8 +826,8 @@ contract GameFacet is WithStorage, IGameFacet {
 
         // if we're not running on Katana, request randomness from VRF as soon as game starts
         uint256 chainId = block.chainid;
-        if (!delayStatReveal && _networkSupportsVRF()) {
-            _requestRandomness(uint64(adventurerId), adventurerId, 0);
+        if (!delayStatReveal && LibGameUtils._networkSupportsVRF()) {
+            LibGameActions._requestRandomness(uint64(adventurerId), adventurerId, 0);
         }
 
         // increment the adventurer id counter
@@ -1033,503 +890,8 @@ contract GameFacet is WithStorage, IGameFacet {
         });
     }
 
-    /// Explore
-    /// @notice Allows the adventurer to explore the world and encounter beasts, obstacles, or discoveries.
-    /// @dev This function is called when the adventurer explores the world.
-    /// @param adventurer A reference to the adventurer.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param levelSeed A uint256 representing the entropy for the adventurer.
-    /// @param exploreTillBeast A bool representing whether to explore until a beast is encountered.
-    function _explore(
-        Types.Adventurer memory adventurer,
-        Types.Bag memory bag,
-        Types.ExploreResult[] memory exploreResults,
-        uint256 adventurerId,
-        uint64 levelSeed,
-        bool exploreTillBeast
-    ) internal returns (Types.ExploreResult[] memory) {
-        (
-            uint32 rnd1Uint32,
-            ,
-            uint16 rnd3Uint16,
-            uint16 rnd4Uint16,
-            uint8 rnd5Uint8,
-            uint8 rnd6Uint8,
-            uint8 rnd7Uint8,
-            uint8 exploreRnd
-        ) = AdventurerLib.getRandomness(
-            adventurer.xp,
-            levelSeed
-        );
-
-        // go exploring
-        Types.ExploreResult exploreResult = AdventurerLib.getRandomExplore(exploreRnd);
-        // TODO: This is highly inefficient, review later
-        Types.ExploreResult[] memory newExploreResults = _appendNewExploreResults(exploreResults, exploreResult);
-
-        if (exploreResult == Types.ExploreResult.Beast) {
-            _beastEncounter(
-                adventurer,
-                adventurerId,
-                rnd1Uint32, // seed
-                rnd3Uint16, // healthRnd
-                rnd4Uint16, // levelRnd
-                rnd5Uint8, // dmgLocationRnd
-                rnd6Uint8, // critHitRnd
-                rnd7Uint8, // ambushRnd
-                rnd5Uint8, // use same entropy for crit hit, initial attack location, and beast specials
-                rnd6Uint8 // to create some fun organic lore for the beast special names
-            );
-        } else if (exploreResult == Types.ExploreResult.Obstacle) {
-            _obstacleEncounter(
-                adventurer,
-                adventurerId,
-                rnd1Uint32, // seed
-                rnd4Uint16, // levelRnd
-                rnd5Uint8, // dmgLocationRnd
-                rnd6Uint8, // critHitRnd
-                rnd7Uint8 // dodgeRnd
-            );
-        } else if (exploreResult == Types.ExploreResult.Discovery) {
-            _processDiscovery(
-                adventurer,
-                bag,
-                adventurerId,
-                rnd5Uint8, // discoveryTypeRnd
-                rnd6Uint8, // amountRnd1
-                rnd7Uint8 // amountRnd2
-            );
-        }
-
-        // if explore_till_beast is true and adventurer can still explore
-        if (exploreTillBeast && adventurer.canExplore()) {
-            // Keep exploring
-            _explore(
-                adventurer,
-                bag,
-                newExploreResults,
-                adventurerId,
-                levelSeed,
-                exploreTillBeast
-            );
-        }
-
-        return newExploreResults;
-    }
-
-    function _appendNewExploreResults(
-        Types.ExploreResult[] memory exploreResults,
-        Types.ExploreResult newExploreResult
-    ) internal pure returns (Types.ExploreResult[] memory) {
-        Types.ExploreResult[] memory newExploreResults = new Types.ExploreResult[](exploreResults.length + 1);
-        for (uint256 index = 0; index < exploreResults.length; index++) {
-            newExploreResults[index] = exploreResults[index];
-        }
-        newExploreResults[exploreResults.length] = newExploreResult;
-        return newExploreResults;
-    }
-
     function _aliveNoBeastNoUpgrades(Types.Adventurer memory self) internal pure returns (bool) {
         return self.health != 0 && self.beastHealth == 0 && self.statUpgradesAvailable == 0;
-    }
-
-    /// Process Discovery
-    /// @notice Processes the discovery for the adventurer and emits an event.
-    /// @dev This function is called when the adventurer discovers something.
-    /// @param adventurer A reference to the adventurer.
-    /// @param bag A reference to the bag.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    function _processDiscovery(
-        Types.Adventurer memory adventurer,
-        Types.Bag memory bag,
-        uint256 adventurerId,
-        uint8 discoveryTypeRnd,
-        uint8 amountRnd1,
-        uint8 amountRnd2
-    ) internal {
-        // get discovery type
-        (Types.DiscoveryType discoveryType, uint16 amount, uint8 itemId) = AdventurerLib.getDiscovery(
-            adventurer.getLevel(),
-            discoveryTypeRnd,
-            amountRnd1,
-            amountRnd2
-        );
-
-        // Grant adventurer XP to progress entropy
-        (uint8 previousLevel, uint8 newLevel) = adventurer.increaseAdventurerXp(AdventurerConstants.XP_FOR_DISCOVERIES);
-
-        // handle discovery type
-        if (discoveryType == Types.DiscoveryType.Gold) {
-            adventurer.increaseGold(amount);
-            LibGameEvents._eventDiscoveredGold(adventurer, adventurerId, amount);
-        } else if (discoveryType == Types.DiscoveryType.Health) {
-            adventurer.increaseHealth(amount);
-            LibGameEvents._eventDiscoveredHealth(adventurer, adventurerId, amount);
-        } else if (discoveryType == Types.DiscoveryType.Loot) {
-            (bool itemInBag,) = bag.contains(itemId);
-
-            bool isSlotFree = adventurer.equipment.isSlotFreeItemId(itemId);
-
-            // if the bag is full and the slot is not free
-            bool inventoryFull = bag.isFull() && !isSlotFree;
-
-            // if item is in adventurers bag, is equipped or inventory is full
-            if (itemInBag || adventurer.equipment.isEquipped(itemId) || inventoryFull) {
-                // we replace item discovery with gold based on market value of the item
-                uint16 goldAmount = 0;
-                Types.Tier itemTier = LootLib.getTier(itemId);
-                if (itemTier == Types.Tier.T1) goldAmount = 20;
-                else if (itemTier == Types.Tier.T2) goldAmount = 16;
-                else if (itemTier == Types.Tier.T3) goldAmount = 12;
-                else if (itemTier == Types.Tier.T4) goldAmount = 8;
-                else if (itemTier == Types.Tier.T5) goldAmount = 4;
-                else revert IGameErrors.InvalidItemError();
-
-                adventurer.increaseGold(goldAmount);
-                LibGameEvents._eventDiscoveredGold(adventurer, adventurerId, goldAmount);
-                // if the item is not already owned or equipped and the adventurer has space for it
-            } else {
-                // no items will be dropped as part of discovery
-                uint8[] memory droppedItems = new uint8[](0);
-                uint8[] memory equippedItems = new uint8[](0);
-                uint8[] memory baggedItems = new uint8[](0);
-
-                Types.Item memory item = ItemLib.newItem(itemId);
-                if (isSlotFree) {
-                    // equip the item
-                    adventurer.equipment.equip(item);
-                    equippedItems = new uint8[](1);
-                    equippedItems[0] = itemId;
-                } else {
-                    // otherwise toss it in bag
-                    bag.addItem(item);
-                    baggedItems = new uint8[](1);
-                    baggedItems[0] = itemId;
-                }
-                LibGameEvents._eventDiscoveredLoot(adventurer, adventurerId, itemId);
-                LibGameEvents._eventEquipmentChanged(adventurer, adventurerId, bag, equippedItems, baggedItems, droppedItems);
-            }
-        }
-
-        // check for level up
-        if (adventurer.statUpgradesAvailable != 0) {
-            // process level up
-            _processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
-        }
-    }
-
-    /// Beast Encounter
-    /// @notice Handles the encounter with a beast and returns the battle details.
-    /// @dev This function is called when the adventurer encounters a beast.
-    /// @param adventurer A reference to the adventurer.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param seed A uint32 representing the seed for the beast.
-    function _beastEncounter(
-        Types.Adventurer memory adventurer,
-        uint256 adventurerId,
-        uint32 seed,
-        uint16 healthRnd,
-        uint16 levelRnd,
-        uint8 dmgLocationRnd,
-        uint8 critHitRnd,
-        uint8 ambushRnd,
-        uint8 specials1Rnd,
-        uint8 specials2Rnd
-    ) internal {
-        uint8 adventurerLevel = adventurer.getLevel();
-
-        Types.Beast memory beast = AdventurerLib.getBeast(
-            adventurerLevel,
-            adventurer.equipment.weapon.id,
-            seed,
-            healthRnd,
-            levelRnd,
-            specials1Rnd,
-            specials2Rnd
-        );
-
-        // init beast health on adventurer
-        // @dev: this is only info about beast that we store onchain
-        adventurer.beastHealth = beast.startingHealth;
-
-        // check if beast ambushed adventurer
-        bool isAmbush = AdventurerLib.isAmbushed(
-            adventurerLevel,
-            adventurer.stats.wisdom,
-            ambushRnd
-        );
-
-        // if adventurer was ambushed
-        if (isAmbush) {
-            // process beast attack
-            IGameEvents.BattleDetails memory beastBattleDetails = _beastAttack(
-                adventurer,
-                adventurerId,
-                beast,
-                seed,
-                critHitRnd,
-                dmgLocationRnd,
-                isAmbush
-            );
-
-            LibGameEvents._eventAmbushedByBeast(adventurer, adventurerId, beastBattleDetails);
-
-            if (adventurer.health == 0) {
-                _processAdventurerDeath(adventurer, adventurerId, beast.id, 0, false);
-                return;
-            }
-        } else {
-            // Emit Discover Beast event
-            LibGameEvents._eventDiscoveredBeast(adventurer, adventurerId, seed, beast);
-        }
-    }
-
-    /// Obstacle Encounter
-    /// @notice Handles the encounter with an obstacle and returns the battle details.
-    /// @dev This function is called when the adventurer encounters an obstacle.
-    /// @param adventurer A reference to the adventurer.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    function _obstacleEncounter(
-        Types.Adventurer memory adventurer,
-        uint256 adventurerId,
-        uint32 seed,
-        uint16 levelRnd,
-        uint8 dmgLocationRnd,
-        uint8 critHitRnd,
-        uint8 dodgeRnd
-    ) internal {
-        // get adventurer's level
-        uint8 adventurerLevel = adventurer.getLevel();
-
-        // get random obstacle
-        Types.Obstacle memory obstacle = AdventurerLib.getRandomObstacle(adventurerLevel, seed, levelRnd);
-
-        // get a random attack location for the obstacle
-        Types.Slot damageSlot = AdventurerLib.getAttackLocation(dmgLocationRnd);
-
-        // get armor at the location being attacked
-        Types.Item memory armor = adventurer.equipment.getItemAtSlot(damageSlot);
-
-        // get damage from obstacle
-        (Types.CombatResult memory combatResult,) = adventurer.getObstacleDamage(obstacle, armor, critHitRnd);
-
-        // pull damage taken out of combat result for easy access
-        uint16 damageTaken = combatResult.totalDamage;
-
-        // get base xp reward for obstacle
-        uint16 baseReward = obstacle.getXpReward(adventurerLevel);
-
-        // get item xp reward for obstacle
-        uint16 itemXpReward = baseReward * AdventurerConstants.ITEM_XP_MULTIPLIER_OBSTACLES;
-
-        // create obstacle details for event
-        IGameEvents.ObstacleDetails memory obstacleDetails = IGameEvents.ObstacleDetails({
-            id: obstacle.id,
-            level: obstacle.combatSpec.level,
-            damageTaken: damageTaken,
-            damageLocation: CombatLib.slotToU8(damageSlot),
-            criticalHit: combatResult.criticalHitBonus > 0,
-            adventurerXpReward: baseReward,
-            itemXpReward: itemXpReward
-        });
-
-        // attempt to dodge obstacle
-        bool dodged = CombatLib.abilityBasedAvoidThreat(
-            adventurerLevel,
-            adventurer.stats.intelligence,
-            dodgeRnd
-        );
-
-        // if adventurer did not dodge obstacle
-        if (!dodged) {
-            // adventurer takes damage
-            adventurer.decreaseHealth(damageTaken);
-
-            // if adventurer died
-            if (adventurer.health == 0) {
-                // emit obstacle encounter event
-                LibGameEvents._eventObstacleEncounter(adventurer, adventurerId, dodged, obstacleDetails);
-                // process death
-                _processAdventurerDeath(adventurer, adventurerId, 0, obstacle.id, false);
-                // return without granting xp to adventurer or items
-                return;
-            }
-        }
-
-        // grant adventurer xp and get previous and new level
-        (uint8 previousLevel, uint8 newLevel) = adventurer.increaseAdventurerXp(baseReward);
-
-        // grant items xp and get array of items that leveled up
-        Types.ItemLeveledUp[] memory itemsLeveledUp = _grantXpToEquippedItems(
-            adventurer, adventurerId, itemXpReward
-        );
-
-        // emit obstacle encounter event after granting xp to adventurer and items
-        LibGameEvents._eventObstacleEncounter(adventurer, adventurerId, dodged, obstacleDetails);
-
-        // if items leveled up
-        if (itemsLeveledUp.length > 0) {
-            // emit item leveled up event
-            LibGameEvents._eventItemsLeveledUp(adventurer, adventurerId, itemsLeveledUp);
-        }
-
-        // if adventurer got new stat upgrades
-        if (adventurer.statUpgradesAvailable > 0) {
-            // emit leveled up event
-            _processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
-        }
-    }
-
-    // @notice Grants XP to items currently equipped by an adventurer, and processes any level ups.//
-    // @dev This function does three main things:
-    //   1. Iterates through each of the equipped items for the given adventurer.
-    //   2. Increases the XP for the equipped item. If the item levels up, it processes the level up and updates the item.
-    //   3. If any items have leveled up, emits an `ItemsLeveledUp` event.//
-    // @param self The contract's state reference.
-    // @param adventurer Reference to the adventurer's state.
-    // @param adventurerId Unique identifier for the adventurer.
-    // @param xpAmount Amount of XP to grant to each equipped item.
-    // @return Array of items that leveled up.
-    function _grantXpToEquippedItems(
-        Types.Adventurer memory adventurer,
-        uint256 adventurerId,
-        uint16 xpAmount
-    ) internal returns (Types.ItemLeveledUp[] memory) {
-        // initialize an array to store items that leveled up
-        Types.ItemLeveledUp[] memory itemsLeveledUp = new Types.ItemLeveledUp[](adventurer.getEquippedItems().length);
-        Types.Item[] memory equippedItems = adventurer.getEquippedItems();
-        uint256 itemsLeveledUpCount = 0;
-
-        for (uint256 index = 0; index < equippedItems.length; index++) {
-            // get item
-            Types.Item memory item = equippedItems[index];
-
-            // get item slot
-            Types.Slot itemSlot = LootLib.getSlot(item.id);
-
-            // increase item xp and record previous and new level
-            (uint8 previousLevel, uint8 newLevel) = adventurer.equipment.increaseItemXPAtSlot(
-                itemSlot,
-                xpAmount
-            );
-
-            // if item leveled up
-            if (newLevel > previousLevel) {
-                // process level up
-                Types.ItemLeveledUp memory updatedItem = _processItemLevelUp(
-                    adventurer,
-                    adventurerId,
-                    adventurer.equipment.getItemAtSlot(itemSlot),
-                    previousLevel,
-                    newLevel
-                );
-
-                // add item to list of items that leveled up to be emitted in event
-                itemsLeveledUp[itemsLeveledUpCount] = updatedItem;
-                itemsLeveledUpCount++;
-            }
-        }
-
-        // TODO: Use this for other cases
-        // Resize the itemsLeveledUp array to the correct size
-        assembly {
-            mstore(itemsLeveledUp, itemsLeveledUpCount)
-        }
-
-        return itemsLeveledUp;
-    }
-
-    /// Process Item Level Up
-    /// @notice Processes the level up for an item and returns the updated item.
-    /// @dev This function is called when an item levels up.
-    /// @param adventurer A reference to the adventurer.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param item A reference to the item.
-    /// @param previousLevel A uint8 representing the previous level of the item.
-    /// @param newLevel A uint8 representing the new level of the item.
-    /// @return ItemLeveledUp The updated item.
-    function _processItemLevelUp(
-        Types.Adventurer memory adventurer,
-        uint256 adventurerId,
-        Types.Item memory item,
-        uint8 previousLevel,
-        uint8 newLevel
-    ) internal returns (Types.ItemLeveledUp memory) {
-        // if item reached max greatness level
-        if (newLevel == AdventurerConstants.ITEM_MAX_GREATNESS) {
-            // adventurer receives a bonus stat upgrade point
-            adventurer.increaseStatUpgradesAvailable(AdventurerConstants.MAX_GREATNESS_STAT_BONUS);
-        }
-
-        // check if item unlocked specials as part of level up
-        (bool suffixUnlocked, bool prefixesUnlocked) = AdventurerLib.unlockedSpecials(previousLevel, newLevel);
-
-        // get item specials seed
-        Types.SpecialPowers memory specials;
-        uint16 itemSpecialsSeed = LibGameUtils._getItemSpecialsSeed(adventurerId);
-        if (itemSpecialsSeed != 0) {
-            specials = LootLib.getSpecials(item.id, item.getGreatness(), itemSpecialsSeed);
-        } else {
-            specials = Types.SpecialPowers ({ special1 : 0, special2 : 0, special3 : 0 });
-        }
-
-        // if specials were unlocked
-        if (suffixUnlocked || prefixesUnlocked) {
-            // check if we already have the vrf seed for the item specials
-            if (itemSpecialsSeed == 0) {
-                // if suffix was unlocked, apply stat boosts for suffix special to adventurer
-                if (suffixUnlocked) {
-                    // apply stat boosts for suffix special to adventurer
-                    adventurer.stats.applySuffixBoost(specials.special1);
-                    // apply health boost for any vitality gained (one time event)
-                    adventurer.applyHealthBoostFromVitalityUnlock(specials);
-                }
-            } else {
-                // if the contract doesn't have an item specials seed from vrf yet
-                // we need to request one but only once so we use a flag to ensure we only request for first item
-                if (!adventurer.awaitingItemSpecials) {
-                    adventurer.awaitingItemSpecials = true;
-
-                    LibGameEvents._eventRequestedItemSpecialsSeed(adventurerId, gs().randomnessContractAddress);
-
-                    if (_networkSupportsVRF()) {
-                        _requestRandomness(uint64(adventurerId), adventurerId, 1);
-                    } else {
-                        // if we are running on a network that doesn't support vrf
-                        // we generate a basic seed using item.xp + item.id
-                        uint16 newItemSpecialsSeed = item.xp + item.id;
-
-                        // set the seed in the contract
-                        LibGameUtils._setItemSpecialsSeed(adventurerId, newItemSpecialsSeed);
-
-                        // get specials for the item
-                        specials = LootLib.getSpecials(item.id, item.getGreatness(), itemSpecialsSeed);
-
-                        // if suffix was unlocked, apply stat boosts for suffix special to adventurer
-                        if (suffixUnlocked) {
-                            // apply stat boosts for suffix special to adventurer
-                            adventurer.stats.applySuffixBoost(specials.special1);
-                            // apply health boost for any vitality gained (one time event)
-                            adventurer.applyHealthBoostFromVitalityUnlock(specials);
-                        }
-                    }
-                }
-            }
-        }
-
-        return Types.ItemLeveledUp({
-            itemId: item.id,
-            previousLevel: previousLevel,
-            newLevel: newLevel,
-            suffixUnlocked: suffixUnlocked,
-            prefixesUnlocked: prefixesUnlocked,
-            specials: specials
-        });
-    }
-
-    function _networkSupportsVRF() internal view returns (bool) {
-        uint256 chainId = block.chainid;
-        return chainId == GameConstants.MAINNET_CHAIN_ID || chainId == GameConstants.SEPOLIA_CHAIN_ID;
     }
 
     /// @notice Executes an adventurer's attack on a beast and manages the consequences of the combat
@@ -1575,7 +937,7 @@ contract GameFacet is WithStorage, IGameFacet {
             adventurer.beastHealth -= combatResult.totalDamage;
 
             // process beast counter attack
-            IGameEvents.BattleDetails memory attackedByBeastDetails = _beastAttack(
+            IGameEvents.BattleDetails memory attackedByBeastDetails = LibGameActions._beastAttack(
                 adventurer,
                 adventurerId,
                 beast,
@@ -1603,7 +965,7 @@ contract GameFacet is WithStorage, IGameFacet {
 
             // if adventurer is dead
             if (adventurer.health == 0) {
-                _processAdventurerDeath(adventurer, adventurerId, beast.id, 0, false);
+                LibGameActions._processAdventurerDeath(adventurer, adventurerId, beast.id, 0, false);
                 return;
             }
 
@@ -1621,60 +983,6 @@ contract GameFacet is WithStorage, IGameFacet {
                 );
             }
         }
-    }
-
-    /// Beast Attack (Internal)
-    /// @notice Handles attacks by a beast on an adventurer
-    /// @dev This function determines a random attack location on the adventurer, retrieves armor and specials from that location, processes the beast attack, and deducts the damage from the adventurer's health.
-    /// @param adventurer The adventurer being attacked
-    /// @param adventurerId The unique identifier of the adventurer
-    /// @param beast The beast that is attacking
-    /// @param beastSeed The seed associated with the beast
-    /// @param criticalHitRnd A random value used to determine whether a critical hit was made
-    /// @return Returns a BattleDetails object containing details of the beast's attack, including the seed, beast ID, combat specifications of the beast, total damage dealt, whether a critical hit was made, and the location of the attack on the adventurer.
-    function _beastAttack(
-        Types.Adventurer memory adventurer,
-        uint256 adventurerId,
-        Types.Beast memory beast,
-        uint32 beastSeed,
-        uint8 criticalHitRnd,
-        uint8 attackLocationRnd,
-        bool isAmbush
-    ) internal view returns (IGameEvents.BattleDetails memory) {
-        // beasts attack random location on adventurer
-        Types.Slot attackLocation = AdventurerLib.getAttackLocation(attackLocationRnd);
-
-        // get armor at attack location
-        Types.Item memory armor = adventurer.equipment.getItemAtSlot(attackLocation);
-
-        // get armor specials
-        Types.SpecialPowers memory armorSpecials = LootLib.getSpecials(
-            armor.id,
-            armor.getGreatness(),
-            LibGameUtils._getItemSpecialsSeed(adventurerId)
-        );
-
-        // process beast attack
-        (Types.CombatResult memory combatResult,) = adventurer.defend(
-            beast,
-            armor,
-            armorSpecials,
-            attackLocationRnd,
-            isAmbush
-        );
-
-        // deduct damage taken from adventurer's health
-        adventurer.decreaseHealth(combatResult.totalDamage);
-
-        // return beast battle details
-        return IGameEvents.BattleDetails({
-            seed: beastSeed,
-            id: beast.id,
-            beastSpecs: beast.combatSpec,
-            damage: combatResult.totalDamage,
-            criticalHit: combatResult.criticalHitBonus > 0,
-            location: CombatLib.slotToU8(attackLocation)
-        });
     }
 
     /// Flee
@@ -1723,11 +1031,11 @@ contract GameFacet is WithStorage, IGameFacet {
 
             // check for adventurer level up
             if (adventurer.statUpgradesAvailable != 0) {
-                _processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
+                LibGameActions._processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
             }
         } else {
             // if the flee attempt failed, beast counter attacks
-            IGameEvents.BattleDetails memory beastBattleDetails = _beastAttack(
+            IGameEvents.BattleDetails memory beastBattleDetails = LibGameActions._beastAttack(
                 adventurer,
                 adventurerId,
                 beast,
@@ -1798,81 +1106,6 @@ contract GameFacet is WithStorage, IGameFacet {
     // ------------ Helper Functions ------------ //
     // ------------------------------------------ //
 
-    /// Process Level Up
-    /// @notice Processes the level up event and returns the adventurer.
-    /// @dev This function is called when the adventurer levels up.
-    /// @param adventurer A reference to the adventurer.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param previousLevel A uint8 representing the previous level of the adventurer.
-    /// @param newLevel A uint8 representing the new level of the adventurer.
-    function _processLevelUp(
-        Types.Adventurer memory adventurer,
-        uint256 adventurerId,
-        uint8 previousLevel,
-        uint8 newLevel
-    ) internal {
-        uint64 currentLevelSeed = LibGameUtils._getLevelSeed(adventurerId);
-
-        // if adventurer is leveling up from the starter beast
-        if (previousLevel == 1) {
-            // emit leveled up event
-            LibGameEvents._eventAdventurerLeveledUp(adventurer, adventurerId, previousLevel, newLevel);
-
-            // if the network we're running on supports vrf
-            if (_networkSupportsVRF()) {
-                // else contract is running on mainnet or sepolia
-                // check to see if we have vrf seed for the next level
-                if (currentLevelSeed != 0) {
-                    // process initial entropy which will reveal starting stats and emit starting market
-                    LibGameActions.revealStartingStats(adventurer, adventurerId, currentLevelSeed);
-                    // emit UpgradesAvailable event
-                    LibGameEvents._eventUpgradesAvailable(adventurer, adventurerId);
-                } else {
-                    // if we're leveling up from the starter beast and we don't have starting entropy yet
-                    // it may be because we didn't request it due to the player setting the delay_stat_reveal option
-                    bool delayStatReveal = LibGameUtils._loadAdventurerMetadata(adventurerId).delayStatReveal;
-                    if (delayStatReveal) {
-                        // if so, request vrf
-                        _requestRandomness(uint64(adventurerId), adventurerId, 0);
-                    }
-                }
-            } else {
-                // generate local randomness instead of requesting vrf
-                LibGameActions.processNewLevelSeed(
-                    address(this),
-                    adventurer,
-                    adventurerId,
-                    AdventurerLib.getSimpleEntropy(adventurer.xp, adventurerId),
-                    0
-                );
-            }
-        } else if (newLevel > previousLevel) {
-            // if this is any level up beyond the starter beast
-            if (_networkSupportsVRF()) {
-                // zero out level seed to freeze game state till vrf comes back
-                LibGameUtils._setLevelSeed(adventurerId, 0);
-
-                // request new entropy
-                _requestRandomness(currentLevelSeed, adventurerId, 0);
-
-                // emit RequestedLevelSeed event to let clients know the contract is fetching new entropy
-                LibGameEvents._eventRequestedLevelSeed(adventurerId, currentLevelSeed);
-            } else {
-                // if contract is running on katana, we don't do full vrf, and instead use basic entropy which is hash of adventurer id and xp
-                LibGameActions.processNewLevelSeed(
-                    address(this),
-                    adventurer,
-                    adventurerId,
-                    AdventurerLib.getSimpleEntropy(adventurer.xp, adventurerId),
-                    0
-                );
-            }
-
-            // emit the leveled up event
-            LibGameEvents._eventAdventurerLeveledUp(adventurer, adventurerId, previousLevel, newLevel);
-        }
-    }
-
     function _getPotionPrice(uint256 adventurerId) internal view returns (uint16) {
         return LibGameUtils._loadAdventurer(adventurerId).charismaAdjustedPotionPrice();
     }
@@ -1920,52 +1153,6 @@ contract GameFacet is WithStorage, IGameFacet {
             // generate starter beast which will have weak armor against the adventurers starter weapon
             return BeastLib.getStarterBeast(LootLib.getType(adventurer.equipment.weapon.id), beastSeed);
         }
-    }
-
-    function _isTopScore(uint16 score) internal view returns (bool) {
-        return score > gs().leaderboard.third.xp;
-    }
-
-    /// Update Leaderboard
-    /// @notice Updates the leaderboard and emits an event.
-    /// @dev This function is called when the leaderboard is updated.
-    /// @param adventurerId A uint256 representing the unique ID of the adventurer.
-    /// @param adventurer A reference to the adventurer.
-    function _updateLeaderboard(uint256 adventurerId, Types.Adventurer memory adventurer) internal {
-        Types.Leaderboard memory leaderboard = gs().leaderboard;
-
-        // create a score struct for the players score
-        Types.Score memory playerScore = Types.Score({
-            adventurerId: uint64(adventurerId),
-            xp: adventurer.xp,
-            gold: adventurer.gold
-        });
-
-        uint8 playerRank = 0;
-
-        // shift leaderboard based on players placement
-        if (playerScore.xp > leaderboard.first.xp) {
-            leaderboard.third = leaderboard.second;
-            leaderboard.second = leaderboard.first;
-            leaderboard.first = playerScore;
-            playerRank = 1;
-        } else if (playerScore.xp > leaderboard.second.xp) {
-            leaderboard.third = leaderboard.second;
-            leaderboard.second = playerScore;
-            playerRank = 2;
-        } else if (playerScore.xp > leaderboard.third.xp) {
-            leaderboard.third = playerScore;
-            playerRank = 3;
-        }
-
-        // store rank at death so this can be used for future onchain fun
-        _recordAdventurerRankAtDeath(adventurerId, playerRank);
-
-        // emit new high score event
-        LibGameEvents._eventNewHighScore(adventurerId, adventurer, playerRank);
-
-        // save leaderboard
-        gs().leaderboard = leaderboard;
     }
 
     /// Get VRF Max Callback Fee
