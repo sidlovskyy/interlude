@@ -18,7 +18,7 @@ import {AdventurerLib} from "../libraries/adventurer/Adventurer.sol";
 
 import {LibGameUtils} from "../libraries/LibGameUtils.sol";
 import {LibGameEvents} from "../libraries/LibGameEvents.sol";
-import {LibGameActions} from "../libraries/LibGameActions.sol";
+import {LibCommonActions} from "../libraries/LibCommonActions.sol";
 
 import {IGameErrors} from "../libraries/game/IGameErrors.sol";
 import {IGameEvents} from "../libraries/game/IGameEvents.sol";
@@ -222,7 +222,7 @@ contract GameFacet is WithStorage, IGameFacet {
         // if we're not running on Katana, request randomness from VRF as soon as game starts
         uint256 chainId = block.chainid;
         if (!delayStatReveal && LibGameUtils._networkSupportsVRF()) {
-            LibGameActions._requestRandomness(uint64(adventurerId), adventurerId, 0);
+            LibCommonActions._requestRandomness(uint64(adventurerId), adventurerId, 0);
         }
 
         // increment the adventurer id counter

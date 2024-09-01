@@ -18,7 +18,7 @@ import {GameConstants} from "../libraries/game/GameConstants.sol";
 
 import {LibGameUtils} from "../libraries/LibGameUtils.sol";
 import {LibGameEvents} from "../libraries/LibGameEvents.sol";
-import {LibGameActions} from "../libraries/LibGameActions.sol";
+import {LibAdventurerActions} from "../libraries/LibAdventurerActions.sol";
 
 import {IGameErrors} from "../libraries/game/IGameErrors.sol";
 import {IGameEvents} from "../libraries/game/IGameEvents.sol";
@@ -188,7 +188,7 @@ contract AdventurerFacet is WithStorage, IAdventurerFacet {
         adventurer.health = 0;
 
         // handle adventurer death
-        LibGameActions._processAdventurerDeath(adventurer, adventurerId, 0, 0, true);
+        LibAdventurerActions._processAdventurerDeath(adventurer, adventurerId, 0, 0, true);
 
         // save adventurer (gg)
         LibGameUtils._saveAdventurerNoBoosts(adventurer, adventurerId);

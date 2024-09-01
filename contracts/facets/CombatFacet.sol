@@ -18,7 +18,9 @@ import {AdventurerLib} from "../libraries/adventurer/Adventurer.sol";
 
 import {LibGameUtils} from "../libraries/LibGameUtils.sol";
 import {LibGameEvents} from "../libraries/LibGameEvents.sol";
-import {LibGameActions} from "../libraries/LibGameActions.sol";
+import {LibAdventurerActions} from "../libraries/LibAdventurerActions.sol";
+import {LibBeastActions} from "../libraries/LibBeastActions.sol";
+import {LibItemsActions} from "../libraries/LibItemsActions.sol";
 
 import {IGameErrors} from "../libraries/game/IGameErrors.sol";
 import {IGameEvents} from "../libraries/game/IGameEvents.sol";
@@ -165,7 +167,7 @@ contract CombatFacet is WithStorage, ICombatFacet {
 
         // if adventurer died while attempting to flee, process death
         if (adventurer.health == 0) {
-            LibGameActions._processAdventurerDeath(
+            LibAdventurerActions._processAdventurerDeath(
                 adventurer, adventurerId, beast.id, 0, false
             );
         }
@@ -216,7 +218,7 @@ contract CombatFacet is WithStorage, ICombatFacet {
             adventurer.beastHealth -= combatResult.totalDamage;
 
             // process beast counter attack
-            IGameEvents.BattleDetails memory attackedByBeastDetails = LibGameActions._beastAttack(
+            IGameEvents.BattleDetails memory attackedByBeastDetails = LibBeastActions._beastAttack(
                 adventurer,
                 adventurerId,
                 beast,
@@ -244,7 +246,7 @@ contract CombatFacet is WithStorage, ICombatFacet {
 
             // if adventurer is dead
             if (adventurer.health == 0) {
-                LibGameActions._processAdventurerDeath(adventurer, adventurerId, beast.id, 0, false);
+                LibAdventurerActions._processAdventurerDeath(adventurer, adventurerId, beast.id, 0, false);
                 return;
             }
 
@@ -310,11 +312,11 @@ contract CombatFacet is WithStorage, ICombatFacet {
 
             // check for adventurer level up
             if (adventurer.statUpgradesAvailable != 0) {
-                LibGameActions._processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
+                LibAdventurerActions._processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
             }
         } else {
             // if the flee attempt failed, beast counter attacks
-            IGameEvents.BattleDetails memory beastBattleDetails = LibGameActions._beastAttack(
+            IGameEvents.BattleDetails memory beastBattleDetails = LibBeastActions._beastAttack(
                 adventurer,
                 adventurerId,
                 beast,
@@ -377,7 +379,7 @@ contract CombatFacet is WithStorage, ICombatFacet {
         // items use adventurer xp with an item multiplier so they level faster than Adventurer
         uint16 xpEarnedItems = xpEarnedAdventurer * AdventurerConstants.ITEM_XP_MULTIPLIER_BEASTS;
         // assigning xp to items is more complex so we delegate to an internal function
-        Types.ItemLeveledUp[] memory itemsLeveledUp = LibGameActions._grantXpToEquippedItems(
+        Types.ItemLeveledUp[] memory itemsLeveledUp = LibItemsActions._grantXpToEquippedItems(
             adventurer,
             adventurerId,
             xpEarnedItems
@@ -405,7 +407,7 @@ contract CombatFacet is WithStorage, ICombatFacet {
         // if adventurer gained stat points
         if (adventurer.statUpgradesAvailable > 0) {
             // emit events
-            LibGameActions._processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
+            LibAdventurerActions._processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
         }
 
         // if beast beast level is above collectible threshold

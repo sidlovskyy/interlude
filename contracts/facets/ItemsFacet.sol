@@ -14,7 +14,9 @@ import {AdventurerLib} from "../libraries/adventurer/Adventurer.sol";
 
 import {LibGameUtils} from "../libraries/LibGameUtils.sol";
 import {LibGameEvents} from "../libraries/LibGameEvents.sol";
-import {LibGameActions} from "../libraries/LibGameActions.sol";
+import {LibAdventurerActions} from "../libraries/LibAdventurerActions.sol";
+import {LibBeastActions} from "../libraries/LibBeastActions.sol";
+import {LibItemsActions} from "../libraries/LibItemsActions.sol";
 
 import {IGameErrors} from "../libraries/game/IGameErrors.sol";
 import {IGameEvents} from "../libraries/game/IGameEvents.sol";
@@ -44,7 +46,7 @@ contract ItemsFacet is WithStorage, IItemsFacet {
         if (LibGameUtils._isExpired(adventurerId)) revert IGameErrors.GameExpiredError();
 
         // equip items and record the unequipped items for event
-        uint8[] memory unequippedItems = LibGameActions._equipItems(adventurer, bag, adventurerId, items, false);
+        uint8[] memory unequippedItems = LibItemsActions._equipItems(adventurer, bag, adventurerId, items, false);
 
         LibGameEvents._eventEquippedItems(adventurer, adventurerId, bag, items, unequippedItems);
 
@@ -86,7 +88,7 @@ contract ItemsFacet is WithStorage, IItemsFacet {
             adventurer.incrementBattleActionCount();
 
             // process beast attack
-            IGameEvents.BattleDetails memory beastBattleDetails = LibGameActions._beastAttack(
+            IGameEvents.BattleDetails memory beastBattleDetails = LibBeastActions._beastAttack(
                 adventurer,
                 adventurerId,
                 beast,
@@ -101,7 +103,7 @@ contract ItemsFacet is WithStorage, IItemsFacet {
 
             // if adventurer died from counter attack, process death
             if (adventurer.health == 0) {
-                LibGameActions._processAdventurerDeath(adventurer, adventurerId, beast.id, 0, false);
+                LibAdventurerActions._processAdventurerDeath(adventurer, adventurerId, beast.id, 0, false);
             }
         }
 

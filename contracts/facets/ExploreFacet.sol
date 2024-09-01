@@ -19,7 +19,9 @@ import {AdventurerLib} from "../libraries/adventurer/Adventurer.sol";
 
 import {LibGameUtils} from "../libraries/LibGameUtils.sol";
 import {LibGameEvents} from "../libraries/LibGameEvents.sol";
-import {LibGameActions} from "../libraries/LibGameActions.sol";
+import {LibAdventurerActions} from "../libraries/LibAdventurerActions.sol";
+import {LibBeastActions} from "../libraries/LibBeastActions.sol";
+import {LibItemsActions} from "../libraries/LibItemsActions.sol";
 
 import {IGameErrors} from "../libraries/game/IGameErrors.sol";
 import {IGameEvents} from "../libraries/game/IGameEvents.sol";
@@ -215,7 +217,7 @@ contract ExploreFacet is WithStorage, IExploreFacet {
         // if adventurer was ambushed
         if (isAmbush) {
             // process beast attack
-            IGameEvents.BattleDetails memory beastBattleDetails = LibGameActions._beastAttack(
+            IGameEvents.BattleDetails memory beastBattleDetails = LibBeastActions._beastAttack(
                 adventurer,
                 adventurerId,
                 beast,
@@ -228,7 +230,7 @@ contract ExploreFacet is WithStorage, IExploreFacet {
             LibGameEvents._eventAmbushedByBeast(adventurer, adventurerId, beastBattleDetails);
 
             if (adventurer.health == 0) {
-                LibGameActions._processAdventurerDeath(adventurer, adventurerId, beast.id, 0, false);
+                LibAdventurerActions._processAdventurerDeath(adventurer, adventurerId, beast.id, 0, false);
                 return;
             }
         } else {
@@ -303,7 +305,7 @@ contract ExploreFacet is WithStorage, IExploreFacet {
                 // emit obstacle encounter event
                 LibGameEvents._eventObstacleEncounter(adventurer, adventurerId, dodged, obstacleDetails);
                 // process death
-                LibGameActions._processAdventurerDeath(adventurer, adventurerId, 0, obstacle.id, false);
+                LibAdventurerActions._processAdventurerDeath(adventurer, adventurerId, 0, obstacle.id, false);
                 // return without granting xp to adventurer or items
                 return;
             }
@@ -313,7 +315,7 @@ contract ExploreFacet is WithStorage, IExploreFacet {
         (uint8 previousLevel, uint8 newLevel) = adventurer.increaseAdventurerXp(baseReward);
 
         // grant items xp and get array of items that leveled up
-        Types.ItemLeveledUp[] memory itemsLeveledUp = LibGameActions._grantXpToEquippedItems(
+        Types.ItemLeveledUp[] memory itemsLeveledUp = LibItemsActions._grantXpToEquippedItems(
             adventurer, adventurerId, itemXpReward
         );
 
@@ -329,7 +331,7 @@ contract ExploreFacet is WithStorage, IExploreFacet {
         // if adventurer got new stat upgrades
         if (adventurer.statUpgradesAvailable > 0) {
             // emit leveled up event
-            LibGameActions._processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
+            LibAdventurerActions._processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
         }
     }
 
@@ -414,7 +416,7 @@ contract ExploreFacet is WithStorage, IExploreFacet {
         // check for level up
         if (adventurer.statUpgradesAvailable != 0) {
             // process level up
-            LibGameActions._processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
+            LibAdventurerActions._processLevelUp(adventurer, adventurerId, previousLevel, newLevel);
         }
     }
 }

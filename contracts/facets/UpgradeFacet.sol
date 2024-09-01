@@ -16,7 +16,7 @@ import {AdventurerLib} from "../libraries/adventurer/Adventurer.sol";
 
 import {LibGameUtils} from "../libraries/LibGameUtils.sol";
 import {LibGameEvents} from "../libraries/LibGameEvents.sol";
-import {LibGameActions} from "../libraries/LibGameActions.sol";
+import {LibItemsActions} from "../libraries/LibItemsActions.sol";
 
 import {IGameErrors} from "../libraries/game/IGameErrors.sol";
 
@@ -192,7 +192,7 @@ contract UpgradeFacet is WithStorage, IUpgradeFacet {
         // if we have items to equip as part of the purchase
         if (itemsToEquip.length > 0) {
             // equip them and record the items that were unequipped
-            unequippedItems = LibGameActions._equipItems(adventurer, bag, adventurerId, itemsToEquip, true);
+            unequippedItems = LibItemsActions._equipItems(adventurer, bag, adventurerId, itemsToEquip, true);
         }
 
         return (purchases, itemsToEquip, unequippedItems);

@@ -9,7 +9,8 @@ import {LibStorage, WithStorage} from  "../libraries/LibStorage.sol";
 import {Types} from "../libraries/Types.sol";
 
 import {LibGameUtils} from "../libraries/LibGameUtils.sol";
-import {LibGameActions} from "../libraries/LibGameActions.sol";
+import {LibAdventurerActions} from "../libraries/LibAdventurerActions.sol";
+import {LibItemsActions} from "../libraries/LibItemsActions.sol";
 
 import {IGameErrors} from "../libraries/game/IGameErrors.sol";
 
@@ -43,7 +44,7 @@ contract RandomnessFacet is WithStorage, IRandomnessFacet {
         Types.Adventurer memory adventurer = LibGameUtils._loadAdventurer(adventurerId);
 
         if (isSpecialsEntropy == 0) {
-            LibGameActions.processNewLevelSeed(
+            LibAdventurerActions.processNewLevelSeed(
                 requestorAddress,
                 adventurer,
                 adventurerId,
@@ -51,7 +52,7 @@ contract RandomnessFacet is WithStorage, IRandomnessFacet {
                 requestId
             );
         } else {
-            LibGameActions.processItemSpecialsSeed(
+            LibItemsActions.processItemSpecialsSeed(
                 adventurer,
                 requestorAddress,
                 adventurerId,
