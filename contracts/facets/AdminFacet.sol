@@ -34,7 +34,7 @@ import {IGameERC721} from "../libraries/game/GameERC721.sol";
 
 import "./interfaces/IAdminFacet.sol";
 
-contract AdventurerFacet is WithStorage, IAdminFacet {
+contract AdminFacet is WithStorage, IAdminFacet {
     using SafeERC20 for IERC20;
 
     using BeastLib for Types.Beast;

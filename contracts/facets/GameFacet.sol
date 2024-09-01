@@ -83,30 +83,6 @@ contract GameFacet is WithStorage, IGameFacet {
         return _startGame(weapon, name, delayReveal);
     }
 
-    function getDaoAddress() external override view returns (address) {
-        return gs().dao;
-    }
-
-    function getLordsAddress() external override view returns (address) {
-        return gs().lords;
-    }
-
-    function getPgAddress() external override view returns (address) {
-        return gs().pgAddress;
-    }
-
-    function getLeaderboard() external override view returns (Types.Leaderboard memory) {
-        return gs().leaderboard;
-    }
-
-    function getGameCount() external override view returns (uint256) {
-        return gs().gameCount;
-    }
-
-    function getCostToPlay() external override view returns (uint128) {
-        return _getCostToPlay();
-    }
-
     // ------------------------------------------ //
     // ------------ Internal Functions ---------- //
     // ------------------------------------------ //
@@ -117,10 +93,6 @@ contract GameFacet is WithStorage, IGameFacet {
 
     function _calculatePayout(uint256 bp, uint128 price) internal pure returns (uint256) {
         return (bp * uint256(price)) / 1000;
-    }
-
-    function _getCostToPlay() internal view returns (uint128) {
-        return gs().costToPlay;
     }
 
     /// Get Reward Distribution
