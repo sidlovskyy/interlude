@@ -18,8 +18,6 @@ interface IGameFacet {
         bool delayReveal
     ) external returns (uint256);
 
-    function updateCostToPlay() external returns (uint128);
-
     // View Functions
 
     function getGameCount() external view returns (uint256);

@@ -83,28 +83,6 @@ contract GameFacet is WithStorage, IGameFacet {
         return _startGame(weapon, name, delayReveal);
     }
 
-    /// Update Cost to Play
-    /// @notice Updates the cost to play the game based on the current price of LORDS.
-    /// @dev This function fetches the current price of LORDS from the oracle and recalculates the cost to play the game.
-    /// @return The new cost to play the game in uint128.
-    function updateCostToPlay() external returns (uint128) {
-        uint256 previousPrice = gs().costToPlay;
-        address oracleAddress = gs().oracleAddress;
-        // TODO: Change this one, it's wrong
-        uint256 lordsPrice = getAssetPriceMedian(oracleAddress, keccak256(abi.encodePacked(GameConstants.PRAGMA_LORDS_KEY)));
-
-        // target price is the target price in cents * 10^8 because pragma uses 8 decimals for LORDS price
-        uint256 targetPrice = GameConstants.TARGET_PRICE_USD_CENTS * 1e8;
-
-        // new price is the target price (in cents) divided by the current lords price (in cents)
-        uint128 newPrice = uint128((targetPrice / (lordsPrice * 100)) * 1e18);
-
-        gs().costToPlay = newPrice;
-        emit IGameEvents.PriceChangeEvent(previousPrice, newPrice, lordsPrice, msg.sender);
-
-        return newPrice;
-    }
-
     function getDaoAddress() external override view returns (address) {
         return gs().dao;
     }
@@ -132,19 +110,6 @@ contract GameFacet is WithStorage, IGameFacet {
     // ------------------------------------------ //
     // ------------ Internal Functions ---------- //
     // ------------------------------------------ //
-
-    /// Get Asset Price Median
-    /// @notice Retrieves the median price of an asset from the Pragma Oracle.
-    /// @dev This function fetches the median price of an asset from the Pragma Oracle.
-    /// @param oracleAddress A ContractAddress representing the address of the Pragma Oracle.
-    /// @param asset A DataType representing the asset to retrieve the price for.
-    /// @return A uint128 representing the median price of the asset.
-    function getAssetPriceMedian(address oracleAddress, bytes32 asset) internal pure returns (uint128) {
-        // TODO: Implement oracle here
-        uint128 price = 1;
-        if (price <= 0) revert IGameErrors.PriceFetchingError();
-        return price;
-    }
 
     function _lordsDispatcher() internal view returns (IERC20) {
         return IERC20(gs().lords);
