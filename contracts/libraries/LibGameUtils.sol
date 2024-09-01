@@ -3,34 +3,26 @@ pragma solidity ^0.8.0;
 
 import "../libraries/LibStorage.sol";
 
-import "../libraries/Types.sol";
+import {Types} from "../libraries/Types.sol";
 
-import "../libraries/beasts/BeastLib.sol";
+import {MarketLib} from "../libraries/market/MarketLib.sol";
 
-import "../libraries/loot/LootLib.sol";
+import {LootLib} from "../libraries/loot/LootLib.sol";
 
-import "../libraries/market/MarketLib.sol";
+import {AdventurerConstants} from "../libraries/adventurer/constants/AdventurerConstants.sol";
+import {BagLib} from "../libraries/adventurer/Bag.sol";
+import {StatsLib} from "../libraries/adventurer/Stats.sol";
+import {EquipmentLib} from "../libraries/adventurer/Equipment.sol";
+import {AdventurerLib} from "../libraries/adventurer/Adventurer.sol";
+import {GameConstants} from "../libraries/game/GameConstants.sol";
 
-import "../libraries/obstacles/ObstacleLib.sol";
-
-import "../libraries/adventurer/Stats.sol";
-import "../libraries/adventurer/Equipment.sol";
-import "../libraries/adventurer/Bag.sol";
-import "../libraries/adventurer/Bag.sol";
-import "../libraries/adventurer/Item.sol";
-import "../libraries/adventurer/Adventurer.sol";
-
-import "./game/GameConstants.sol";
-import "./game/IGameErrors.sol";
+import {IGameErrors} from "../libraries/game/IGameErrors.sol";
 
 library LibGameUtils {
-    using BeastLib for Types.Beast;
     using StatsLib for Types.Stats;
     using EquipmentLib for Types.Equipment;
-    using ItemLib for Types.Item;
     using BagLib for Types.Bag;
     using AdventurerLib for Types.Adventurer;
-    using ObstacleLib for Types.Obstacle;
 
     function gs() internal pure returns (GameStorage storage) {
         return LibStorage.gameStorage();

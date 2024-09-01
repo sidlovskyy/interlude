@@ -255,7 +255,7 @@ library LibGameActions {
                 // check to see if we have vrf seed for the next level
                 if (currentLevelSeed != 0) {
                     // process initial entropy which will reveal starting stats and emit starting market
-                    LibGameActions.revealStartingStats(adventurer, adventurerId, currentLevelSeed);
+                    revealStartingStats(adventurer, adventurerId, currentLevelSeed);
                     // emit UpgradesAvailable event
                     LibGameEvents._eventUpgradesAvailable(adventurer, adventurerId);
                 } else {
@@ -269,7 +269,7 @@ library LibGameActions {
                 }
             } else {
                 // generate local randomness instead of requesting vrf
-                LibGameActions.processNewLevelSeed(
+                processNewLevelSeed(
                     address(this),
                     adventurer,
                     adventurerId,
@@ -290,7 +290,7 @@ library LibGameActions {
                 LibGameEvents._eventRequestedLevelSeed(adventurerId, currentLevelSeed);
             } else {
                 // if contract is running on katana, we don't do full vrf, and instead use basic entropy which is hash of adventurer id and xp
-                LibGameActions.processNewLevelSeed(
+                processNewLevelSeed(
                     address(this),
                     adventurer,
                     adventurerId,
