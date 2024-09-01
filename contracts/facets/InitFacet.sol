@@ -4,23 +4,20 @@ pragma solidity ^0.8.0;
 import {LibStorage, WithStorage} from  "../libraries/LibStorage.sol";
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
-import "../libraries/Types.sol";
-import {LibGameUtils} from "../libraries/LibGameUtils.sol";
-import {LibGameEvents} from "../libraries/LibGameEvents.sol";
+import {Types} from "../libraries/Types.sol";
 
-import "../libraries/game/IGameEvents.sol";
-import "../libraries/game/IGameErrors.sol";
-import "../libraries/game/GameConstants.sol";
+import {GameConstants} from "../libraries/game/GameConstants.sol";
+
+import {LibGameUtils} from "../libraries/LibGameUtils.sol";
+
 import {IGameERC721} from "../libraries/game/GameERC721.sol";
 
-import "../vendor/libraries/LibDiamond.sol";
-import "../vendor/interfaces/IDiamondLoupe.sol";
-import "../vendor/interfaces/IERC165.sol";
-import "../vendor/interfaces/IERC173.sol";
-
+import {LibDiamond, IDiamondCut} from "../vendor/libraries/LibDiamond.sol";
+import {IDiamondLoupe} from "../vendor/interfaces/IDiamondLoupe.sol";
+import {IERC165} from "../vendor/interfaces/IERC165.sol";
+import {IERC173} from "../vendor/interfaces/IERC173.sol";
 
 contract InitFacet is WithStorage {
     using SafeERC20 for IERC20;

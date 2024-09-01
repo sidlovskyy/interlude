@@ -1,46 +1,33 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import { LibStorage, WithStorage } from  "../libraries/LibStorage.sol";
+import {LibStorage, WithStorage} from  "../libraries/LibStorage.sol";
 
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
-import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {Types} from "../libraries/Types.sol";
 
-import "../libraries/Types.sol";
+import {CombatLib} from "../libraries/combat/CombatLib.sol";
+
+import {ObstacleLib} from "../libraries/obstacles/ObstacleLib.sol";
+
+import {LootLib} from "../libraries/loot/LootLib.sol";
+
+import {AdventurerConstants} from "../libraries/adventurer/constants/AdventurerConstants.sol";
+import {BagLib} from "../libraries/adventurer/Bag.sol";
+import {ItemLib} from "../libraries/adventurer/Item.sol";
+import {EquipmentLib} from "../libraries/adventurer/Equipment.sol";
+import {AdventurerLib} from "../libraries/adventurer/Adventurer.sol";
+
 import {LibGameUtils} from "../libraries/LibGameUtils.sol";
 import {LibGameEvents} from "../libraries/LibGameEvents.sol";
 import {LibGameActions} from "../libraries/LibGameActions.sol";
 
-import "../libraries/beasts/BeastLib.sol";
+import {IGameErrors} from "../libraries/game/IGameErrors.sol";
+import {IGameEvents} from "../libraries/game/IGameEvents.sol";
 
-import "../libraries/loot/LootLib.sol";
-
-import "../libraries/market/MarketLib.sol";
-
-import "../libraries/obstacles/ObstacleLib.sol";
-
-import "../libraries/adventurer/Stats.sol";
-import "../libraries/adventurer/Equipment.sol";
-import "../libraries/adventurer/Bag.sol";
-import "../libraries/adventurer/Bag.sol";
-import "../libraries/adventurer/Item.sol";
-import "../libraries/adventurer/Adventurer.sol";
-
-import "../libraries/game/IGameEvents.sol";
-import "../libraries/game/IGameErrors.sol";
-import "../libraries/game/GameConstants.sol";
-import {IGameERC721} from "../libraries/game/GameERC721.sol";
-
-import "./interfaces/IExploreFacet.sol";
+import {IExploreFacet} from "./interfaces/IExploreFacet.sol";
 
 contract ExploreFacet is WithStorage, IExploreFacet {
-    using SafeERC20 for IERC20;
-
-    using BeastLib for Types.Beast;
-    using StatsLib for Types.Stats;
     using EquipmentLib for Types.Equipment;
-    using ItemLib for Types.Item;
     using BagLib for Types.Bag;
     using AdventurerLib for Types.Adventurer;
     using ObstacleLib for Types.Obstacle;

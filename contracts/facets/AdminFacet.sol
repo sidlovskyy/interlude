@@ -1,50 +1,17 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import { LibStorage, WithStorage } from  "../libraries/LibStorage.sol";
+import {LibStorage, WithStorage} from  "../libraries/LibStorage.sol";
 
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
-import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {IGameErrors} from "../libraries/game/IGameErrors.sol";
+import {IGameEvents} from "../libraries/game/IGameEvents.sol";
 
-import "../libraries/Types.sol";
-import {LibGameUtils} from "../libraries/LibGameUtils.sol";
+import {GameConstants} from "../libraries/game/GameConstants.sol";
 import {LibGameEvents} from "../libraries/LibGameEvents.sol";
-import {LibGameActions} from "../libraries/LibGameActions.sol";
 
-import "../libraries/beasts/BeastLib.sol";
-
-import "../libraries/loot/LootLib.sol";
-
-import "../libraries/market/MarketLib.sol";
-
-import "../libraries/obstacles/ObstacleLib.sol";
-
-import "../libraries/adventurer/Stats.sol";
-import "../libraries/adventurer/Equipment.sol";
-import "../libraries/adventurer/Bag.sol";
-import "../libraries/adventurer/Bag.sol";
-import "../libraries/adventurer/Item.sol";
-import "../libraries/adventurer/Adventurer.sol";
-
-import "../libraries/game/IGameEvents.sol";
-import "../libraries/game/IGameErrors.sol";
-import "../libraries/game/GameConstants.sol";
-import {IGameERC721} from "../libraries/game/GameERC721.sol";
-
-import "./interfaces/IAdminFacet.sol";
+import {IAdminFacet} from "./interfaces/IAdminFacet.sol";
 
 contract AdminFacet is WithStorage, IAdminFacet {
-    using SafeERC20 for IERC20;
-
-    using BeastLib for Types.Beast;
-    using StatsLib for Types.Stats;
-    using EquipmentLib for Types.Equipment;
-    using ItemLib for Types.Item;
-    using BagLib for Types.Bag;
-    using AdventurerLib for Types.Adventurer;
-    using ObstacleLib for Types.Obstacle;
-
     /// Update Cost to Play
     /// @notice Updates the cost to play the game based on the current price of LORDS.
     /// @dev This function fetches the current price of LORDS from the oracle and recalculates the cost to play the game.
