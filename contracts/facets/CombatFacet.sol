@@ -32,7 +32,7 @@ import "../libraries/game/IGameErrors.sol";
 import "../libraries/game/GameConstants.sol";
 import {IGameERC721} from "../libraries/game/GameERC721.sol";
 
-import "./ICombatFacet.sol";
+import "./interfaces/ICombatFacet.sol";
 
 contract CombatFacet is WithStorage, ICombatFacet {
     using SafeERC20 for IERC20;

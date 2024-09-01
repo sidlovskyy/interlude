@@ -32,7 +32,7 @@ import "../libraries/game/IGameErrors.sol";
 import "../libraries/game/GameConstants.sol";
 import {IGameERC721} from "../libraries/game/GameERC721.sol";
 
-import "./IExploreFacet.sol";
+import "./interfaces/IExploreFacet.sol";
 
 contract ExploreFacet is WithStorage, IExploreFacet {
     using SafeERC20 for IERC20;

@@ -32,7 +32,7 @@ import "../libraries/game/IGameErrors.sol";
 import "../libraries/game/GameConstants.sol";
 import {IGameERC721} from "../libraries/game/GameERC721.sol";
 
-import "./IRandomnessFacet.sol";
+import "./interfaces/IRandomnessFacet.sol";
 
 contract RandomnessFacet is WithStorage, IRandomnessFacet {
     using SafeERC20 for IERC20;
