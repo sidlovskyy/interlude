@@ -2,37 +2,25 @@
 pragma solidity ^0.8.0;
 
 import "./LibStorage.sol";
-import "./LibGameUtils.sol";
-import "./LibGameEvents.sol";
 
-import "./Types.sol";
+import {Types} from "./Types.sol";
 
-import "./beasts/BeastLib.sol";
+import {CombatLib} from "./combat/CombatLib.sol";
 
-import "./loot/LootLib.sol";
+import {LootLib} from "./loot/LootLib.sol";
 
-import "./market/MarketLib.sol";
+import {ItemLib} from "./adventurer/Item.sol";
+import {EquipmentLib} from "./adventurer/Equipment.sol";
+import {AdventurerLib} from "./adventurer/Adventurer.sol";
 
-import "./obstacles/ObstacleLib.sol";
+import {LibGameUtils} from "./LibGameUtils.sol";
 
-import "./adventurer/Stats.sol";
-import "./adventurer/Equipment.sol";
-import "./adventurer/Bag.sol";
-import "./adventurer/Bag.sol";
-import "./adventurer/Item.sol";
-import "./adventurer/Adventurer.sol";
-
-import "./game/GameConstants.sol";
-import "./game/IGameEvents.sol";
+import {IGameEvents} from "./game/IGameEvents.sol";
 
 library LibBeastActions {
-    using BeastLib for Types.Beast;
-    using StatsLib for Types.Stats;
     using EquipmentLib for Types.Equipment;
     using ItemLib for Types.Item;
-    using BagLib for Types.Bag;
     using AdventurerLib for Types.Adventurer;
-    using ObstacleLib for Types.Obstacle;
 
     function gs() internal pure returns (GameStorage storage) {
         return LibStorage.gameStorage();
