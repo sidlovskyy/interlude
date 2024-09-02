@@ -9,14 +9,17 @@ services:
       POSTGRES_INITDB_ARGS: "-E UTF8 --locale=C"
     volumes:
       - postgres-data:/var/lib/postgresql/data
+
   interlude-ipfs:
     image: ipfs/go-ipfs:latest
     ports:
       - "5001:5001"
+
   interlude-rpc:
     image: ethereum/client-go:latest
     ports:
       - "8545:8545"
+
   interlude-subgraph-node:
     image: graphprotocol/graph-node:latest
     ports:
@@ -38,6 +41,17 @@ services:
       postgres_host: interlude-postgres
       postgres_pass: graph
       postgres_user: graph
+
+  interlude-app:
+    image: node:20-alpine
+    working_dir: /app/packages/web
+    volumes:
+      - .:/app
+    command: sh -c "yarn workspace web start"
+    depends_on:
+      - interlude-rpc
+    ports:
+      - "3000:3000"
 
 volumes:
   postgres-data:
