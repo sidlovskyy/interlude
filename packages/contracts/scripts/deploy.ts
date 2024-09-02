@@ -1,14 +1,15 @@
-import hre from "hardhat";
-import { getSelectors } from './utils/diamond';
+import hre from 'hardhat';
+import path from 'path';
+import { FacetCutAction, getSelectors } from './utils/diamond';
 import { encodeFunctionData, keccak256, toBytes } from 'viem';
-
-const FacetCutAction = { Add: 0, Replace: 1, Remove: 2 }
+import { updateEnvFile } from 'contracts/scripts/utils/env';
 
 async function main() {
   const publicClient = await hre.viem.getPublicClient();
 
   const [owner] = await hre.viem.getWalletClients();
-  console.log(`Deploying contracts with the account: ${owner.account.address}`);
+  const balance = await publicClient.getBalance({ address: owner.account.address });
+  console.log(`Deploying contracts with the account: ${owner.account.address}. Balance: ${balance}`);
 
   const combatLib = await hre.viem.deployContract("CombatLib");
   const beastLib = await hre.viem.deployContract("BeastLib", [], {
@@ -271,6 +272,12 @@ async function main() {
   ]);
 
   console.log('Game Number', await infoContract.read.getGameCount());
+
+  const envFilePath = path.join(__dirname, '../../web/.env');
+  updateEnvFile(envFilePath, {
+    REACT_APP_INTERLUDE_DIAMOND_ADDRESS: diamond.address,
+  });
+  console.log('Done');
 }
 
 main().catch(console.error);
