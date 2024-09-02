@@ -1,0 +1,262 @@
+import hre from "hardhat";
+import { getSelectors } from './utils/diamond';
+import { encodeFunctionData } from 'viem';
+
+const FacetCutAction = { Add: 0, Replace: 1, Remove: 2 }
+
+async function main() {
+  const publicClient = await hre.viem.getPublicClient();
+
+  const [owner] = await hre.viem.getWalletClients();
+  console.log(`Deploying contracts with the account: ${owner.account.address}`);
+
+  const combatLib = await hre.viem.deployContract("CombatLib");
+  const beastLib = await hre.viem.deployContract("BeastLib", [], {
+    libraries: {
+      CombatLib: combatLib.address,
+    },
+  });
+
+  const marketLib = await hre.viem.deployContract("MarketLib");
+
+  const obstacleLib = await hre.viem.deployContract("ObstacleLib", [], {
+    libraries: {
+      CombatLib: combatLib.address,
+    },
+  });
+
+  const itemUtils = await hre.viem.deployContract("ItemUtils");
+  const lootLib = await hre.viem.deployContract("LootLib", [], {
+    libraries: {
+      ItemUtils: itemUtils.address,
+    },
+  });
+
+  const itemLib = await hre.viem.deployContract("ItemLib");
+  const bagLib = await hre.viem.deployContract("BagLib", [], {
+    libraries: {
+      ItemLib: itemLib.address,
+    },
+  });
+
+  const statsLib = await hre.viem.deployContract("StatsLib");
+
+  const equipmentLib = await hre.viem.deployContract("EquipmentLib", [], {
+    libraries: {
+      CombatLib: combatLib.address,
+      LootLib: combatLib.address,
+      ItemLib: itemLib.address,
+      StatsLib: statsLib.address,
+    },
+  });
+
+  const adventurerMetadataLib = await hre.viem.deployContract("AdventurerMetadataLib");
+  const adventurerLib = await hre.viem.deployContract("AdventurerLib", [], {
+    libraries: {
+      CombatLib: combatLib.address,
+      BeastLib: beastLib.address,
+      LootLib: lootLib.address,
+      ItemLib: itemLib.address,
+      BagLib: bagLib.address,
+      ItemUtils: itemUtils.address,
+      ObstacleLib: obstacleLib.address,
+    },
+  });
+  console.log(`Adventurer lib deployed to ${adventurerLib.address}`);
+
+  const libGameUtils = await hre.viem.deployContract("LibGameUtils");
+  const libGameEvents = await hre.viem.deployContract("LibGameEvents");
+  const libCommonActions = await hre.viem.deployContract("LibCommonActions");
+  const libBeastActions = await hre.viem.deployContract("LibBeastActions", [], {
+    libraries: {
+      CombatLib: combatLib.address,
+      LootLib: lootLib.address,
+      ItemLib: itemLib.address,
+      EquipmentLib: equipmentLib.address,
+      AdventurerLib: adventurerLib.address,
+    }
+  });
+  const libAdventurerActions = await hre.viem.deployContract("LibAdventurerActions", [], {
+    libraries: {
+      MarketLib: marketLib.address,
+      StatsLib: statsLib.address,
+      EquipmentLib: equipmentLib.address,
+      AdventurerLib: adventurerLib.address,
+    }
+  });
+  const libItemsActions = await hre.viem.deployContract("LibItemsActions", [], {
+    libraries: {
+      LootLib: lootLib.address,
+      ItemLib: itemLib.address,
+      BagLib: bagLib.address,
+      StatsLib: statsLib.address,
+      EquipmentLib: equipmentLib.address,
+      AdventurerLib: adventurerLib.address,
+    }
+  });
+  console.log('Game libraries deployed');
+
+  const ownershipFacet = await hre.viem.deployContract("OwnershipFacet");
+
+  const adminFacet = await hre.viem.deployContract("AdminFacet");
+  const adventurerFacet = await hre.viem.deployContract("AdventurerFacet", [], {
+    libraries: {
+      MarketLib: marketLib.address,
+      LootLib: lootLib.address,
+      BeastLib: beastLib.address,
+      StatsLib: statsLib.address,
+      EquipmentLib: equipmentLib.address,
+      AdventurerLib: adventurerLib.address,
+      LibAdventurerActions: libAdventurerActions.address,
+    }
+  });
+  const combatFacet = await hre.viem.deployContract("CombatFacet", [], {
+    libraries: {
+      LootLib: lootLib.address,
+      CombatLib: combatLib.address,
+      BeastLib: beastLib.address,
+      StatsLib: statsLib.address,
+      ItemLib: itemLib.address,
+      EquipmentLib: equipmentLib.address,
+      AdventurerLib: adventurerLib.address,
+      LibItemsActions: libItemsActions.address,
+      LibBeastActions: libBeastActions.address,
+      LibAdventurerActions: libAdventurerActions.address,
+    }
+  });
+  const exploreFacet = await hre.viem.deployContract("ExploreFacet", [], {
+    libraries: {
+      ObstacleLib: obstacleLib.address,
+      LootLib: lootLib.address,
+      CombatLib: combatLib.address,
+      StatsLib: statsLib.address,
+      ItemLib: itemLib.address,
+      BagLib: bagLib.address,
+      EquipmentLib: equipmentLib.address,
+      AdventurerLib: adventurerLib.address,
+      LibItemsActions: libItemsActions.address,
+      LibBeastActions: libBeastActions.address,
+      LibAdventurerActions: libAdventurerActions.address,
+    }
+  });
+  const gameFacet = await hre.viem.deployContract("GameFacet", [], {
+    libraries: {
+      LootLib: lootLib.address,
+      BeastLib: beastLib.address,
+      AdventurerLib: adventurerLib.address,
+      AdventurerMetadataLib: adventurerMetadataLib.address,
+    }
+  });
+  const infoFacet = await hre.viem.deployContract("InfoFacet");
+  const itemsFacet = await hre.viem.deployContract("ItemsFacet", [], {
+    libraries: {
+      LootLib: lootLib.address,
+      StatsLib: statsLib.address,
+      ItemLib: itemLib.address,
+      BagLib: bagLib.address,
+      EquipmentLib: equipmentLib.address,
+      AdventurerLib: adventurerLib.address,
+      LibItemsActions: libItemsActions.address,
+      LibBeastActions: libBeastActions.address,
+      LibAdventurerActions: libAdventurerActions.address,
+    }
+  });
+  const randomnessFacet = await hre.viem.deployContract("RandomnessFacet", [], {
+    libraries: {
+      MarketLib: marketLib.address,
+      StatsLib: statsLib.address,
+      EquipmentLib: equipmentLib.address,
+      AdventurerLib: adventurerLib.address,
+      LibItemsActions: libItemsActions.address,
+    }
+  });
+  const upgradeFacet = await hre.viem.deployContract("UpgradeFacet", [], {
+    libraries: {
+      MarketLib: marketLib.address,
+      LootLib: lootLib.address,
+      StatsLib: statsLib.address,
+      BagLib: bagLib.address,
+      EquipmentLib: equipmentLib.address,
+      AdventurerLib: adventurerLib.address,
+      LibItemsActions: libItemsActions.address,
+    }
+  });
+  console.log('Facet libraries deployed');
+
+  const diamondCutFacet = await hre.viem.deployContract("DiamondCutFacet");
+  console.log('DiamondCutFacet deployed:', diamondCutFacet.address);
+
+  const diamond = await hre.viem.deployContract("Diamond", [owner.account.address, diamondCutFacet.address]);
+  console.log('Diamond deployed:', diamond.address);
+
+  const diamondInit = await hre.viem.deployContract("DiamondInit");
+
+  const facets = {
+    OwnershipFacet: ownershipFacet.address,
+    AdminFacet: adminFacet.address,
+    AdventurerFacet: adventurerFacet.address,
+    CombatFacet: combatFacet.address,
+    ExploreFacet: exploreFacet.address,
+    GameFacet: gameFacet.address,
+    InfoFacet: infoFacet.address,
+    ItemsFacet: itemsFacet.address,
+    RandomnessFacet: randomnessFacet.address,
+    UpgradeFacet: upgradeFacet.address,
+  };
+  const cut = [];
+
+  for (const [facetName, facetAddress] of Object.entries(facets)) {
+    const facet = await hre.viem.getContractAt(facetName, facetAddress);
+    cut.push({
+      facetAddress: facet.address,
+      action: FacetCutAction.Add,
+      functionSelectors: getSelectors(facet)
+    });
+  }
+
+  const EMPTY_ADDRESS = '0x0000000000000000000000000000000000000000';
+  const ONE_ADDRESS = '0x0000000000000000000000000000000000000001';
+
+  const diamondCut = await hre.viem.getContractAt("IDiamondCut", diamond.address);
+  const initFunc = encodeFunctionData({
+    abi: diamondInit.abi,
+    functionName: "init",
+    args: [{
+      lords: EMPTY_ADDRESS,
+      ethAddress: EMPTY_ADDRESS,
+      dao: ONE_ADDRESS,
+      pgAddress: EMPTY_ADDRESS,
+      collectibleBeasts: EMPTY_ADDRESS,
+      terminalTimestamp: 0n,
+      randomnessContractAddress: EMPTY_ADDRESS,
+      randomnessRotationInterval: 1,
+      oracleAddress: EMPTY_ADDRESS,
+      renderContract: EMPTY_ADDRESS,
+      erc721Address: EMPTY_ADDRESS,
+    }]
+  });
+
+  const { request } = await publicClient.simulateContract({
+    address: diamond.address,
+    abi: diamondCut.abi,
+    functionName: "diamondCut",
+    args: [
+      cut,
+      diamondInit.address,
+      initFunc
+    ]
+  });
+
+  const tx = await owner.writeContract(request);
+  await publicClient.waitForTransactionReceipt({ hash: tx });
+
+
+  const infoContract = await hre.viem.getContractAt("InfoFacet", diamond.address);
+  const lordsAddress = await infoContract.read.getLordsAddress();
+  console.log('Lords address', lordsAddress);
+
+  const daoAddress = await infoContract.read.getDaoAddress();
+  console.log('DAO address', daoAddress);
+}
+
+main().catch(console.error);
