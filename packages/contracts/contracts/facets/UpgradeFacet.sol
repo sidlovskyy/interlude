@@ -232,7 +232,7 @@ contract UpgradeFacet is WithStorage, IUpgradeFacet {
         // check adventurer has enough gold to buy the item
         LibGameUtils._assertHasEnoughGold(immutableAdventurer, charismaAdjustedPrice);
 
-        // deduct charisma adjusted cost of item from adventurer's gold balance
+        // deduct charisma adjusted cost of item from adventurer's gold balance.
         adventurer.deductGold(charismaAdjustedPrice);
 
         // return item with price

@@ -6261,6 +6261,7 @@ __metadata:
     chai: "npm:^4.2.0"
     hardhat: "npm:^2.22.6"
     hardhat-contract-sizer: "npm:^2.10.0"
+    hardhat-diamond-abi: "npm:^3.0.1"
     hardhat-gas-reporter: "npm:^1.0.8"
     solidity-coverage: "npm:^0.8.0"
     viem: "npm:^2.7.6"
@@ -6768,7 +6769,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"debug@npm:4, debug@npm:^4.1.0, debug@npm:^4.1.1, debug@npm:^4.3.1, debug@npm:^4.3.2, debug@npm:^4.3.4, debug@npm:^4.3.5":
+"debug@npm:4, debug@npm:^4.1.0, debug@npm:^4.1.1, debug@npm:^4.3.1, debug@npm:^4.3.2, debug@npm:^4.3.3, debug@npm:^4.3.4, debug@npm:^4.3.5":
   version: 4.3.6
   resolution: "debug@npm:4.3.6"
   dependencies:
@@ -8077,7 +8078,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ethers@npm:^5.7.2":
+"ethers@npm:^5.5.2, ethers@npm:^5.7.2":
   version: 5.7.2
   resolution: "ethers@npm:5.7.2"
   dependencies:
@@ -9042,6 +9043,18 @@ __metadata:
   peerDependencies:
     hardhat: ^2.0.0
   checksum: 10c0/c8bdb3e32c7e5a28bb6a00a2c786d768f471318dc6923c294e2775d69bb12f3c797af38545c8f8603109e293a137a6ba9b511964a35f7bc2356348225ffa2ff7
+  languageName: node
+  linkType: hard
+
+"hardhat-diamond-abi@npm:^3.0.1":
+  version: 3.0.1
+  resolution: "hardhat-diamond-abi@npm:3.0.1"
+  dependencies:
+    debug: "npm:^4.3.3"
+    ethers: "npm:^5.5.2"
+  peerDependencies:
+    hardhat: ^2.0.0
+  checksum: 10c0/8a925dd5e14069277640d93b9e22062628b5c32f50e8591a91a35d14defde87f4db9ac610e6cd58286e06c4e716a6b34292c424a65e302b78a022a5add0d6128
   languageName: node
   linkType: hard
 

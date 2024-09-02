@@ -1,6 +1,7 @@
 import type { HardhatUserConfig } from "hardhat/config";
 import "@nomicfoundation/hardhat-toolbox-viem";
 import 'hardhat-contract-sizer';
+import "hardhat-diamond-abi";
 
 const config: HardhatUserConfig = {
   solidity: {
@@ -12,6 +13,11 @@ const config: HardhatUserConfig = {
         runs: 50,
       },
     }
+  },
+  diamondAbi: {
+    name: "InterludeDiamond",
+    include: ["Facet"],
+    strict: false,
   },
   contractSizer: {
     alphaSort: true,
