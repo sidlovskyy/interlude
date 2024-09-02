@@ -1,11 +1,17 @@
 {
   "compilerOptions": {
     "target": "es2020",
-    "module": "commonjs",
+    "module": "CommonJS",
+    "strict": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "strict": true,
+    "baseUrl": ".",
     "skipLibCheck": true,
-    "resolveJsonModule": true
-  }
+    "resolveJsonModule": true,
+    "paths": {
+      "*": ["node_modules/*", "packages/*"]
+    }
+  },
+  "include": ["packages/**/*"],
+  "exclude": ["node_modules"]
 }
