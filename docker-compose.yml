@@ -16,9 +16,13 @@ services:
       - "5001:5001"
 
   interlude-rpc:
-    image: ethereum/client-go:latest
+    # hardhat node is way faster but ganache allows to persist state
+    image: trufflesuite/ganache-cli
+    command: ganache-cli --db /data --host 0.0.0.0
     ports:
-      - "8545:8545"
+      - "8546:8545"
+    volumes:
+      - ganache_data:/data
 
   interlude-subgraph-node:
     image: graphprotocol/graph-node:latest
@@ -35,7 +39,7 @@ services:
       - interlude-ipfs
       - interlude-postgres
     environment:
-      ethereum: 'mainnet:http://interlude-rpc:8545'
+      ethereum: 'mainnet:http://interlude-rpc:8546'
       ipfs: interlude-ipfs:5001
       postgres_db: graph
       postgres_host: interlude-postgres
@@ -56,3 +60,4 @@ services:
 volumes:
   postgres-data:
   subgraph-data:
+  ganache_data:

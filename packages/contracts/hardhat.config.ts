@@ -17,6 +17,14 @@ const config: HardhatUserConfig = {
     alphaSort: true,
     disambiguatePaths: false,
     runOnCompile: true,
+  },
+  networks: {
+    hardhat: {
+      chainId: 1337,
+    },
+    local: {
+      url: 'http://localhost:8545',
+    },
   }
 };
 
