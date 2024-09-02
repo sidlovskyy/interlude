@@ -1,0 +1,44 @@
+services:
+  interlude-postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: graph
+      POSTGRES_PASSWORD: graph
+      POSTGRES_DB: graph
+      PGDATA: "/data/postgres"
+      POSTGRES_INITDB_ARGS: "-E UTF8 --locale=C"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+  interlude-ipfs:
+    image: ipfs/go-ipfs:latest
+    ports:
+      - "5001:5001"
+  interlude-rpc:
+    image: ethereum/client-go:latest
+    ports:
+      - "8545:8545"
+  interlude-subgraph-node:
+    image: graphprotocol/graph-node:latest
+    ports:
+    - '8000:8000'
+    - '8001:8001'
+    - '8020:8020'
+    - '8030:8030'
+    - '8040:8040'
+    volumes:
+      - subgraph-data:/graph-node/data
+    depends_on:
+      - interlude-rpc
+      - interlude-ipfs
+      - interlude-postgres
+    environment:
+      ethereum: 'mainnet:http://interlude-rpc:8545'
+      ipfs: interlude-ipfs:5001
+      postgres_db: graph
+      postgres_host: interlude-postgres
+      postgres_pass: graph
+      postgres_user: graph
+
+volumes:
+  postgres-data:
+  subgraph-data:
