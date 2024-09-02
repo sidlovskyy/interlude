@@ -1,25 +1,25 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import {LibStorage, WithStorage} from  "../libraries/LibStorage.sol";
-
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
-import {Types} from "../libraries/Types.sol";
+import {LibStorage, WithStorage} from  "./LibStorage.sol";
 
-import {GameConstants} from "../libraries/game/GameConstants.sol";
+import {Types} from "./Types.sol";
 
-import {LibGameUtils} from "../libraries/LibGameUtils.sol";
+import {GameConstants} from "./game/GameConstants.sol";
 
-import {IGameERC721} from "../libraries/game/GameERC721.sol";
+import {LibGameUtils} from "./LibGameUtils.sol";
+
+import {IGameERC721} from "./game/GameERC721.sol";
 
 import {LibDiamond, IDiamondCut} from "../vendor/libraries/LibDiamond.sol";
 import {IDiamondLoupe} from "../vendor/interfaces/IDiamondLoupe.sol";
 import {IERC165} from "../vendor/interfaces/IERC165.sol";
 import {IERC173} from "../vendor/interfaces/IERC173.sol";
 
-contract InitFacet is WithStorage {
+contract DiamondInit is WithStorage {
     using SafeERC20 for IERC20;
 
     struct InitArgs {

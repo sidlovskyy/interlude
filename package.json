@@ -5,6 +5,11 @@
   "repository": "git@github.com:sidlovskyy/survivor-contracts.git",
   "author": "Petro Sidlovskyy <sidlovskyy@gmail.com>",
   "license": "MIT",
+  "scripts": {
+    "compile": "npx hardhat compile",
+    "test": "npx hardhat test",
+    "deploy": "npx hardhat run scripts/deploy.ts"
+  },
   "devDependencies": {
     "@nomicfoundation/hardhat-ignition": "^0.15.0",
     "@nomicfoundation/hardhat-ignition-viem": "^0.15.0",
