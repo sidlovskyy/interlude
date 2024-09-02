@@ -2,12 +2,12 @@ node_modules
 .env
 
 # Hardhat files
-/cache
-/artifacts
+packages/contracts/cache
+packages/contracts/artifacts
 
 # TypeChain files
-/typechain
-/typechain-types
+packages/contracts/typechain
+packages/contracts/typechain-types
 
 # solidity-coverage files
 /coverage
