@@ -1,5 +1,8 @@
 services:
   interlude-postgres:
+    profiles:
+      - all
+      - graph
     image: postgres:13
     environment:
       POSTGRES_USER: graph
@@ -11,27 +14,42 @@ services:
       - postgres-data:/var/lib/postgresql/data
 
   interlude-ipfs:
+    profiles:
+      - all
+      - graph
     image: ipfs/go-ipfs:latest
     ports:
       - "5001:5001"
 
   interlude-rpc:
+    profiles:
+      - all
+      - graph
+      - web
     # hardhat node is way faster but ganache allows to persist state
     image: trufflesuite/ganache-cli
-    command: ganache-cli --account="0x029a482f6f1b98b3a9f7379f983f53d9e19da35c69e8529836fd8170561d0526,100000000000000000000000" --db /data --host 0.0.0.0
+    command: |
+      ganache-cli 
+      --account="0x029a482f6f1b98b3a9f7379f983f53d9e19da35c69e8529836fd8170561d0526,100000000000000000000000"
+      --account="0x1606b9195c06191ed0dc09dceb471558b4526898547fa9bb8b5cc537ba27cea9,100000000000000000000000"
+      --db /data
+      --host 0.0.0.0
     ports:
       - "8546:8545"
     volumes:
       - ganache_data:/data
 
   interlude-subgraph-node:
+    profiles:
+      - all
+      - graph
     image: graphprotocol/graph-node:latest
     ports:
-    - '8000:8000'
-    - '8001:8001'
-    - '8020:8020'
-    - '8030:8030'
-    - '8040:8040'
+      - '8000:8000'
+      - '8001:8001'
+      - '8020:8020'
+      - '8030:8030'
+      - '8040:8040'
     volumes:
       - subgraph-data:/graph-node/data
     depends_on:
@@ -47,6 +65,9 @@ services:
       postgres_user: graph
 
   interlude-app:
+    profiles:
+      - all
+      - web
     image: node:20-alpine
     working_dir: /app/packages/web
     volumes:

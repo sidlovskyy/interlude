@@ -1,36 +1,79 @@
 import React, { useState } from 'react';
-import { ethers } from 'ethers';
+import { ethers, keccak256, toUtf8Bytes } from 'ethers';
 import './App.css';
 import abi from './abi/interlude-diamond.json';
-
-const provider = new ethers.JsonRpcProvider(process.env.REACT_APP_RPC);
-const diamond = new ethers.Contract(process.env.REACT_APP_INTERLUDE_DIAMOND_ADDRESS, abi, provider);
+import ConnectWallet from './ConnectWallet';
 
 function App() {
+  const [connected, setConnected] = useState(false);
+  const [provider, setProvider] = useState<ethers.JsonRpcApiProvider | null>(null);
+  const [signer, setSigner] = useState<ethers.JsonRpcSigner | null>(null);
   const [block, setBlock] = useState<number | null>(null);
-  const [lords, setLords] = useState<string | null>(null);
-  const [dao, setDao] = useState<string | null>(null);
+  const [diamond, setDiamond] = useState<ethers.Contract | null>(null);
+  const [balanceString, setBalanceString] = useState<string | null>(null);
+  const [numberOfGames, setNumberOfGames] = useState<bigint | null>(null);
 
-  const getData = async () => {
-    setBlock(await provider.getBlockNumber());
-    setLords(await diamond.getLordsAddress());
-    setDao(await diamond.getDaoAddress());
+  const onAccountChange = async (provider: ethers.JsonRpcApiProvider, signer: ethers.JsonRpcSigner) => {
+    try {
+      setProvider(provider);
+      setSigner(signer);
+
+      const contract = new ethers.Contract(process.env.REACT_APP_INTERLUDE_DIAMOND_ADDRESS, abi, signer);
+      setDiamond(contract);
+      setBlock(await provider.getBlockNumber());
+
+      const balance = await provider.getBalance(signer.address);
+      setBalanceString(ethers.formatEther(balance.toString()));
+
+      setNumberOfGames(await contract.getGameCount());
+
+      setConnected(true);
+    } catch (error) {
+      console.error("User denied account access or error occurred", error);
+    }
+  }
+
+  const createNewGame = async () => {
+    if (!diamond || !signer) {
+      return;
+    }
+
+    try {
+      const tx = await diamond.newGame(signer.address, 16, keccak256(toUtf8Bytes(('Player One'))), true);
+      console.log(`Transaction: ${tx.hash}`);
+      await tx.wait();
+      setNumberOfGames(await diamond.getGameCount());
+    } catch (error) {
+      console.error("User denied account access or error occurred", error);
+    }
   };
 
   return (
     <div className="App">
-      <header className="App-header">
-        <p>
-          Block: {block}
-        </p>
-        <p>
-          Lords: {lords}
-        </p>
-        <p>
-          Dao: {dao}
-        </p>
-        <button className="button" onClick={getData}>Click Me!</button>
-      </header>
+      <div className="App-header">
+        <ConnectWallet onAccountChanged={onAccountChange} />
+        {connected && (
+          <>
+            <div>Block: {block}</div>
+            <div>Balance: {balanceString} ETH</div>
+            <div>
+              <button onClick={createNewGame}>New Game</button>
+            </div>
+          </>
+        )}
+      </div>
+      <div className="App-body">
+        <div className="App-body-item">
+          {connected && (
+            <div>Number of games: {numberOfGames?.toString()}</div>
+          )}
+        </div>
+        <div className="App-body-item">
+          {connected && (
+            <div>Events:</div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
