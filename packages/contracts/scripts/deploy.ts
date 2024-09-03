@@ -3,6 +3,7 @@ import path from 'path';
 import { FacetCutAction, getSelectors } from './utils/diamond';
 import { encodeFunctionData, keccak256, toBytes } from 'viem';
 import { updateEnvFile } from 'contracts/scripts/utils/env';
+import { copyAbi } from 'contracts/scripts/utils/abi';
 
 async function main() {
   const publicClient = await hre.viem.getPublicClient();
@@ -273,10 +274,19 @@ async function main() {
 
   console.log('Game Number', await infoContract.read.getGameCount());
 
+  // Update web env file with new diamond address
   const envFilePath = path.join(__dirname, '../../web/.env');
   updateEnvFile(envFilePath, {
     REACT_APP_INTERLUDE_DIAMOND_ADDRESS: diamond.address,
   });
+  console.log('Updated web with new diamond address');
+
+  // Copy diamond ABI to web
+  const diamondArtifactPath = path.join(__dirname, '../artifacts/hardhat-diamond-abi/HardhatDiamondABI.sol/InterludeDiamond.json');
+  const diamondWebAbiPath = path.join(__dirname, '../../web/src/abi/interlude-diamond.json');
+  copyAbi(diamondArtifactPath, diamondWebAbiPath);
+  console.log('Diamond ABI copied to web');
+
   console.log('Done');
 }
 

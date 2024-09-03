@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { ethers } from 'ethers';
 import './App.css';
-import artifact from './abi/interlude-diamond.json';
+import abi from './abi/interlude-diamond.json';
 
 const provider = new ethers.JsonRpcProvider(process.env.REACT_APP_RPC);
-const diamond = new ethers.Contract(process.env.REACT_APP_INTERLUDE_DIAMOND_ADDRESS, artifact.abi, provider);
+const diamond = new ethers.Contract(process.env.REACT_APP_INTERLUDE_DIAMOND_ADDRESS, abi, provider);
 
 function App() {
   const [block, setBlock] = useState<number | null>(null);
