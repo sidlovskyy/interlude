@@ -26,6 +26,7 @@ services:
       - all
       - graph
       - web
+      - rpc
     # hardhat node is way faster but ganache allows to persist state
     image: trufflesuite/ganache-cli
     command: |
