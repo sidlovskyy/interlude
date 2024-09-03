@@ -12,6 +12,7 @@ function App() {
   const [diamond, setDiamond] = useState<ethers.Contract | null>(null);
   const [balanceString, setBalanceString] = useState<string | null>(null);
   const [numberOfGames, setNumberOfGames] = useState<bigint | null>(null);
+  const [events, setEvents] = useState<any[]>([]);
 
   const onAccountChange = async (provider: ethers.JsonRpcApiProvider, signer: ethers.JsonRpcSigner) => {
     try {
@@ -26,6 +27,15 @@ function App() {
       setBalanceString(ethers.formatEther(balance.toString()));
 
       setNumberOfGames(await contract.getGameCount());
+
+      // Listen to all events
+      await contract.on("*", (event) => {
+        console.log(`Event: ${event.eventName}`, event);
+        setEvents((prevEvents) => [{
+          name: event.eventName,
+          args: formatArgs(event.args)
+        }, ...prevEvents].slice(0, 10));
+      });
 
       setConnected(true);
     } catch (error) {
@@ -70,12 +80,42 @@ function App() {
         </div>
         <div className="App-body-item">
           {connected && (
-            <div>Events:</div>
+            <>
+              <div>Events:</div>
+              <br />
+              {events.map((evt) => (
+                <div>
+                  <hr />
+                  Name: {evt.name}
+                  <div className="Args">Args: {JSON.stringify(evt.args, null, 2)}</div>
+                </div>
+              ))}
+            </>
           )}
         </div>
       </div>
     </div>
   );
 }
+
+const formatArgs = (args: any[]) => {
+  return args.map(arg => {
+    if (ethers.isAddress(arg)) {
+      return ethers.getAddress(arg); // Format Ethereum address
+    } else if (typeof arg === 'bigint') {
+      return arg.toString(); // Convert to string
+    } else if (typeof arg === 'string') {
+      return arg; // Keep string as is
+    } else if (typeof arg === 'number') {
+      return arg; // Keep number as is
+    } else {
+      try {
+        return JSON.stringify(arg); // Fallback for other types
+      } catch (error) {
+        return arg.toString();
+      }
+    }
+  });
+};
 
 export default App;

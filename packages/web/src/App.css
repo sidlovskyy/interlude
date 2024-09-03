@@ -38,3 +38,7 @@
   justify-content: space-around;
   padding: 30px;
 }
+
+.Args {
+  font-size: calc(8px);
+}
