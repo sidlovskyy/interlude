@@ -1,14 +1,16 @@
-import hre from "hardhat";
-import { getSelectors } from './utils/diamond';
-import { encodeFunctionData } from 'viem';
-
-const FacetCutAction = { Add: 0, Replace: 1, Remove: 2 }
+import hre from 'hardhat';
+import path from 'path';
+import { FacetCutAction, getSelectors } from './utils/diamond';
+import { encodeFunctionData, keccak256, toBytes } from 'viem';
+import { updateEnvFile } from 'contracts/scripts/utils/env';
+import { copyAbi } from 'contracts/scripts/utils/abi';
 
 async function main() {
   const publicClient = await hre.viem.getPublicClient();
 
   const [owner] = await hre.viem.getWalletClients();
-  console.log(`Deploying contracts with the account: ${owner.account.address}`);
+  const balance = await publicClient.getBalance({ address: owner.account.address });
+  console.log(`Deploying contracts with the account: ${owner.account.address}. Balance: ${balance}`);
 
   const combatLib = await hre.viem.deployContract("CombatLib");
   const beastLib = await hre.viem.deployContract("BeastLib", [], {
@@ -183,6 +185,8 @@ async function main() {
   });
   console.log('Facet libraries deployed');
 
+  const erc721 = await hre.viem.deployContract("GameERC721");
+
   const diamondCutFacet = await hre.viem.deployContract("DiamondCutFacet");
   console.log('DiamondCutFacet deployed:', diamondCutFacet.address);
 
@@ -214,6 +218,8 @@ async function main() {
     });
   }
 
+  await erc721.write.transferOwnership([diamond.address]);
+
   const EMPTY_ADDRESS = '0x0000000000000000000000000000000000000000';
   const ONE_ADDRESS = '0x0000000000000000000000000000000000000001';
 
@@ -232,7 +238,7 @@ async function main() {
       randomnessRotationInterval: 1,
       oracleAddress: EMPTY_ADDRESS,
       renderContract: EMPTY_ADDRESS,
-      erc721Address: EMPTY_ADDRESS,
+      erc721Address: erc721.address,
     }]
   });
 
@@ -257,6 +263,31 @@ async function main() {
 
   const daoAddress = await infoContract.read.getDaoAddress();
   console.log('DAO address', daoAddress);
+
+  const gameContract = await hre.viem.getContractAt("GameFacet", diamond.address);
+  await gameContract.write.newGame([
+    owner.account.address,
+    16,
+    keccak256(toBytes('Player One')),
+    true,
+  ]);
+
+  console.log('Game Number', await infoContract.read.getGameCount());
+
+  // Update web env file with new diamond address
+  const envFilePath = path.join(__dirname, '../../web/.env');
+  updateEnvFile(envFilePath, {
+    REACT_APP_INTERLUDE_DIAMOND_ADDRESS: diamond.address,
+  });
+  console.log('Updated web with new diamond address');
+
+  // Copy diamond ABI to web
+  const diamondArtifactPath = path.join(__dirname, '../artifacts/hardhat-diamond-abi/HardhatDiamondABI.sol/InterludeDiamond.json');
+  const diamondWebAbiPath = path.join(__dirname, '../../web/src/abi/interlude-diamond.json');
+  copyAbi(diamondArtifactPath, diamondWebAbiPath);
+  console.log('Diamond ABI copied to web');
+
+  console.log('Done');
 }
 
 main().catch(console.error);

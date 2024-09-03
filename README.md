@@ -1,31 +1,35 @@
 # Interlude
 
-Try running some of the following tasks:
+## Local setup
 
-```shell
-npx hardhat help
-npx hardhat test
-REPORT_GAS=true npx hardhat test
-npx hardhat node
-npx hardhat ignition deploy ./ignition/modules/Lock.ts
-```
+### Prerequisites
+- Install `docker`
 
-## Base commit
+### Steps
+1. Install npm packages: `yarn install`
+2. Copy `.env` file for web project: `cp packages/web/.env.example packages/web/.env`
+3. Compile smart contracts: `yarn workspace contracts compile`
+4. Bring up local EVM node: `docker compose --profile rpc up`. Wait till it starts.
+5. Deploy smart contracts: `yarn workspace contracts deploy --network local`. Except contracts deployment it will copy deployed Diamond contract address to web `.env` file and will update Diamond abi in web project.
+6. Add local network to MetaMask:
+   1. Name: `Interlude Dev`
+   2. Url: `http://localhost:8546`
+   3. Chain Id: `1337`
+   4. Symbol: `ETH`
+7. Add EVM account with next private key for local testing: `0x029a482f6f1b98b3a9f7379f983f53d9e19da35c69e8529836fd8170561d0526` or `0x1606b9195c06191ed0dc09dceb471558b4526898547fa9bb8b5cc537ba27cea9`
+8. Stop docker and restart with: `docker compose --profile web up`
+9. Navigate to: `http://localhost:3000`
+10. You should be able to connect wallet mentioned above and start game
+
+*Please note:*
+
+1. Stopping docker won't erase chain state. Docker volume should be dropper to erase it.
+2. It's possible to deploy contracts few times.
+
+## Base Commit
 
 Projects is based on:
 
 https://github.com/Provable-Games/loot-survivor/commit/06ffc9168d089f0368adbacaf237a3f9ac3e24f9
 
 commit.
-
-## Conversion progress
-
-| Module     | Code | Tests |
-|------------|------|-------|
-| adventurer | ✅    | ❌     |
-| beasts     | ✅    | ❌     |
-| combat     | ✅    | ❌     |
-| game       | ✅    | ❌     |
-| loot       | ✅    | ❌     |
-| market     | ✅    | ❌     |
-| obstacles  | ✅    | ❌     |
