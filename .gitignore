@@ -18,3 +18,4 @@ packages/contracts/ignition/deployments/chain-31337
 
 install-state.gz
 .idea/
+.DS_Store
