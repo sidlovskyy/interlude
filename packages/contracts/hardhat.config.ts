@@ -1,6 +1,7 @@
 import type { HardhatUserConfig } from "hardhat/config";
 import "@nomicfoundation/hardhat-toolbox-viem";
-import 'hardhat-contract-sizer';
+import "@nomicfoundation/hardhat-foundry";
+import "hardhat-contract-sizer";
 import "hardhat-diamond-abi";
 
 const config: HardhatUserConfig = {
