@@ -4,6 +4,7 @@ optimizer_runs = 100
 via_ir = true
 src = 'packages/contracts/contracts'
 test = 'packages/contracts/test'
+gas_reports = ["*"]
 remappings = [
     '@openzeppelin/=node_modules/@openzeppelin/',
     'forge-std/=lib/forge-std/src/'
