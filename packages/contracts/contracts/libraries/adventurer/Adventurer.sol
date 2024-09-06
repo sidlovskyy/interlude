@@ -3,6 +3,7 @@ pragma solidity ^0.8.0;
 
 import "../Types.sol";
 
+import "../beasts/BeastConstants.sol";
 import "../beasts/BeastLib.sol";
 
 import "../loot/LootLib.sol";
@@ -35,18 +36,8 @@ library AdventurerLib {
             Types.Adventurer({
                 health: AdventurerConstants.STARTING_HEALTH,
                 xp: 0,
+                stats: StatsLib.newStats(),
                 gold: AdventurerConstants.STARTING_GOLD,
-                beastHealth: 0,
-                statUpgradesAvailable: 0,
-                stats: Types.Stats({
-                    strength: 0,
-                    dexterity: 0,
-                    vitality: 0,
-                    intelligence: 0,
-                    wisdom: 0,
-                    charisma: 0,
-                    luck: 0
-                }),
                 equipment: Types.Equipment({
                     weapon: Types.Item({id: startingItem, xp: 0}),
                     chest: Types.Item({id: 0, xp: 0}),
@@ -57,6 +48,8 @@ library AdventurerLib {
                     neck: Types.Item({id: 0, xp: 0}),
                     ring: Types.Item({id: 0, xp: 0})
                 }),
+                beastHealth: BeastSettings.STARTER_BEAST_HEALTH,
+                statUpgradesAvailable: 0,
                 battleActionCount: 0,
                 mutated: false,
                 awaitingItemSpecials: false

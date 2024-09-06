@@ -8,8 +8,13 @@ import {IDiamondCut} from  "../../contracts/vendor/interfaces/IDiamondCut.sol";
 import {DiamondCutFacet} from  "../../contracts/vendor/facets/DiamondCutFacet.sol";
 import {DiamondLoupeFacet} from "../../contracts/vendor/facets/DiamondLoupeFacet.sol";
 
+import {Types} from  "../../contracts/libraries/Types.sol";
 import {DiamondInit} from  "../../contracts/libraries/DiamondInit.sol";
 
+import {BeastSettings} from  "../../contracts/libraries/beasts/BeastConstants.sol";
+import {ItemId} from  "../../contracts/libraries/loot/LootConstants.sol";
+
+import {IGameErrors} from "../../contracts/libraries/game/IGameErrors.sol";
 import {GameERC721} from  "../../contracts/libraries/game/GameERC721.sol";
 
 import {OwnershipFacet} from "../../contracts/vendor/facets/OwnershipFacet.sol";
@@ -23,12 +28,16 @@ import {ItemsFacet} from "../../contracts/facets/ItemsFacet.sol";
 import {RandomnessFacet} from "../../contracts/facets/RandomnessFacet.sol";
 import {UpgradeFacet} from "../../contracts/facets/UpgradeFacet.sol";
 
+import {IGame} from "../../contracts/facets/interfaces/IGame.sol";
+
 import {DiamondTest} from"../utils/DiamondTest.sol";
 
 contract GameTest is DiamondTest {
+    uint256 private ADVENTURER_ID = 1;
+
     address private _deployer;
     DiamondCutFacet private _diamondCutFacet;
-    Diamond private _diamond;
+    IGame private _game;
 
     GameERC721 private _erc721;
 
@@ -38,7 +47,9 @@ contract GameTest is DiamondTest {
         _erc721 = new GameERC721();
 
         _diamondCutFacet = new DiamondCutFacet();
-        _diamond = new Diamond(_deployer, address(_diamondCutFacet));
+
+        Diamond diamond = new Diamond(_deployer, address(_diamondCutFacet));
+        _game = IGame(address(diamond));
 
         DiamondInit diamondInit = new DiamondInit();
 
@@ -129,18 +140,53 @@ contract GameTest is DiamondTest {
             initArgs
         );
 
-        IDiamondCut(address(_diamond)).diamondCut(cuts, address(diamondInit), diamondInitCallData);
+        IDiamondCut(address(_game)).diamondCut(cuts, address(diamondInit), diamondInitCallData);
 
-        _erc721.transferOwnership(address(_diamond));
+        _erc721.transferOwnership(address(_game));
     }
 
-    function test_game_start() public {
-        uint256 adventurerId = GameFacet(address(_diamond)).newGame(
+    function newAdventurer(
+        uint256 startingBlock,
+        uint256 startingTime
+    ) internal returns (IGame game) {
+        uint8 startingWeapon = ItemId.Wand;
+        string memory name = "abcdefghijklmno";
+
+        // Start new game
+        _game.newGame(
             _deployer,
-            16,
-            keccak256(abi.encodePacked('Player One')),
-            true
+            startingWeapon,
+            keccak256(abi.encodePacked(name)),
+            false
         );
-        assertGt(adventurerId, 0);
+
+        // Get adventurer state
+        Types.Adventurer memory adventurer = _game.getAdventurer(ADVENTURER_ID);
+        bytes32 adventurerName = _game.getAdventurerName(ADVENTURER_ID);
+        Types.AdventurerMetadata memory adventurerMetaData = _game.getAdventurerMeta(ADVENTURER_ID);
+
+        // Verify starting weapon
+        assertEq(adventurer.equipment.weapon.id, startingWeapon, "wrong starting weapon");
+        assertEq(adventurerName, keccak256(abi.encodePacked(name)), "wrong player name");
+        assertEq(adventurer.xp, 0, "should start with 0 xp");
+        assertEq(adventurer.beastHealth, BeastSettings.STARTER_BEAST_HEALTH, "wrong starter beast health");
+
+        return _game;
+    }
+
+    function test_start() public {
+        IGame game = newAdventurer(1000, 1696201757);
+        _game.getAdventurer(ADVENTURER_ID);
+        _game.getAdventurerMeta(ADVENTURER_ID);
+    }
+
+    function test_no_explore_during_battle() public {
+        IGame game = newAdventurer(1000, 1696201757);
+
+        // try to explore before defeating start beast
+        // should result in a panic 'In battle cannot explore' which
+        // is annotated in the test
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.ActionNotAllowedDuringBattleError.selector));
+        game.explore(ADVENTURER_ID, true);
     }
 }
