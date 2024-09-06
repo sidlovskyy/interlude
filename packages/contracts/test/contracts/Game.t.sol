@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import "forge-std/Test.sol";
+import "forge-std/console.sol";
 
 import {Diamond} from  "../../contracts/vendor/Diamond.sol";
 import {IDiamondCut} from  "../../contracts/vendor/interfaces/IDiamondCut.sol";
@@ -23,7 +23,9 @@ import {ItemsFacet} from "../../contracts/facets/ItemsFacet.sol";
 import {RandomnessFacet} from "../../contracts/facets/RandomnessFacet.sol";
 import {UpgradeFacet} from "../../contracts/facets/UpgradeFacet.sol";
 
-contract GameTest is Test {
+import {DiamondTest} from"../utils/DiamondTest.sol";
+
+contract GameTest is DiamondTest {
     address private _deployer;
     DiamondCutFacet private _diamondCutFacet;
     Diamond private _diamond;
@@ -40,37 +42,73 @@ contract GameTest is Test {
 
         DiamondInit diamondInit = new DiamondInit();
 
-        IDiamondCut.FacetCut[] memory cuts = new IDiamondCut.FacetCut[](2);
+        IDiamondCut.FacetCut[] memory cuts = new IDiamondCut.FacetCut[](11);
 
-        DiamondLoupeFacet diamondLoupeFacet = new DiamondLoupeFacet();
-        IDiamondCut.FacetCut memory diamondLoupeFacetCut = IDiamondCut.FacetCut({
-            facetAddress: address(diamondLoupeFacet),
+        cuts[0] = IDiamondCut.FacetCut({
+            facetAddress: address(new DiamondLoupeFacet()),
             action: IDiamondCut.FacetCutAction.Add,
-            functionSelectors: new bytes4[](2)
+            functionSelectors: generateSelectors("DiamondLoupeFacet")
         });
-        diamondLoupeFacetCut.functionSelectors[0] = DiamondLoupeFacet.facets.selector;
-        diamondLoupeFacetCut.functionSelectors[1] = DiamondLoupeFacet.facetFunctionSelectors.selector;
-        cuts[0] = diamondLoupeFacetCut;
 
-        OwnershipFacet ownershipFacet = new OwnershipFacet();
-        IDiamondCut.FacetCut memory ownershipLoupeFacetCut = IDiamondCut.FacetCut({
-            facetAddress: address(ownershipFacet),
+        cuts[1] = IDiamondCut.FacetCut({
+            facetAddress: address(new OwnershipFacet()),
             action: IDiamondCut.FacetCutAction.Add,
-            functionSelectors: new bytes4[](2)
+            functionSelectors: generateSelectors("OwnershipFacet")
         });
-        ownershipLoupeFacetCut.functionSelectors[0] = OwnershipFacet.owner.selector;
-        ownershipLoupeFacetCut.functionSelectors[1] = OwnershipFacet.transferOwnership.selector;
-        cuts[1] = ownershipLoupeFacetCut;
 
-        AdminFacet adminFacet = new AdminFacet();
-        AdventurerFacet adventurerFacet = new AdventurerFacet();
-        CombatFacet combatFacet = new CombatFacet();
-        ExploreFacet exploreFacet = new ExploreFacet();
-        GameFacet gameFacet = new GameFacet();
-        InfoFacet infoFacet = new InfoFacet();
-        ItemsFacet itemsFacet = new ItemsFacet();
-        RandomnessFacet randomnessFacet = new RandomnessFacet();
-        UpgradeFacet upgradeFacet = new UpgradeFacet();
+        cuts[2] = IDiamondCut.FacetCut({
+            facetAddress: address(new AdminFacet()),
+            action: IDiamondCut.FacetCutAction.Add,
+            functionSelectors: generateSelectors("AdminFacet")
+        });
+
+        cuts[3] = IDiamondCut.FacetCut({
+            facetAddress: address(new AdventurerFacet()),
+            action: IDiamondCut.FacetCutAction.Add,
+            functionSelectors: generateSelectors("AdventurerFacet")
+        });
+
+        cuts[4] = IDiamondCut.FacetCut({
+            facetAddress: address(new CombatFacet()),
+            action: IDiamondCut.FacetCutAction.Add,
+            functionSelectors: generateSelectors("CombatFacet")
+        });
+
+        cuts[5] = IDiamondCut.FacetCut({
+            facetAddress: address(new ExploreFacet()),
+            action: IDiamondCut.FacetCutAction.Add,
+            functionSelectors: generateSelectors("ExploreFacet")
+        });
+
+        cuts[6] = IDiamondCut.FacetCut({
+            facetAddress: address(new GameFacet()),
+            action: IDiamondCut.FacetCutAction.Add,
+            functionSelectors: generateSelectors("GameFacet")
+        });
+
+        cuts[7] = IDiamondCut.FacetCut({
+            facetAddress: address(new InfoFacet()),
+            action: IDiamondCut.FacetCutAction.Add,
+            functionSelectors: generateSelectors("InfoFacet")
+        });
+
+        cuts[8] = IDiamondCut.FacetCut({
+            facetAddress: address(new ItemsFacet()),
+            action: IDiamondCut.FacetCutAction.Add,
+            functionSelectors: generateSelectors("ItemsFacet")
+        });
+
+        cuts[9] = IDiamondCut.FacetCut({
+            facetAddress: address(new RandomnessFacet()),
+            action: IDiamondCut.FacetCutAction.Add,
+            functionSelectors: generateSelectors("RandomnessFacet")
+        });
+
+        cuts[10] = IDiamondCut.FacetCut({
+            facetAddress: address(new UpgradeFacet()),
+            action: IDiamondCut.FacetCutAction.Add,
+            functionSelectors: generateSelectors("UpgradeFacet")
+        });
 
         DiamondInit.InitArgs memory initArgs = DiamondInit.InitArgs({
             lords: address(0),
@@ -92,9 +130,17 @@ contract GameTest is Test {
         );
 
         IDiamondCut(address(_diamond)).diamondCut(cuts, address(diamondInit), diamondInitCallData);
+
+        _erc721.transferOwnership(address(_diamond));
     }
 
     function test_game_start() public {
-
+        uint256 adventurerId = GameFacet(address(_diamond)).newGame(
+            _deployer,
+            16,
+            keccak256(abi.encodePacked('Player One')),
+            true
+        );
+        assertGt(adventurerId, 0);
     }
 }

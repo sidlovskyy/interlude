@@ -26,6 +26,12 @@
 1. Stopping docker won't erase chain state. Docker volume should be dropper to erase it.
 2. It's possible to deploy contracts few times.
 
+## Solidity Tests
+
+First run `forge install` to install foundry dependencies.
+
+To execute tests run: `forge test --gas-report -vv --ffi`.
+
 ## Base Commit
 
 Projects is based on:
