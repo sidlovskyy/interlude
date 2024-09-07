@@ -13,6 +13,7 @@ import {DiamondInit} from  "../../contracts/libraries/DiamondInit.sol";
 
 import {BeastSettings} from  "../../contracts/libraries/beasts/BeastConstants.sol";
 import {ItemId} from  "../../contracts/libraries/loot/LootConstants.sol";
+import {AdventurerLib} from  "../../contracts/libraries/adventurer/Adventurer.sol";
 
 import {IGameErrors} from "../../contracts/libraries/game/IGameErrors.sol";
 import {GameERC721} from  "../../contracts/libraries/game/GameERC721.sol";
@@ -33,6 +34,8 @@ import {IGame} from "../../contracts/facets/interfaces/IGame.sol";
 import {DiamondTest} from"../utils/DiamondTest.sol";
 
 contract GameTest is DiamondTest {
+    using AdventurerLib for Types.Adventurer;
+
     uint256 private ADVENTURER_ID = 1;
 
     address private _deployer;
@@ -145,9 +148,25 @@ contract GameTest is DiamondTest {
         _erc721.transferOwnership(address(_game));
     }
 
+    function addLevel2AdventurerToGame(uint8 startingWeapon) internal returns (uint256) {
+        uint256 adventurerId = _game.newGame(
+            _deployer,
+            startingWeapon,
+            keccak256(abi.encodePacked("loothero")),
+            false
+        );
+
+        Types.Adventurer memory newAdventurer = _game.getAdventurer(adventurerId);
+        assertEq(newAdventurer.xp, 0, 'Wrong starting xp');
+        assertEq(newAdventurer.equipment.weapon.id, ItemId.Wand, 'Wrong starting weapon');
+        assertEq(newAdventurer.beastHealth, BeastSettings.STARTER_BEAST_HEALTH, 'Wrong starter beast health');
+        _game.attack(adventurerId, false);
+        return adventurerId;
+    }
+
     function newAdventurer(
-        uint256 startingBlock,
-        uint256 startingTime
+        uint64 startingBlock,
+        uint64 startingTime
     ) internal returns (IGame game) {
         vm.roll(startingBlock);
         vm.warp(startingTime);
@@ -175,6 +194,117 @@ contract GameTest is DiamondTest {
         assertEq(adventurer.beastHealth, BeastSettings.STARTER_BEAST_HEALTH, "wrong starter beast health");
 
         return _game;
+    }
+
+    function newAdventurerLvl2(
+        uint64 startingBlock,
+        uint64 startingTime,
+        uint256 startingEntropy
+    ) internal returns (IGame game) {
+        // start game
+        IGame game = newAdventurer(startingBlock, startingTime);
+
+        // attack starter beast
+        game.attack(ADVENTURER_ID, false);
+
+        // assert starter beast is dead
+        Types.Adventurer memory adventurer = game.getAdventurer(ADVENTURER_ID);
+        assertEq(adventurer.beastHealth, 0, 'Should not be in battle');
+        assertEq(adventurer.getLevel(), 2, 'Should be level 2');
+        assertEq(adventurer.statUpgradesAvailable, 1, 'Should have 1 stat available');
+
+        return game;
+    }
+
+    function newAdventurerLvl3(
+        uint64 startingBlock,
+        uint64 startingTime,
+        uint256 startingEntropy
+    ) internal returns (IGame game) {
+        game = newAdventurerLvl2(startingBlock, startingTime, startingEntropy);
+
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        // go explore
+        game.explore(ADVENTURER_ID, true);
+        game.flee(ADVENTURER_ID, true);
+
+        Types.Adventurer memory adventurer = game.getAdventurer(ADVENTURER_ID);
+        assertEq(adventurer.getLevel(), 3, "Adventurer should be lvl 3");
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        // return game
+        return game;
+    }
+
+    function newAdventurerLvl4(uint8 stat) internal returns (IGame game) {
+        // start game on lvl 4
+        uint64 startingTime = 1696201757;
+        IGame game = newAdventurerLvl3(123, startingTime, 0);
+
+        // upgrade charisma
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: stat,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        // go explore
+        game.explore(ADVENTURER_ID, true);
+        game.flee(ADVENTURER_ID, false);
+        game.explore(ADVENTURER_ID, true);
+
+        Types.Adventurer memory adventurer = game.getAdventurer(ADVENTURER_ID);
+        assertEq(adventurer.getLevel(), 4, "Adventurer should be lvl 4");
+
+        // return game
+        return game;
+    }
+
+    function newAdventurerLvl5(uint8 stat) internal returns (IGame game) {
+        // start game on lvl 4
+        IGame game = newAdventurerLvl4(stat);
+
+        // upgrade charisma
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: stat,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        // go explore
+        game.explore(ADVENTURER_ID, true);
+        game.explore(ADVENTURER_ID, true);
+        game.flee(ADVENTURER_ID, false);
+        game.explore(ADVENTURER_ID, true);
+
+        Types.Adventurer memory adventurer = game.getAdventurer(ADVENTURER_ID);
+        assertEq(adventurer.getLevel(), 5, "Adventurer should be lvl 5");
+
+        // return game
+        return game;
     }
 
     function test_start() public {
@@ -244,5 +374,80 @@ contract GameTest is DiamondTest {
             vm.expectRevert(abi.encodeWithSelector(IGameErrors.NotInBattleError.selector));
             game.attack(ADVENTURER_ID, false);
         }
+    }
+
+    function test_cant_flee_starter_beast() public {
+        // start new game
+        IGame game = newAdventurer(1000, 1696201757);
+
+        // immediately attempt to flee starter beast
+        // which is not allowed and should result in a panic 'Cant flee starter beast'
+        // which is annotated in the test
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.CantFleeStarterBeastError.selector));
+        game.flee(ADVENTURER_ID, false);
+    }
+
+    function test_cant_flee_outside_battle() public {
+        // start new game
+        IGame game = newAdventurerLvl2(1000, 1696201757, 0);
+
+        // attempt to flee despite not being in a battle
+        // this should trigger a panic 'Not in battle' which is
+        // annotated in the test
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.NotInBattleError.selector));
+        game.flee(ADVENTURER_ID, false);
+    }
+
+    function test_explore_distributions() public {
+        uint16 numberOfGames = 50;
+        IGame game = newAdventurerLvl2(1003, 1696201757, 0);
+        uint256[] memory gameIds = new uint256[](numberOfGames);
+        gameIds[0] = 1;
+
+        // create 50 new games
+        for (uint16 i = 1; i < numberOfGames; i++) {
+            gameIds[i] = addLevel2AdventurerToGame(ItemId.Wand);
+        }
+
+        // upgrade players in all games
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 1,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 0,
+            luck: 0
+        });
+        uint8 potions = 0;
+        for (uint16 i = 1; i < numberOfGames; i++) {
+            game.upgrade(i, potions, statUpgrades, shoppingCart);
+        }
+
+        // explore all players in all games
+        uint256 beasts = 0;
+        uint256 obstacles = 0;
+        uint256 discoveries = 0;
+        for (uint16 i = 1; i < numberOfGames; i++) {
+            Types.ExploreResult[] memory result = game.explore(i, false);
+            for (uint256 j = 0; j < result.length; j++) {
+                if (result[j] == Types.ExploreResult.Beast) {
+                    beasts++;
+                } else if (result[j] == Types.ExploreResult.Obstacle) {
+                    obstacles++;
+                } else if (result[j] == Types.ExploreResult.Discovery) {
+                    discoveries++;
+                }
+            }
+        }
+
+        // assert distribution is reasonably close to 33% for each outcome
+        uint256 lowerBound = numberOfGames / 3 - 10;
+        uint256 upperBound = numberOfGames / 3 + 10;
+
+        assertTrue(beasts > lowerBound && beasts < upperBound, "Beasts distribution is off");
+        assertTrue(obstacles > lowerBound && obstacles < upperBound, "Obstacles distribution is off");
+        assertTrue(discoveries > lowerBound && discoveries < upperBound, "Discoveries distribution is off");
     }
 }

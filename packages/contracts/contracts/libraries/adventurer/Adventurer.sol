@@ -238,7 +238,7 @@ library AdventurerLib {
     /// @param rnd: Random value to scale
     /// @return The scaled value (0-100)
     function scaleU8ToPercent(uint8 rnd) internal pure returns (uint8) {
-        return ((rnd * 100 + 127) / 255);
+        return uint8((uint16(rnd) * 100 + 127) / 255);
     }
 
     /// @notice Gets the loot discovery

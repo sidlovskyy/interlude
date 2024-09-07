@@ -442,7 +442,7 @@ library CombatLib {
         if (relevantStat >= adventurerLevel) {
             return true;
         } else {
-            uint16 scaledChance = uint16((adventurerLevel * rnd) / 255);
+            uint16 scaledChance = ((uint16(adventurerLevel) * rnd) / 255);
             return relevantStat > scaledChance;
         }
     }
