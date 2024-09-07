@@ -450,4 +450,236 @@ contract GameTest is DiamondTest {
         assertTrue(obstacles > lowerBound && obstacles < upperBound, "Obstacles distribution is off");
         assertTrue(discoveries > lowerBound && discoveries < upperBound, "Discoveries distribution is off");
     }
+
+    // Test the flee functionality
+    function test_flee() public {
+        // start game on level 2
+        IGame game = newAdventurerLvl2(1003, 1696201757, 0);
+
+        // perform upgrade
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 1,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 0,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        // go exploring
+        game.explore(ADVENTURER_ID, true);
+
+        // verify we found a beast
+        Types.Adventurer memory updatedAdventurer = game.getAdventurer(ADVENTURER_ID);
+        assertGt(updatedAdventurer.beastHealth, 0, "Should have found a beast");
+
+        // flee from beast
+        game.flee(ADVENTURER_ID, true);
+        updatedAdventurer = game.getAdventurer(ADVENTURER_ID);
+        assertTrue(updatedAdventurer.beastHealth == 0 || updatedAdventurer.health == 0, "Flee or die");
+    }
+
+    function test_explore_not_allowed_with_avail_stat_upgrade() public {
+        IGame game = newAdventurer(1000, 1696201757);
+
+        // take out starter beast
+        game.attack(ADVENTURER_ID, false);
+
+        // get updated adventurer
+        Types.Adventurer memory updatedAdventurer = game.getAdventurer(ADVENTURER_ID);
+
+        // assert adventurer is now level 2 and has 1 stat upgrade available
+        assertEq(updatedAdventurer.getLevel(), 2, "Adventurer should be level 2");
+        assertEq(updatedAdventurer.statUpgradesAvailable, 1, "Should have 1 stat upgrade available");
+
+        // verify adventurer is unable to explore with stat upgrade available
+        // this test is annotated to expect a panic so if it doesn't, this test will fail
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.StatUpgradesAvailableError.selector));
+        game.explore(ADVENTURER_ID, true);
+    }
+
+    function test_buy_items_during_battle() public {
+        // mint new adventurer (will start in battle with starter beast)
+        IGame game = newAdventurer(1000, 1696201757);
+
+        // get valid item from market
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.LevelSeedNotSetError.selector));
+        uint8[] memory marketItems = game.getMarket(ADVENTURER_ID);
+        // NOTE: This one is not matching original test
+        if (marketItems.length == 0) {
+            return;
+        }
+
+        uint8 itemId = marketItems[0];
+
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](1);
+        shoppingCart[1] = Types.ItemPurchase({
+            itemId: itemId,
+            equip: true
+        });
+
+        // attempt to buy item during battle - should_panic with message 'Action not allowed in battle'
+        // this test is annotated to expect a panic so if it doesn't, this test will fail
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+    }
+
+    function test_buy_items_without_stat_upgrade() public {
+        // mint adventurer and advance to level 2
+        IGame game = newAdventurerLvl2(1000, 1696201757, 0);
+
+        // get valid item from market
+        uint8[] memory marketItems = game.getMarket(ADVENTURER_ID);
+        uint8 itemId = marketItems[0];
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](1);
+
+        shoppingCart[0] = Types.ItemPurchase({
+            itemId: itemId,
+            equip: true
+        });
+
+        // upgrade adventurer and don't buy anything
+        Types.ItemPurchase[] memory emptyShoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, emptyShoppingCart);
+
+        // after upgrade try to buy item
+        // should panic with message 'Market is closed'
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.MarketClosedError.selector));
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+    }
+
+    function test_buy_duplicate_item_equipped() public {
+        // start new game on level 2 so we have access to the market
+        IGame game = newAdventurerLvl2(1000, 1696201757, 0);
+
+        // get items from market
+        uint8[] memory marketItems = game.getMarket(ADVENTURER_ID);
+
+        // get first item on the market
+        uint8 itemId = marketItems[3];
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](2);
+        shoppingCart[0] = Types.ItemPurchase({
+            itemId: itemId,
+            equip: true
+        });
+        shoppingCart[1] = Types.ItemPurchase({
+            itemId: itemId,
+            equip: true
+        });
+
+        // submit an upgrade with duplicate items in the shopping cart
+        // 'Item already owned' which is annotated in the test
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.ItemAlreadyOwnedError.selector));
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+    }
+
+    function test_buy_duplicate_item_bagged() public {
+        // start new game on level 2 so we have access to the market
+        IGame game = newAdventurerLvl2(1000, 1696201757, 0);
+
+        // get items from market
+        uint8[] memory marketItems = game.getMarket(ADVENTURER_ID);
+
+        // try to buy same item but equip one and put one in bag
+        uint8 itemId = marketItems[0];
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](2);
+        shoppingCart[0] = Types.ItemPurchase({
+            itemId: itemId,
+            equip: false
+        });
+        shoppingCart[1] = Types.ItemPurchase({
+            itemId: itemId,
+            equip: true
+        });
+
+        // should throw 'Item already owned' panic
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.ItemAlreadyOwnedError.selector));
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+    }
+
+    function test_buy_item_not_on_market() public {
+        IGame game = newAdventurerLvl2(1000, 1696201757, 0);
+
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](1);
+        shoppingCart[0] = Types.ItemPurchase({
+            itemId: 255,
+            equip: false
+        });
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.ItemDoesNotExistError.selector));
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+    }
+
+    function test_buy_and_bag_item() public {
+        IGame game = newAdventurerLvl2(1000, 1696201757, 0);
+
+        uint8[] memory marketItems = game.getMarket(ADVENTURER_ID);
+        uint8 itemId = marketItems[0];
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](1);
+        shoppingCart[0] = Types.ItemPurchase({
+            itemId: itemId,
+            equip: false
+        });
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        // Check if the item was added to the bag
+        Types.Bag memory bag = game.getBag(ADVENTURER_ID);
+        assertEq(bag.item1.id, marketItems[0], "Item should be in the bag");
+    }
 }

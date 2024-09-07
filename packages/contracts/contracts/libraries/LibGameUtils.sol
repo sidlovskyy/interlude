@@ -288,7 +288,7 @@ library LibGameUtils {
 
     function _assertItemNotOwned(Types.Adventurer memory adventurer, Types.Bag memory bag, uint8 itemId) internal pure {
         (bool bagContains,) = bag.contains(itemId);
-        if (adventurer.equipment.isEquipped(itemId) && !bagContains) revert IGameErrors.ItemAlreadyOwnedError();
+        if (adventurer.equipment.isEquipped(itemId) || bagContains) revert IGameErrors.ItemAlreadyOwnedError();
     }
 
     function _assertValidItemId(uint8 itemId) internal pure {
