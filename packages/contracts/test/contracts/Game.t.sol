@@ -12,7 +12,10 @@ import {Types} from  "../../contracts/libraries/Types.sol";
 import {DiamondInit} from  "../../contracts/libraries/DiamondInit.sol";
 
 import {BeastSettings} from  "../../contracts/libraries/beasts/BeastConstants.sol";
+import {LootLib} from  "../../contracts/libraries/loot/LootLib.sol";
 import {ItemId} from  "../../contracts/libraries/loot/LootConstants.sol";
+import {BagLib} from  "../../contracts/libraries/adventurer/Bag.sol";
+import {EquipmentLib} from  "../../contracts/libraries/adventurer/Equipment.sol";
 import {AdventurerLib} from  "../../contracts/libraries/adventurer/Adventurer.sol";
 
 import {IGameErrors} from "../../contracts/libraries/game/IGameErrors.sol";
@@ -34,6 +37,8 @@ import {IGame} from "../../contracts/facets/interfaces/IGame.sol";
 import {DiamondTest} from"../utils/DiamondTest.sol";
 
 contract GameTest is DiamondTest {
+    using BagLib for Types.Bag;
+    using EquipmentLib for Types.Equipment;
     using AdventurerLib for Types.Adventurer;
 
     uint256 private ADVENTURER_ID = 1;
@@ -681,5 +686,130 @@ contract GameTest is DiamondTest {
         // Check if the item was added to the bag
         Types.Bag memory bag = game.getBag(ADVENTURER_ID);
         assertEq(bag.item1.id, marketItems[0], "Item should be in the bag");
+    }
+
+    function test_buy_items() public {
+        // start game on level 2 so we have access to the market
+        IGame game = newAdventurerLvl2(1000, 1696201757, 0);
+
+        // get items from market
+        uint8[] memory marketItems = game.getMarket(ADVENTURER_ID);
+
+        uint8 purchasedWeapon = 0;
+        uint8 purchasedChest = 0;
+        uint8 purchasedWaist = 0;
+        Types.ItemPurchase[] memory shoppingCartTemp = new Types.ItemPurchase[](marketItems.length);
+
+        uint256 shoppingCartLength = 0;
+        for (uint256 i = 0; i < marketItems.length; i++) {
+            uint8 marketItemId = marketItems[i];
+            Types.Tier marketItemTier = LootLib.getTier(marketItemId);
+
+            if (marketItemTier != Types.Tier.T5 && marketItemTier != Types.Tier.T4) {
+                continue;
+            }
+
+            Types.Slot marketItemSlot = LootLib.getSlot(marketItemId);
+
+            // if the item is a weapon and we haven't purchased a weapon yet
+            // and the item is a tier 4 or 5 item
+            // repeat this for everything
+            if (marketItemSlot == Types.Slot.Weapon && purchasedWeapon == 0 && marketItemId != 12) {
+                shoppingCartTemp[shoppingCartLength++] = Types.ItemPurchase({itemId: marketItemId, equip: true});
+                purchasedWeapon = marketItemId;
+            } else if (marketItemSlot == Types.Slot.Chest && purchasedChest == 0) {
+                shoppingCartTemp[shoppingCartLength++] = Types.ItemPurchase({itemId: marketItemId, equip: true});
+                purchasedChest = marketItemId;
+            } else if (marketItemSlot == Types.Slot.Waist && purchasedWaist == 0) {
+                shoppingCartTemp[shoppingCartLength++] = Types.ItemPurchase({itemId: marketItemId, equip: false});
+                purchasedWaist = marketItemId;
+            }
+        }
+
+        // copy shopping cart to correct length
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](shoppingCartLength);
+        for (uint256 i = 0; i < shoppingCartLength; i++) {
+            shoppingCart[i] = shoppingCartTemp[i];
+        }
+
+        // verify we have at least two items in shopping cart
+        assertTrue(shoppingCart.length > 1, "Need more items to buy");
+
+        // buy items in shopping cart
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        // get updated adventurer and bag state
+        Types.Bag memory bag = game.getBag(ADVENTURER_ID);
+        Types.Adventurer memory adventurer = game.getAdventurer(ADVENTURER_ID);
+
+        bool buyAndEquipTested = false;
+        bool buyAndBaggedTested = false;
+
+        // iterate over the items we bought
+        for (uint256 i = 0; i < shoppingCart.length; i++) {
+            Types.ItemPurchase memory itemPurchase = shoppingCart[i];
+
+            // if the item was purchased with equip flag set to true
+            if (itemPurchase.equip) {
+                // assert it's equipped
+                assertTrue(adventurer.equipment.isEquipped(itemPurchase.itemId), "Item not equipped");
+                buyAndEquipTested = true;
+            } else {
+                // if equip was false, verify item is in bag
+                (bool contains,) = bag.contains(itemPurchase.itemId);
+                assertTrue(contains, "Item not in bag");
+                buyAndBaggedTested = true;
+            }
+        }
+
+        assertTrue(buyAndEquipTested, "Did not test buy and equip");
+        assertTrue(buyAndBaggedTested, "Did not test buy and bag");
+    }
+
+    function test_equip_not_in_bag() public {
+        // start new game
+        IGame game = newAdventurer(1000, 1696201757);
+
+        // initialize an array of items to equip that contains an item not in bag
+        uint8[] memory itemsToEquip = new uint8[](1);
+        itemsToEquip[0] = 1;
+
+        // try to equip the item which is not in bag
+        // this should result in a panic 'Item not in bag' which is
+        // annotated in the test
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.ItemNotInBagError.selector));
+        game.equip(ADVENTURER_ID, itemsToEquip);
+    }
+
+    function test_equip_too_many_items() public {
+        // start new game
+        IGame game = newAdventurer(1000, 1696201757);
+
+        // initialize an array of 9 items (too many to equip)
+        uint8[] memory itemsToEquip = new uint8[](9);
+        itemsToEquip[0] = 1;
+        itemsToEquip[1] = 2;
+        itemsToEquip[2] = 3;
+        itemsToEquip[3] = 4;
+        itemsToEquip[4] = 5;
+        itemsToEquip[5] = 6;
+        itemsToEquip[6] = 7;
+        itemsToEquip[7] = 8;
+        itemsToEquip[8] = 9;
+
+        // try to equip the 9 items
+        // this should result in a panic 'Too many items' which is
+        // annotated in the test
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.TooManyItemsError.selector));
+        game.equip(ADVENTURER_ID, itemsToEquip);
     }
 }
