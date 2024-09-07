@@ -149,6 +149,9 @@ contract GameTest is DiamondTest {
         uint256 startingBlock,
         uint256 startingTime
     ) internal returns (IGame game) {
+        vm.roll(startingBlock);
+        vm.warp(startingTime);
+
         uint8 startingWeapon = ItemId.Wand;
         string memory name = "abcdefghijklmno";
 
@@ -188,5 +191,58 @@ contract GameTest is DiamondTest {
         // is annotated in the test
         vm.expectRevert(abi.encodeWithSelector(IGameErrors.ActionNotAllowedDuringBattleError.selector));
         game.explore(ADVENTURER_ID, true);
+    }
+
+    function test_defeat_starter_beast() public {
+        IGame game = newAdventurer(1000, 1696201757);
+
+        vm.roll(1002);
+
+        Types.Adventurer memory adventurerStart = game.getAdventurer(ADVENTURER_ID);
+
+        // Verify starting state
+        assertEq(adventurerStart.xp, 0, "Adventurer should start with 0 xp");
+        assertEq(
+            adventurerStart.beastHealth,
+            BeastSettings.STARTER_BEAST_HEALTH,
+            "Wrong beast starting health"
+        );
+
+        // Attack beast
+        game.attack(ADVENTURER_ID, false);
+
+        // Verify beast and adventurer took damage
+        Types.Adventurer memory updatedAdventurer = game.getAdventurer(ADVENTURER_ID);
+        assertLt(updatedAdventurer.beastHealth, adventurerStart.beastHealth, "Beast should have taken damage");
+
+        // If the beast was killed in one hit
+        if (updatedAdventurer.beastHealth == 0) {
+            assertGt(updatedAdventurer.xp, adventurerStart.xp, "Adventurer should gain xp");
+
+            // attack again after the beast is dead which should
+            // result in a panic. This test is annotated to expect a panic
+            // so if it doesn't, this test will fail
+            vm.expectRevert(abi.encodeWithSelector(IGameErrors.NotInBattleError.selector));
+            game.attack(ADVENTURER_ID, false);
+        } else {
+            assertEq(updatedAdventurer.xp, adventurerStart.xp, "Should have the same xp");
+            assertEq(updatedAdventurer.gold, adventurerStart.gold, "Should have the same gold");
+            assertLt(updatedAdventurer.health, adventurerStart.health, "Should have taken damage");
+
+            // Attack again (will take out the starter beast)
+            game.attack(ADVENTURER_ID, false);
+
+            // Recheck adventurer stats
+            updatedAdventurer = game.getAdventurer(ADVENTURER_ID);
+            assertEq(updatedAdventurer.beastHealth, 0, "Beast should be dead");
+            assertGt(updatedAdventurer.xp, adventurerStart.xp, "Should have gained xp");
+            assertGt(updatedAdventurer.gold, adventurerStart.gold, "Should have gained gold");
+
+            // attack again after the beast is dead which should
+            // result in a panic. This test is annotated to expect a panic
+            // so if it doesn't, this test will fail
+            vm.expectRevert(abi.encodeWithSelector(IGameErrors.NotInBattleError.selector));
+            game.attack(ADVENTURER_ID, false);
+        }
     }
 }

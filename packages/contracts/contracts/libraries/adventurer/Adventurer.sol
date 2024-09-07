@@ -397,7 +397,7 @@ library AdventurerLib {
     function increaseAdventurerXp(
         Types.Adventurer memory adventurer,
         uint16 amount
-    ) external pure returns (uint8, uint8) {
+    ) internal pure returns (uint8, uint8) {
         uint8 previousLevel = getLevel(adventurer);
         uint16 newAmount = adventurer.xp + amount;
 
