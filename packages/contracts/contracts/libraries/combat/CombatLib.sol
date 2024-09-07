@@ -195,7 +195,7 @@ library CombatLib {
     /// @return bool: true if the attack is a critical hit, false otherwise
     /// @dev this function scales the chance around a u8 (1-255) for uniform distribution
     function isCriticalHit(uint8 chance, uint8 rnd) public pure returns (bool) {
-        uint16 scaledChance = (chance * 255) / 100;
+        uint16 scaledChance = uint16(chance) * 255 / 100;
         return scaledChance > rnd;
     }
 

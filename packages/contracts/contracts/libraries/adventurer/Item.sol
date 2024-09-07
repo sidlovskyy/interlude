@@ -38,7 +38,7 @@ library ItemLib {
     function increaseXp(
         Types.Item memory item,
         uint16 amount
-    ) external pure returns (uint8 previousLevel, uint8 newLevel) {
+    ) internal pure returns (uint8 previousLevel, uint8 newLevel) {
         previousLevel = getGreatness(item);
         if (item.xp + amount > MAX_ITEM_XP) {
             item.xp = MAX_ITEM_XP;

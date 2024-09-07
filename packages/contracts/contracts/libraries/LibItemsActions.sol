@@ -53,7 +53,7 @@ library LibItemsActions {
         uint256 adventurerId,
         uint8[] memory itemsToEquip,
         bool isNewlyPurchased
-    ) public view returns (uint8[] memory) {
+    ) internal view returns (uint8[] memory) {
         // mutable array from returning items that were unequipped as a result of equipping the items
         // TODO: This was converted with changes, review later
         uint8[] memory unequippedItemsTemp = new uint8[](itemsToEquip.length);
@@ -152,7 +152,7 @@ library LibItemsActions {
         Types.Adventurer memory adventurer,
         uint256 adventurerId,
         uint16 xpAmount
-    ) public returns (Types.ItemLeveledUp[] memory) {
+    ) internal returns (Types.ItemLeveledUp[] memory) {
         // initialize an array to store items that leveled up
         Types.ItemLeveledUp[] memory itemsLeveledUp = new Types.ItemLeveledUp[](adventurer.getEquippedItems().length);
         Types.Item[] memory equippedItems = adventurer.getEquippedItems();

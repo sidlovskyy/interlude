@@ -46,7 +46,7 @@ library EquipmentLib {
     /// @notice Equips an item to the adventurer
     /// @param self: The Equipment to equip the item to
     /// @param item: The item to equip
-    function equip(Types.Equipment memory self, Types.Item memory item) external pure {
+    function equip(Types.Equipment memory self, Types.Item memory item) internal pure {
         Types.Slot slot = LootLib.getSlot(item.id);
         if (slot == Types.Slot.Weapon) {
             equipWeapon(self, item);

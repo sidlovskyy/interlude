@@ -40,7 +40,7 @@ library LibAdventurerActions {
         uint256 adventurerId,
         uint8 previousLevel,
         uint8 newLevel
-    ) public {
+    ) internal {
         uint64 currentLevelSeed = LibGameUtils._getLevelSeed(adventurerId);
 
         // if adventurer is leveling up from the starter beast

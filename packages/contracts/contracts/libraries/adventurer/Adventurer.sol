@@ -105,7 +105,7 @@ library AdventurerLib {
 
     /// @notice Deducts a specified amount of gold from the adventurer, preventing underflow.
     /// @param amount The amount of gold to be deducted.
-    function deductGold(Types.Adventurer memory adventurer, uint16 amount) external pure {
+    function deductGold(Types.Adventurer memory adventurer, uint16 amount) internal pure {
         // underflow protection
         if (amount > adventurer.gold) {
             adventurer.gold = 0;
@@ -301,7 +301,7 @@ library AdventurerLib {
     function setLuck(
         Types.Adventurer memory adventurer,
         Types.Bag memory bag
-    ) external pure {
+    ) internal pure {
         adventurer.stats.luck = calculateLuck(adventurer.equipment, bag);
     }
 
@@ -318,7 +318,7 @@ library AdventurerLib {
     function deductBeastHealth(
         Types.Adventurer memory adventurer,
         uint16 amount
-    ) external pure {
+    ) internal pure {
         // underflow protection
         if (amount > adventurer.beastHealth) {
             adventurer.beastHealth = 0;
@@ -333,7 +333,7 @@ library AdventurerLib {
     function setBeastHealth(
         Types.Adventurer memory adventurer,
         uint16 amount
-    ) external pure {
+    ) internal pure {
         // check for overflow
         // we currently use 9 bits for beast health so MAX HEALTH is 2^9 - 1
         if (amount > AdventurerConstants.MAX_PACKABLE_BEAST_HEALTH) {
@@ -351,7 +351,7 @@ library AdventurerLib {
     function increaseHealth(
         Types.Adventurer memory adventurer,
         uint16 amount
-    ) public pure {
+    ) internal pure {
         uint16 newHp = adventurer.health + amount;
         uint16 maxHp = getMaxHealth(adventurer.stats);
 
@@ -369,7 +369,7 @@ library AdventurerLib {
     function decreaseHealth(
         Types.Adventurer memory adventurer,
         uint16 amount
-    ) external pure {
+    ) internal pure {
         if (amount > adventurer.health) {
             adventurer.health = 0;
         } else {
@@ -380,7 +380,7 @@ library AdventurerLib {
     /// @notice Increases the adventurer's gold by the given value
     /// @param adventurer: Adventurer to add gold to
     /// @param amount: Amount of gold to add to the adventurer
-    function increaseGold(Types.Adventurer memory adventurer, uint16 amount) external pure {
+    function increaseGold(Types.Adventurer memory adventurer, uint16 amount) internal pure {
         uint16 newAmount = adventurer.gold + amount;
         if (newAmount > AdventurerConstants.MAX_GOLD) {
             adventurer.gold = AdventurerConstants.MAX_GOLD;
@@ -424,7 +424,7 @@ library AdventurerLib {
     function increaseStatUpgradesAvailable(
         Types.Adventurer memory adventurer,
         uint8 amount
-    ) public pure {
+    ) internal pure {
         uint8 newAmount = adventurer.statUpgradesAvailable + amount;
         if (newAmount > AdventurerConstants.MAX_STAT_UPGRADES_AVAILABLE) {
             adventurer.statUpgradesAvailable = AdventurerConstants
@@ -532,7 +532,7 @@ library AdventurerLib {
     /// @return Array<Item>: the adventurer's equipped items
     function getEquippedItems(
         Types.Adventurer memory adventurer
-    ) external pure returns (Types.Item[] memory) {
+    ) internal pure returns (Types.Item[] memory) {
         Types.Item[] memory equippedItems = new Types.Item[](8);
         uint8 count = 0;
 
@@ -869,7 +869,7 @@ library AdventurerLib {
     function applyVitalityHealthBoost(
         Types.Adventurer memory adventurer,
         uint8 vitality
-    ) external pure {
+    ) internal pure {
         increaseHealth(
             adventurer,
             AdventurerConstants.VITALITY_INSTANT_HEALTH_BONUS * vitality
@@ -878,7 +878,7 @@ library AdventurerLib {
 
     /// @notice Increment the battle action count
     /// @param adventurer: The adventurer
-    function incrementBattleActionCount(Types.Adventurer memory adventurer) external pure {
+    function incrementBattleActionCount(Types.Adventurer memory adventurer) internal pure {
         if (adventurer.battleActionCount < type(uint8).max) {
             adventurer.battleActionCount += 1;
         } else {
@@ -1069,7 +1069,7 @@ library AdventurerLib {
         return uint256(keccak256(abi.encodePacked(adventurerXp, adventurerId)));
     }
 
-    function applyHealthBoostFromVitalityUnlock(Types.Adventurer memory adventurer, Types.SpecialPowers memory itemSpecials) external {
+    function applyHealthBoostFromVitalityUnlock(Types.Adventurer memory adventurer, Types.SpecialPowers memory itemSpecials) internal {
         // get the vitality boost for the special
         uint8 vitBoost = getVitalityItemBoost(itemSpecials.special1);
 

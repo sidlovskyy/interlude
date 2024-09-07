@@ -179,8 +179,8 @@ contract GameTest is DiamondTest {
 
     function test_start() public {
         IGame game = newAdventurer(1000, 1696201757);
-        _game.getAdventurer(ADVENTURER_ID);
-        _game.getAdventurerMeta(ADVENTURER_ID);
+        game.getAdventurer(ADVENTURER_ID);
+        game.getAdventurerMeta(ADVENTURER_ID);
     }
 
     function test_no_explore_during_battle() public {

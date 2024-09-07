@@ -20,7 +20,7 @@ library StatsLib {
 
     /// @notice Creates a new Stats instance with all stats set to 0.
     /// @return A new Stats instance with all stats set to 0.
-    function newStats() external pure returns (Types.Stats memory) {
+    function newStats() internal pure returns (Types.Stats memory) {
         return
             Types.Stats({
                 strength: 0,
@@ -36,7 +36,7 @@ library StatsLib {
     /// @notice applies stat boosts to adventurer
     /// @param self The Adventurer to apply stat boosts to.
     /// @param stats The stat boosts to apply to the adventurer.
-    function applyStats(Types.Stats memory self, Types.Stats memory stats) external pure {
+    function applyStats(Types.Stats memory self, Types.Stats memory stats) internal pure {
         self.strength += stats.strength;
         self.dexterity += stats.dexterity;
         self.vitality += stats.vitality;
@@ -48,7 +48,7 @@ library StatsLib {
     /// @notice removes stat boosts from adventurer
     /// @param self The Stats to remove stat boosts from.
     /// @param stats The stat boosts to remove from the adventurer.
-    function removeStats(Types.Stats memory self, Types.Stats memory stats) external pure {
+    function removeStats(Types.Stats memory self, Types.Stats memory stats) internal pure {
         self.strength -= stats.strength;
         self.dexterity -= stats.dexterity;
         self.vitality -= stats.vitality;
@@ -80,7 +80,7 @@ library StatsLib {
     //
     // @param self A mutable reference to the Adventurer Stats on which the function operates.
     // @param suffix A uint8 value representing the suffix tied to the attribute enhancement.
-    function applySuffixBoost(Types.Stats memory self, uint8 suffix) public pure {
+    function applySuffixBoost(Types.Stats memory self, uint8 suffix) internal pure {
         if (suffix == ItemSuffix.of_Power) {
             self.strength += 3;
         } else if (suffix == ItemSuffix.of_Giant) {
@@ -132,7 +132,7 @@ library StatsLib {
     /// @notice removes stat boosts from adventurer
     /// @param self The Stats to remove stat boosts from.
     /// @param suffix The suffix to remove from the adventurer's stats.
-    function removeSuffixBoost(Types.Stats memory self, uint8 suffix) external pure {
+    function removeSuffixBoost(Types.Stats memory self, uint8 suffix) internal pure {
         if (suffix == ItemSuffix.of_Power) {
             self.strength -= 3;
         } else if (suffix == ItemSuffix.of_Giant) {
@@ -224,7 +224,7 @@ library StatsLib {
     /// @notice applies a stat to the adventurer
     /// @param self The Stats to apply the stat to.
     /// @param stat The stat to apply.
-    function applyStat(Types.Stats memory self, uint8 stat) public pure {
+    function applyStat(Types.Stats memory self, uint8 stat) internal pure {
         if (stat == 0) {
             self.strength += 1;
         } else if (stat == 1) {

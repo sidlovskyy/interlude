@@ -87,7 +87,7 @@ library BagLib {
     // @param adventurer The instance of the Adventurer
     // @param itemId The id of the item to be added
     // TODO: Adventurer is removed from parameters here
-    function addNewItem(Types.Bag memory bag, uint8 itemId) external pure {
+    function addNewItem(Types.Bag memory bag, uint8 itemId) internal pure {
         Types.Item memory item = ItemLib.newItem(itemId);
         addItem(bag, item);
     }
@@ -96,7 +96,7 @@ library BagLib {
     // @dev If the bag is full, it throws an error
     // @param self The instance of the Bag
     // @param item The item to be added to the bag
-    function addItem(Types.Bag memory bag, Types.Item memory item) public pure {
+    function addItem(Types.Bag memory bag, Types.Item memory item) internal pure {
         if (item.id == 0) revert ItemIdCannotBeZeroError();
 
         if (bag.item1.id == 0) {
@@ -144,7 +144,7 @@ library BagLib {
     function removeItem(
         Types.Bag memory bag,
         uint8 itemId
-    ) external pure returns (Types.Item memory) {
+    ) internal pure returns (Types.Item memory) {
         Types.Item memory removedItem = getItem(bag, itemId);
 
         if (bag.item1.id == itemId) {
