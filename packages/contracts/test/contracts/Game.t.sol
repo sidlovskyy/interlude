@@ -812,4 +812,129 @@ contract GameTest is DiamondTest {
         vm.expectRevert(abi.encodeWithSelector(IGameErrors.TooManyItemsError.selector));
         game.equip(ADVENTURER_ID, itemsToEquip);
     }
+
+    function test_equip() public {
+        // start game on level 2 so we have access to the market
+        IGame game = newAdventurerLvl2(1002, 1696201757, 0);
+
+        // get items from market
+        uint8[] memory marketItems = game.getMarket(ADVENTURER_ID);
+
+        uint8 purchasedWeapon = 0;
+        uint8 purchasedChest = 0;
+        uint8 purchasedHead = 0;
+        uint8 purchasedWaist = 0;
+        uint8 purchasedFoot = 0;
+        uint8 purchasedHand = 0;
+        uint8 purchasedRing = 0;
+
+        uint8[] memory purchasedItemsTemp = new uint8[](marketItems.length);
+        Types.ItemPurchase[] memory shoppingCartTemp = new Types.ItemPurchase[](marketItems.length);
+
+        uint256 index = 0;
+        for (uint256 i = 0; i < marketItems.length; i++) {
+            uint8 itemId = marketItems[i];
+            Types.Slot itemSlot = LootLib.getSlot(itemId);
+            Types.Tier itemTier = LootLib.getTier(itemId);
+
+            if (itemSlot == Types.Slot.Weapon
+            && (itemTier == Types.Tier.T5 || itemTier == Types.Tier.T4)
+            && purchasedWeapon == 0
+                && itemId != 12) {
+                purchasedItemsTemp[index] = itemId;
+                shoppingCartTemp[index] = Types.ItemPurchase({itemId: itemId, equip: false});
+                purchasedWeapon = itemId;
+                index++;
+            } else if (itemSlot == Types.Slot.Chest
+            && (itemTier == Types.Tier.T5 || itemTier == Types.Tier.T4)
+                && purchasedChest == 0) {
+                purchasedItemsTemp[index] = itemId;
+                shoppingCartTemp[index] = Types.ItemPurchase({itemId: itemId, equip: false});
+                purchasedWeapon = itemId;
+                index++;
+            } else if (itemSlot == Types.Slot.Head && itemTier == Types.Tier.T5 && purchasedHead == 0) {
+                purchasedItemsTemp[index] = itemId;
+                shoppingCartTemp[index] = Types.ItemPurchase({itemId: itemId, equip: false});
+                purchasedWeapon = itemId;
+                index++;
+            } else if (itemSlot == Types.Slot.Waist && itemTier == Types.Tier.T5 && purchasedWaist == 0) {
+                purchasedItemsTemp[index] = itemId;
+                shoppingCartTemp[index] = Types.ItemPurchase({itemId: itemId, equip: false});
+                purchasedWeapon = itemId;
+                index++;
+            } else if (itemSlot == Types.Slot.Foot && itemTier == Types.Tier.T5 && purchasedFoot == 0) {
+                purchasedItemsTemp[index] = itemId;
+                shoppingCartTemp[index] = Types.ItemPurchase({itemId: itemId, equip: false});
+                purchasedWeapon = itemId;
+                index++;
+            } else if (itemSlot == Types.Slot.Hand && itemTier == Types.Tier.T5 && purchasedHand == 0) {
+                purchasedItemsTemp[index] = itemId;
+                shoppingCartTemp[index] = Types.ItemPurchase({itemId: itemId, equip: false});
+                purchasedWeapon = itemId;
+                index++;
+            } else if (itemSlot == Types.Slot.Ring && itemTier == Types.Tier.T3 && purchasedRing == 0) {
+                purchasedItemsTemp[index] = itemId;
+                shoppingCartTemp[index] = Types.ItemPurchase({itemId: itemId, equip: false});
+                purchasedWeapon = itemId;
+                index++;
+            }
+        }
+
+        uint256 purchasedItemsLength = index;
+
+        // copy array to correct length
+        uint8[] memory purchasedItems = new uint8[](purchasedItemsLength);
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](purchasedItemsLength);
+        for (uint256 i = 0; i < purchasedItemsLength; i++) {
+            shoppingCart[i] = shoppingCartTemp[i];
+            purchasedItems[i] = purchasedItemsTemp[i];
+        }
+
+        // verify we have at least 2 items in our shopping cart
+        assertTrue(purchasedItemsLength >= 2, "Insufficient item purchase");
+
+        // buy items
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        // get bag from storage
+        Types.Bag memory bag = game.getBag(ADVENTURER_ID);
+
+        uint8[] memory itemsToEquip = new uint8[](purchasedItemsLength);
+        // iterate over the items we bought
+        for (uint256 i = 0; i < purchasedItemsLength; i++) {
+            // verify they are all in our bag
+            (bool contains,) = bag.contains(purchasedItems[i]);
+            assertTrue(contains, "Item should be in bag");
+            itemsToEquip[i] = purchasedItems[i];
+        }
+
+        // equip all of the items we bought
+        game.equip(ADVENTURER_ID, itemsToEquip);
+
+        // get update bag from storage
+        bag = game.getBag(ADVENTURER_ID);
+
+        // get updated adventurer
+        Types.Adventurer memory adventurer = game.getAdventurer(ADVENTURER_ID);
+
+        // iterate over the items we equipped
+        for (uint256 i = 0; i < itemsToEquip.length; i++) {
+            (bool contains,) = bag.contains(purchasedItems[i]);
+            // verify they are no longer in bag
+            assertTrue(!contains, "Item should not be in bag");
+
+            bool isEquipped = adventurer.equipment.isEquipped(purchasedItems[i]);
+            // and equipped on the adventurer
+            require(isEquipped, "Item should be equipped");
+        }
+    }
 }

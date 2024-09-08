@@ -146,6 +146,8 @@ library BagLib {
         uint8 itemId
     ) internal pure returns (Types.Item memory) {
         Types.Item memory removedItem = getItem(bag, itemId);
+        // make a copy of the removed item as it's changed when we clear the slot
+        Types.Item memory removedItemCopy = Types.Item(removedItem.id, removedItem.xp);
 
         if (bag.item1.id == itemId) {
             bag.item1.id = 0;
@@ -200,7 +202,7 @@ library BagLib {
         bag.mutated = true;
 
         // return the removed item
-        return removedItem;
+        return removedItemCopy;
     }
 
     // @notice Checks if the bag is full
