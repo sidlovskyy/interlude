@@ -1768,6 +1768,9 @@ contract GameTest is DiamondTest {
         game.attack(player1, false);
         game.upgrade(player1, 0, statUpgrades, shoppingCart);
         game.explore(player1, true);
+        game.attack(player1, true);
+        game.upgrade(player1, 0, statUpgrades, shoppingCart);
+        game.explore(player1, true);
         currentBlockTime += 1000;
         uint64 player1DeathDate = currentBlockTime;
         vm.warp(currentBlockTime);
@@ -1786,19 +1789,25 @@ contract GameTest is DiamondTest {
         uint64 player2BirthDate = currentBlockTime;
         vm.warp(currentBlockTime);
         uint256 player2 = addAdventurerToGame(game, ItemId.Wand);
-        game.attack(player2, false);
+        game.attack(player2, true);
         game.upgrade(player2, 1, statUpgrades, shoppingCart);
+        game.explore(player2, true);
+        game.attack(player2, true);
+        game.upgrade(player2, 5, statUpgrades, shoppingCart);
+        game.explore(player2, true);
+        game.flee(player2, true);
+        game.explore(player2, true);
+        game.upgrade(player2, 0, statUpgrades, shoppingCart);
         game.explore(player2, true);
         currentBlockTime += 777;
         uint64 player2DeathDate = currentBlockTime;
         vm.warp(currentBlockTime);
-        game.upgrade(player2, 1, statUpgrades, shoppingCart);
-        game.explore(player2, true);
         game.attack(player2, true);
 
         // assert adventurer metadata and leaderboard
         player1Metadata = game.getAdventurerMeta(player1);
         player2Metadata = game.getAdventurerMeta(player2);
+        leaderboard = game.getLeaderboard();
         assertEq(player2Metadata.birthDate, player2BirthDate, "Player 2 birth date incorrect");
         assertEq(player2Metadata.deathDate, player2DeathDate, "Player 2 death date incorrect");
         assertEq(player2Metadata.rankAtDeath, 1, "Player 2 rank at death incorrect");
@@ -1825,13 +1834,9 @@ contract GameTest is DiamondTest {
         game.explore(player3, true);
         game.flee(player3, true);
         game.explore(player3, true);
-        game.upgrade(player3, 0, statUpgrades, shoppingCart);
+        game.upgrade(player3, 1, statUpgrades, shoppingCart);
         game.explore(player3, true);
-        game.upgrade(player3, 0, statUpgrades, shoppingCart);
-        game.explore(player3, true);
-        game.attack(player3, true);
-        game.explore(player3, true);
-        game.upgrade(player3, 0, statUpgrades, shoppingCart);
+        game.upgrade(player3, 4, statUpgrades, shoppingCart);
         game.explore(player3, true);
         currentBlockTime += 777;
         uint64 player3DeathDate = currentBlockTime;
@@ -1842,13 +1847,14 @@ contract GameTest is DiamondTest {
         player1Metadata = game.getAdventurerMeta(player1);
         player2Metadata = game.getAdventurerMeta(player2);
         player3Metadata = game.getAdventurerMeta(player3);
+        leaderboard = game.getLeaderboard();
         assertEq(player3Metadata.deathDate, player3DeathDate, "Player 3 death date incorrect");
         assertEq(player3Metadata.birthDate, player3BirthDate, "Player 3 birth date incorrect");
-        assertEq(player3Metadata.rankAtDeath, 1, "Player 3 rank at death incorrect");
+        assertEq(player3Metadata.rankAtDeath, 2, "Player 3 rank at death incorrect");
         assertEq(player2Metadata.rankAtDeath, 1, "Player 2 should keep death rank 1");
         assertEq(player1Metadata.rankAtDeath, 1, "Player 1 should keep death rank 1");
-        assertEq(leaderboard.first.adventurerId, player3, "Player 3 should be 1st on leaderboard");
-        assertEq(leaderboard.second.adventurerId, player2, "Player 2 should be 2nd on leaderboard");
+        assertEq(leaderboard.first.adventurerId, player2, "Player 2 should be 1st on leaderboard");
+        assertEq(leaderboard.second.adventurerId, player3, "Player 3 should be 2nd on leaderboard");
         assertEq(leaderboard.third.adventurerId, player1, "Player 1 should be 3rd on leaderboard");
 
         // introduce fourth player (2nd place finish)
@@ -1856,12 +1862,10 @@ contract GameTest is DiamondTest {
         uint64 player4BirthDate = currentBlockTime;
         vm.warp(currentBlockTime);
         uint256 player4 = addAdventurerToGame(game, ItemId.Wand);
-        game.attack(player4, false);
-        game.upgrade(player4, 0, statUpgrades, shoppingCart);
-        game.explore(player4, true);
-        game.upgrade(player4, 0, statUpgrades, shoppingCart);
-        game.explore(player4, true);
         game.attack(player4, true);
+        game.upgrade(player4, 1, statUpgrades, shoppingCart);
+        game.explore(player4, true);
+        game.flee(player4, true);
         game.explore(player4, true);
         game.upgrade(player4, 0, statUpgrades, shoppingCart);
         game.explore(player4, true);
@@ -1878,13 +1882,13 @@ contract GameTest is DiamondTest {
         leaderboard = game.getLeaderboard();
         assertEq(player4Metadata.birthDate, player4BirthDate, "Player 4 birth date incorrect");
         assertEq(player4Metadata.deathDate, player4DeathDate, "Player 4 death date incorrect");
-        assertEq(player4Metadata.rankAtDeath, 2, "Player 4 should be death rank 2");
-        assertEq(player3Metadata.rankAtDeath, 1, "Player 3 should keep death rank 1");
+        assertEq(player4Metadata.rankAtDeath, 3, "Player 4 should be death rank 3");
+        assertEq(player3Metadata.rankAtDeath, 2, "Player 3 should keep death rank 2");
         assertEq(player2Metadata.rankAtDeath, 1, "Player 2 should keep death rank 1");
         assertEq(player1Metadata.rankAtDeath, 1, "Player 1 should keep death rank 1");
-        assertEq(leaderboard.first.adventurerId, player3, "Player 3 should be 1st on leaderboard");
-        assertEq(leaderboard.second.adventurerId, player4, "Player 4 should be 2nd on leaderboard");
-        assertEq(leaderboard.third.adventurerId, player2, "Player 2 should be 3rd on leaderboard");
+        assertEq(leaderboard.first.adventurerId, player2, "Player 2 should be 1st on leaderboard");
+        assertEq(leaderboard.second.adventurerId, player3, "Player 3 should be 2nd on leaderboard");
+        assertEq(leaderboard.third.adventurerId, player4, "Player 4 should be 3rd on leaderboard");
     }
 
     // TODO: A lot of tests are missing here. To be added
