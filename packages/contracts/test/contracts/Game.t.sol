@@ -52,6 +52,7 @@ contract GameTest is DiamondTest {
     address private _deployer;
     address private _owner;
     address private _owner_two;
+    address private _arbitrary_address;
 
     DiamondInit private _diamondInit;
     DiamondCutFacet private _diamondCutFacet;
@@ -61,6 +62,7 @@ contract GameTest is DiamondTest {
         _deployer = address(this);
         _owner = vm.addr(1);
         _owner_two = vm.addr(2);
+        _arbitrary_address = vm.addr(3);
 
         _diamondInit = new DiamondInit();
         _diamondCutFacet = new DiamondCutFacet();
@@ -1734,5 +1736,210 @@ contract GameTest is DiamondTest {
         Types.AdventurerMetadata memory metadata = game.getAdventurerMeta(adventurerId);
         assertEq(metadata.deathDate, deathDate, "Death date not set correctly");
         assertEq(metadata.birthDate, startingTime, "Birth date not set correctly");
+    }
+
+    function test_adventurer_death_ranking() public {
+        // deploy_game
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        uint64 startingBlock = 1000;
+        uint64 currentBlockTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, currentBlockTime, 0);
+
+        Types.AdventurerMetadata memory player1Metadata;
+        Types.AdventurerMetadata memory player2Metadata;
+        Types.AdventurerMetadata memory player3Metadata;
+        Types.AdventurerMetadata memory player4Metadata;
+        Types.Leaderboard memory leaderboard;
+
+        // Create a new adventurer
+        currentBlockTime += 777;
+        uint64 player1BirthDate = currentBlockTime;
+        vm.warp(currentBlockTime);
+        uint256 player1 = addAdventurerToGame(game, ItemId.Wand);
+        game.attack(player1, false);
+        game.upgrade(player1, 0, statUpgrades, shoppingCart);
+        game.explore(player1, true);
+        currentBlockTime += 1000;
+        uint64 player1DeathDate = currentBlockTime;
+        vm.warp(currentBlockTime);
+        game.attack(player1, true);
+
+        // assert adventurer metadata and leaderboard
+        player1Metadata = game.getAdventurerMeta(player1);
+        leaderboard = game.getLeaderboard();
+        assertEq(player1Metadata.birthDate, player1BirthDate, "Player 1 birth date incorrect");
+        assertEq(player1Metadata.deathDate, player1DeathDate, "Player 1 death date incorrect");
+        assertEq(player1Metadata.rankAtDeath, 1, "Player 1 rank at death incorrect");
+        assertEq(leaderboard.first.adventurerId, player1, "Player 1 should be 1st on leaderboard");
+
+        // introduce second player (new top score)
+        currentBlockTime += 777;
+        uint64 player2BirthDate = currentBlockTime;
+        vm.warp(currentBlockTime);
+        uint256 player2 = addAdventurerToGame(game, ItemId.Wand);
+        game.attack(player2, false);
+        game.upgrade(player2, 1, statUpgrades, shoppingCart);
+        game.explore(player2, true);
+        currentBlockTime += 777;
+        uint64 player2DeathDate = currentBlockTime;
+        vm.warp(currentBlockTime);
+        game.upgrade(player2, 1, statUpgrades, shoppingCart);
+        game.explore(player2, true);
+        game.attack(player2, true);
+
+        // assert adventurer metadata and leaderboard
+        player1Metadata = game.getAdventurerMeta(player1);
+        player2Metadata = game.getAdventurerMeta(player2);
+        assertEq(player2Metadata.birthDate, player2BirthDate, "Player 2 birth date incorrect");
+        assertEq(player2Metadata.deathDate, player2DeathDate, "Player 2 death date incorrect");
+        assertEq(player2Metadata.rankAtDeath, 1, "Player 2 rank at death incorrect");
+        assertEq(player1Metadata.rankAtDeath, 1, "Player 1 should keep death rank 1");
+        assertEq(leaderboard.first.adventurerId, player2, "Player 2 should be 1st on leaderboard");
+        assertEq(leaderboard.second.adventurerId, player1, "Player 1 should be 2nd on leaderboard");
+
+        // introduce third player (new top score)
+        currentBlockTime += 777;
+        uint64 player3BirthDate = currentBlockTime;
+        vm.warp(currentBlockTime);
+        uint256 player3 = addAdventurerToGame(game, ItemId.Wand);
+        game.attack(player3, false);
+        statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 1,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 0,
+            luck: 0
+        });
+        game.upgrade(player3, 1, statUpgrades, shoppingCart);
+        game.explore(player3, true);
+        game.flee(player3, true);
+        game.explore(player3, true);
+        game.upgrade(player3, 0, statUpgrades, shoppingCart);
+        game.explore(player3, true);
+        game.upgrade(player3, 0, statUpgrades, shoppingCart);
+        game.explore(player3, true);
+        game.attack(player3, true);
+        game.explore(player3, true);
+        game.upgrade(player3, 0, statUpgrades, shoppingCart);
+        game.explore(player3, true);
+        currentBlockTime += 777;
+        uint64 player3DeathDate = currentBlockTime;
+        vm.warp(currentBlockTime);
+        game.attack(player3, true);
+
+        // assert adventurer metadata and leaderboard
+        player1Metadata = game.getAdventurerMeta(player1);
+        player2Metadata = game.getAdventurerMeta(player2);
+        player3Metadata = game.getAdventurerMeta(player3);
+        assertEq(player3Metadata.deathDate, player3DeathDate, "Player 3 death date incorrect");
+        assertEq(player3Metadata.birthDate, player3BirthDate, "Player 3 birth date incorrect");
+        assertEq(player3Metadata.rankAtDeath, 1, "Player 3 rank at death incorrect");
+        assertEq(player2Metadata.rankAtDeath, 1, "Player 2 should keep death rank 1");
+        assertEq(player1Metadata.rankAtDeath, 1, "Player 1 should keep death rank 1");
+        assertEq(leaderboard.first.adventurerId, player3, "Player 3 should be 1st on leaderboard");
+        assertEq(leaderboard.second.adventurerId, player2, "Player 2 should be 2nd on leaderboard");
+        assertEq(leaderboard.third.adventurerId, player1, "Player 1 should be 3rd on leaderboard");
+
+        // introduce fourth player (2nd place finish)
+        currentBlockTime += 777;
+        uint64 player4BirthDate = currentBlockTime;
+        vm.warp(currentBlockTime);
+        uint256 player4 = addAdventurerToGame(game, ItemId.Wand);
+        game.attack(player4, false);
+        game.upgrade(player4, 0, statUpgrades, shoppingCart);
+        game.explore(player4, true);
+        game.upgrade(player4, 0, statUpgrades, shoppingCart);
+        game.explore(player4, true);
+        game.attack(player4, true);
+        game.explore(player4, true);
+        game.upgrade(player4, 0, statUpgrades, shoppingCart);
+        game.explore(player4, true);
+        currentBlockTime += 777;
+        uint64 player4DeathDate = currentBlockTime;
+        vm.warp(currentBlockTime);
+        game.attack(player4, true);
+
+        // assert adventurer metadata and leaderboard
+        player1Metadata = game.getAdventurerMeta(player1);
+        player2Metadata = game.getAdventurerMeta(player2);
+        player3Metadata = game.getAdventurerMeta(player3);
+        player4Metadata = game.getAdventurerMeta(player4);
+        leaderboard = game.getLeaderboard();
+        assertEq(player4Metadata.birthDate, player4BirthDate, "Player 4 birth date incorrect");
+        assertEq(player4Metadata.deathDate, player4DeathDate, "Player 4 death date incorrect");
+        assertEq(player4Metadata.rankAtDeath, 2, "Player 4 should be death rank 2");
+        assertEq(player3Metadata.rankAtDeath, 1, "Player 3 should keep death rank 1");
+        assertEq(player2Metadata.rankAtDeath, 1, "Player 2 should keep death rank 1");
+        assertEq(player1Metadata.rankAtDeath, 1, "Player 1 should keep death rank 1");
+        assertEq(leaderboard.first.adventurerId, player3, "Player 3 should be 1st on leaderboard");
+        assertEq(leaderboard.second.adventurerId, player4, "Player 4 should be 2nd on leaderboard");
+        assertEq(leaderboard.third.adventurerId, player2, "Player 2 should be 3rd on leaderboard");
+    }
+
+    // TODO: A lot of tests are missing here. To be added
+
+    function testUpdateAdventurerName() public {
+        // Deploy the game
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        // Create a new adventurer
+        uint256 adventurerId = addAdventurerToGame(game, ItemId.Wand);
+
+        // Get the initial name
+        string memory initialName = game.getAdventurerName(adventurerId);
+
+        // Update the adventurer's name
+        string memory newName = "New Adventurer Name";
+        game.updateAdventurerName(adventurerId, newName);
+
+        // Get the updated name
+        string memory updatedName = game.getAdventurerName(adventurerId);
+
+        // Assert that the name has been updated correctly
+        assertNotEq(keccak256(abi.encodePacked(initialName)), keccak256(abi.encodePacked(newName)), "Name did not change");
+        assertEq(keccak256(abi.encodePacked(updatedName)), keccak256(abi.encodePacked(newName)), "Name not updated correctly");
+    }
+
+    // TODO: Tests are missing here. To be added
+
+    function test_update_adventurer_name_not_owner() public {
+        (IGame game,) = deployGame(0, 0, 0);
+        uint256 adventurerId = addAdventurerToGame(game, ItemId.Wand);
+
+        // change caller to a different address
+        vm.startPrank(_arbitrary_address);
+
+        // try to change adventurer's name, should panic
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.NotOwnerError.selector));
+        game.updateAdventurerName(adventurerId, "New Name");
+    }
+
+    function test_update_adventurer_name_game_expired() public {
+        // deploy_game
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        // Create a new adventurer
+        uint256 adventurerId = 1;
+        addAdventurerToGame(game, ItemId.Wand);
+
+        uint64 beyondExpiryDate = startingTime + (GameConstants.GAME_EXPIRY_DAYS * GameConstants.SECONDS_IN_DAY) + 1;
+        vm.warp(beyondExpiryDate);
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.GameExpiredError.selector));
+        game.updateAdventurerName(adventurerId, "New Name");
     }
 }
