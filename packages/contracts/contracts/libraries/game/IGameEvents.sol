@@ -71,7 +71,7 @@ interface IGameEvents {
     event StartGame(
         AdventurerState adventurerState,
         Types.AdventurerMetadata adventurerMeta,
-        bytes32 adventurerName
+        string adventurerName
     );
 
     event DiscoveredGold(AdventurerState adventurerState, uint16 amount);
@@ -214,12 +214,12 @@ interface IGameEvents {
 
     event UpdatedAdventurerName(
         uint256 adventurerId,
-        bytes32 name
+        string name
     );
 
     event SetAdventurerObituary(
         uint256 adventurerId,
-        bytes32 obituary
+        string obituary
     );
 
 }

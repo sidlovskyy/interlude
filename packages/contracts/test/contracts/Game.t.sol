@@ -24,6 +24,7 @@ import {AdventurerConstants} from  "../../contracts/libraries/adventurer/constan
 
 import {IGameErrors} from "../../contracts/libraries/game/IGameErrors.sol";
 import {GameERC721} from  "../../contracts/libraries/game/GameERC721.sol";
+import {GameConstants} from  "../../contracts/libraries/game/GameConstants.sol";
 
 import {OwnershipFacet} from "../../contracts/vendor/facets/OwnershipFacet.sol";
 import {AdminFacet} from "../../contracts/facets/AdminFacet.sol";
@@ -47,7 +48,6 @@ contract GameTest is DiamondTest {
     using AdventurerLib for Types.Adventurer;
 
     uint256 private ADVENTURER_ID = 1;
-    uint256 private terminalTimestamp = 0;
 
     address private _deployer;
     address private _owner;
@@ -179,7 +179,7 @@ contract GameTest is DiamondTest {
         uint256 adventurerId = game.newGame(
             _deployer,
             startingWeapon,
-            keccak256(abi.encodePacked("loothero")),
+            "loothero",
             false
         );
 
@@ -188,10 +188,10 @@ contract GameTest is DiamondTest {
             return 0;
         }
 
-        Types.Adventurer memory newAdventurer = game.getAdventurer(adventurerId);
-        assertEq(newAdventurer.xp, 0, 'Wrong starting xp');
-        assertEq(newAdventurer.equipment.weapon.id, startingWeapon, 'Wrong starting weapon');
-        assertEq(newAdventurer.beastHealth, BeastSettings.STARTER_BEAST_HEALTH, 'Wrong starter beast health');
+        Types.Adventurer memory adventurer = game.getAdventurer(adventurerId);
+        assertEq(adventurer.xp, 0, 'Wrong starting xp');
+        assertEq(adventurer.equipment.weapon.id, startingWeapon, 'Wrong starting weapon');
+        assertEq(adventurer.beastHealth, BeastSettings.STARTER_BEAST_HEALTH, 'Wrong starter beast health');
         return adventurerId;
     }
 
@@ -199,7 +199,7 @@ contract GameTest is DiamondTest {
         uint256 adventurerId = game.newGame(
             _deployer,
             startingWeapon,
-            keccak256(abi.encodePacked("loothero")),
+            "loothero",
             false
         );
 
@@ -208,10 +208,10 @@ contract GameTest is DiamondTest {
             return 0;
         }
 
-        Types.Adventurer memory newAdventurer = game.getAdventurer(adventurerId);
-        assertEq(newAdventurer.xp, 0, 'Wrong starting xp');
-        assertEq(newAdventurer.equipment.weapon.id, startingWeapon, 'Wrong starting weapon');
-        assertEq(newAdventurer.beastHealth, BeastSettings.STARTER_BEAST_HEALTH, 'Wrong starter beast health');
+        Types.Adventurer memory adventurer = game.getAdventurer(adventurerId);
+        assertEq(adventurer.xp, 0, 'Wrong starting xp');
+        assertEq(adventurer.equipment.weapon.id, startingWeapon, 'Wrong starting weapon');
+        assertEq(adventurer.beastHealth, BeastSettings.STARTER_BEAST_HEALTH, 'Wrong starter beast health');
         game.attack(adventurerId, false);
         return adventurerId;
     }
@@ -232,18 +232,18 @@ contract GameTest is DiamondTest {
         game.newGame(
             _deployer,
             startingWeapon,
-            keccak256(abi.encodePacked(name)),
+            name,
             false
         );
 
         // Get adventurer state
         Types.Adventurer memory adventurer = game.getAdventurer(ADVENTURER_ID);
-        bytes32 adventurerName = game.getAdventurerName(ADVENTURER_ID);
+        string memory adventurerName = game.getAdventurerName(ADVENTURER_ID);
         Types.AdventurerMetadata memory adventurerMetaData = game.getAdventurerMeta(ADVENTURER_ID);
 
         // Verify starting weapon
         assertEq(adventurer.equipment.weapon.id, startingWeapon, "wrong starting weapon");
-        assertEq(adventurerName, keccak256(abi.encodePacked(name)), "wrong player name");
+        assertEq(adventurerName, name, "wrong player name");
         assertEq(adventurer.xp, 0, "should start with 0 xp");
         assertEq(adventurer.beastHealth, BeastSettings.STARTER_BEAST_HEALTH, "wrong starter beast health");
 
@@ -254,7 +254,7 @@ contract GameTest is DiamondTest {
         uint64 startingBlock,
         uint64 startingTime,
         uint256 startingEntropy
-    ) internal returns (IGame game) {
+    ) internal returns (IGame) {
         // start game
         IGame game = newAdventurer(startingBlock, startingTime);
 
@@ -301,7 +301,7 @@ contract GameTest is DiamondTest {
         return game;
     }
 
-    function newAdventurerLvl4(uint8 stat) internal returns (IGame game) {
+    function newAdventurerLvl4(uint8 stat) internal returns (IGame) {
         // start game on lvl 4
         uint64 startingTime = 1696201757;
         IGame game = newAdventurerLvl3(123, startingTime, 0);
@@ -331,7 +331,7 @@ contract GameTest is DiamondTest {
         return game;
     }
 
-    function newAdventurerLvl5(uint8 stat) internal returns (IGame game) {
+    function newAdventurerLvl5(uint8 stat) internal returns (IGame) {
         // start game on lvl 4
         IGame game = newAdventurerLvl4(stat);
 
@@ -1581,5 +1581,158 @@ contract GameTest is DiamondTest {
     function test_transferred_transfer() public {
         IGame game = newAdventurer(364063, 1698678554);
         transferOwnership(game, _owner, _owner_two);
+    }
+
+    function test_set_adventurer_obituary() public {
+        // deploy_game
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        // Create a new adventurer
+        uint256 adventurerId = 1;
+        addAdventurerToGame(game, ItemId.Wand);
+
+        // defeat starter beast
+        game.attack(adventurerId, false);
+
+        // don't buy anything from market
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+
+        uint256 deathDate = startingTime;
+        while (game.getAdventurer(adventurerId).health > 0) {
+            game.upgrade(adventurerId, 0, statUpgrades, shoppingCart);
+            game.explore(adventurerId, true);
+            deathDate += 1000;
+            vm.warp(deathDate);
+            game.attack(adventurerId, true);
+        }
+
+        // Verify death date was set correctly
+        Types.AdventurerMetadata memory metadata = game.getAdventurerMeta(adventurerId);
+        assertEq(metadata.deathDate, deathDate, "Death date not set correctly");
+
+        // Set obituary
+        string memory obituary = "Brave adventurer fell to a mighty beast";
+        game.setAdventurerObituary(adventurerId, obituary);
+
+        // Verify obituary was set
+        string memory storedObituary = game.getAdventurerObituary(adventurerId);
+        assertEq(obituary, storedObituary, "Obituary not set correctly");
+    }
+
+    function test_set_adventurer_obituary_after_window_closed() public {
+        // deploy_game
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        // Create a new adventurer
+        uint256 adventurerId = 1;
+        addAdventurerToGame(game, ItemId.Wand);
+
+        // defeat starter beast
+        game.attack(adventurerId, false);
+
+        // don't buy anything from market
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+
+        uint256 deathDate = startingTime;
+        while (game.getAdventurer(adventurerId).health > 0) {
+            game.upgrade(adventurerId, 0, statUpgrades, shoppingCart);
+            game.explore(adventurerId, true);
+            deathDate += 1000;
+            vm.warp(deathDate);
+            game.attack(adventurerId, true);
+        }
+
+        Types.AdventurerMetadata memory metadata = game.getAdventurerMeta(adventurerId);
+        assertEq(metadata.deathDate, deathDate, "Death date not set correctly");
+
+        // increase the blockchain to 1s past the obituary window
+        vm.warp(deathDate + (GameConstants.OBITUARY_EXPIRY_DAYS * GameConstants.SECONDS_IN_DAY) + 1);
+
+        // attempt to set obituary
+        // should panic
+        string memory obituary = "Brave adventurer fell to a mighty beast";
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.ObituaryWindowClosedError.selector));
+        game.setAdventurerObituary(adventurerId, obituary);
+    }
+
+    function test_set_adventurer_obituary_still_alive() public {
+        // deploy_game
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        // Create a new adventurer
+        uint256 adventurerId = 1;
+        addAdventurerToGame(game, ItemId.Wand);
+
+        // defeat starter beast
+        game.attack(adventurerId, false);
+
+        // attempt to set obituary
+        // should panic
+        string memory obituary = "Brave adventurer fell to a mighty beast";
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.AdventurerIsAliveError.selector));
+        game.setAdventurerObituary(adventurerId, obituary);
+    }
+
+    function test_dead_adventurer_metadata() public {
+        // deploy_game
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        // Create a new adventurer
+        uint256 adventurerId = 1;
+        addAdventurerToGame(game, ItemId.Wand);
+
+        // defeat starter beast
+        game.attack(adventurerId, false);
+
+        // don't buy anything from market
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+
+        uint256 deathDate = startingTime;
+        while (game.getAdventurer(adventurerId).health > 0) {
+            game.upgrade(adventurerId, 0, statUpgrades, shoppingCart);
+            game.explore(adventurerId, true);
+            deathDate += 1000;
+            vm.warp(deathDate);
+            game.attack(adventurerId, true);
+        }
+
+        Types.AdventurerMetadata memory metadata = game.getAdventurerMeta(adventurerId);
+        assertEq(metadata.deathDate, deathDate, "Death date not set correctly");
+        assertEq(metadata.birthDate, startingTime, "Birth date not set correctly");
     }
 }

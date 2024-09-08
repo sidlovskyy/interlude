@@ -32,7 +32,7 @@ contract AdventurerFacet is WithStorage, IAdventurerFacet {
     /// @notice Allows an adventurer to update their name.
     /// @param adventurerId A adventurerId representing the unique ID of the adventurer.
     /// @param name A string representing the new name of the adventurer.
-    function updateAdventurerName(uint256 adventurerId, bytes32 name) external {
+    function updateAdventurerName(uint256 adventurerId, string calldata name) external {
         // verify caller owns adventurer
         LibGameUtils._assertOwnership(adventurerId);
 
@@ -54,7 +54,7 @@ contract AdventurerFacet is WithStorage, IAdventurerFacet {
     /// @notice Allows an adventurer to set their obituary.
     /// @param adventurerId A uint256 representing the unique ID of the adventurer.
     /// @param obituary A ByteArray representing the obituary of the adventurer.
-    function setAdventurerObituary(uint256 adventurerId, bytes32 obituary) external {
+    function setAdventurerObituary(uint256 adventurerId, string calldata obituary) external {
         // assert caller owners adventurer
         LibGameUtils._assertOwnership(adventurerId);
 
@@ -63,7 +63,7 @@ contract AdventurerFacet is WithStorage, IAdventurerFacet {
         LibGameUtils._assertIsDead(adventurer);
 
         // assert obituary has not already been set
-        if (gs().adventurerObituary[adventurerId].length > 0) revert IGameErrors.ObituaryAlreadySetError();
+        if (bytes(gs().adventurerObituary[adventurerId]).length > 0) revert IGameErrors.ObituaryAlreadySetError();
 
         // assert OBITUARY_EXPIRY_DAYS have not passed since adventurer's death
         uint64 deathDate = LibGameUtils._loadAdventurerMetadata(adventurerId).deathDate;
@@ -95,11 +95,11 @@ contract AdventurerFacet is WithStorage, IAdventurerFacet {
         return LibGameUtils._loadAdventurer(adventurerId);
     }
 
-    function getAdventurerName(uint256 adventurerId) external override view returns (bytes32) {
+    function getAdventurerName(uint256 adventurerId) external override view returns (string memory) {
         return gs().adventurerName[adventurerId];
     }
 
-    function getAdventurerObituary(uint256 adventurerId) external override view returns (bytes32) {
+    function getAdventurerObituary(uint256 adventurerId) external override view returns (string memory) {
         return gs().adventurerObituary[adventurerId];
     }
 

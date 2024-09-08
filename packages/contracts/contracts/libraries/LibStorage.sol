@@ -8,8 +8,8 @@ import "./game/GameERC721.sol";
 struct GameStorage {
     mapping(uint256 => Types.Adventurer) adventurers;
     mapping(uint256 => Types.AdventurerMetadata) adventurerMeta;
-    mapping(uint256 => bytes32) adventurerName;
-    mapping(uint256 => bytes32) adventurerObituary;
+    mapping(uint256 => string) adventurerName;
+    mapping(uint256 => string) adventurerObituary;
     mapping(uint256 => Types.Bag) bags;
     address collectibleBeasts;
     address dao;

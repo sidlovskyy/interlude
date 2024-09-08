@@ -4,9 +4,9 @@ pragma solidity ^0.8.0;
 import {Types} from "../../libraries/Types.sol";
 
 interface IAdventurerFacet {
-    function updateAdventurerName(uint256 adventurerId, bytes32 name) external;
+    function updateAdventurerName(uint256 adventurerId, string calldata name) external;
 
-    function setAdventurerObituary(uint256 adventurerId, bytes32 obituary) external;
+    function setAdventurerObituary(uint256 adventurerId, string calldata obituary) external;
 
     function slayExpiredAdventurers(uint256[] calldata adventurerIds) external;
 
@@ -14,9 +14,9 @@ interface IAdventurerFacet {
 
     function getAdventurer(uint256 adventurerId) external view returns (Types.Adventurer memory);
 
-    function getAdventurerName(uint256 adventurerId) external view returns (bytes32);
+    function getAdventurerName(uint256 adventurerId) external view returns (string memory);
 
-    function getAdventurerObituary(uint256 adventurerId) external view returns (bytes32);
+    function getAdventurerObituary(uint256 adventurerId) external view returns (string memory);
 
     function getAdventurerNoBoosts(uint256 adventurerId) external view returns (Types.Adventurer memory);
 

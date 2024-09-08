@@ -5,7 +5,7 @@ interface IGameFacet {
     function newGame(
         address clientRewardAddress,
         uint8 weapon,
-        bytes32 name,
+        string calldata name,
         bool delayReveal
     ) external returns (uint256);
 }
