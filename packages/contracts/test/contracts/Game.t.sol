@@ -11,7 +11,7 @@ import {DiamondLoupeFacet} from "../../contracts/vendor/facets/DiamondLoupeFacet
 import {Types} from  "../../contracts/libraries/Types.sol";
 import {DiamondInit} from  "../../contracts/libraries/DiamondInit.sol";
 
-import {BeastSettings} from  "../../contracts/libraries/beasts/BeastConstants.sol";
+import {BeastSettings, BeastId} from  "../../contracts/libraries/beasts/BeastConstants.sol";
 import {LootLib} from  "../../contracts/libraries/loot/LootLib.sol";
 import {ItemId} from  "../../contracts/libraries/loot/LootConstants.sol";
 import {BagLib} from  "../../contracts/libraries/adventurer/Bag.sol";
@@ -1366,5 +1366,99 @@ contract GameTest is DiamondTest {
         dropItems[0] = ItemId.Wand;
 
         game.drop(ADVENTURER_ID, dropItems);
+    }
+
+    function test_different_starter_beasts() public {
+        uint64 startingBlock = 364063;
+        uint64 startingTimestamp = 1698678554;
+        (IGame game,) = deployGame(startingBlock, startingTimestamp, 0);
+
+        uint256 gameCount = game.getGameCount();
+        assertEq(gameCount, 0, "Game count should be 0");
+
+        uint256 player1 = addAdventurerToGame(game, ItemId.Wand);
+        Types.Beast memory starterBeastGameOne = game.getAttackingBeast(player1);
+
+        uint256 player2 = addAdventurerToGame(game, ItemId.Wand);
+        Types.Beast memory starterBeastGameTwo = game.getAttackingBeast(player2);
+
+        uint256 player3 = addAdventurerToGame(game, ItemId.Wand);
+        Types.Beast memory starterBeastGameThree = game.getAttackingBeast(player3);
+
+        uint256 player4 = addAdventurerToGame(game, ItemId.Wand);
+        Types.Beast memory starterBeastGameFour = game.getAttackingBeast(player4);
+
+        uint256 player5 = addAdventurerToGame(game, ItemId.Wand);
+        Types.Beast memory starterBeastGameFive = game.getAttackingBeast(player5);
+
+        uint256 player6 = addAdventurerToGame(game, ItemId.Wand);
+        Types.Beast memory starterBeastGameSix = game.getAttackingBeast(player6);
+
+        // assert all games starting with a Wand get a T5 Brute for starter beast
+        assertTrue(
+            starterBeastGameOne.id >= BeastId.Troll && starterBeastGameOne.id <= BeastId.Skeleton,
+            "Wrong starter beast for game 1"
+        );
+        assertTrue(
+            starterBeastGameTwo.id >= BeastId.Troll && starterBeastGameTwo.id <= BeastId.Skeleton,
+            "Wrong starter beast for game 2"
+        );
+        assertTrue(
+            starterBeastGameThree.id >= BeastId.Troll && starterBeastGameThree.id <= BeastId.Skeleton,
+            "Wrong starter beast for game 3"
+        );
+        assertTrue(
+            starterBeastGameFour.id >= BeastId.Troll && starterBeastGameFour.id <= BeastId.Skeleton,
+            "Wrong starter beast for game 4"
+        );
+        assertTrue(
+            starterBeastGameFive.id >= BeastId.Troll && starterBeastGameFive.id <= BeastId.Skeleton,
+            "Wrong starter beast for game 5"
+        );
+
+        // assert first five games are all unique
+        assertTrue(starterBeastGameOne.id != starterBeastGameTwo.id, "Same starter beast for games 1 and 2");
+        assertTrue(starterBeastGameOne.id != starterBeastGameThree.id, "Same starter beast for games 1 and 3");
+        assertTrue(starterBeastGameOne.id != starterBeastGameFour.id, "Same starter beast for games 1 and 4");
+        assertTrue(starterBeastGameOne.id != starterBeastGameFive.id, "Same starter beast for games 1 and 5");
+        assertTrue(starterBeastGameTwo.id != starterBeastGameThree.id, "Same starter beast for games 2 and 3");
+        assertTrue(starterBeastGameTwo.id != starterBeastGameFour.id, "Same starter beast for games 2 and 4");
+        assertTrue(starterBeastGameTwo.id != starterBeastGameFive.id, "Same starter beast for games 2 and 5");
+        assertTrue(starterBeastGameThree.id != starterBeastGameFour.id, "Same starter beast for games 3 and 4");
+        assertTrue(starterBeastGameThree.id != starterBeastGameFive.id, "Same starter beast for games 3 and 5");
+        assertTrue(starterBeastGameFour.id != starterBeastGameFive.id, "Same starter beast for games 4 and 5");
+
+        // sixth game wraps around and gets same beast as the first game
+        assertEq(starterBeastGameOne.id, starterBeastGameSix.id, "Game 1 and 6 should have the same beast");
+
+        // Assert Book start gets T5 Brutes
+        addAdventurerToGame(game, ItemId.Book);
+        gameCount = game.getGameCount();
+        Types.Beast memory starterBeastBookStart = game.getAttackingBeast(gameCount);
+        assertEq(gameCount, 7, "Game count should be 7");
+        assertTrue(
+            starterBeastBookStart.id >= BeastId.Troll && starterBeastBookStart.id <= BeastId.Skeleton,
+            "Wrong starter beast for Book"
+        );
+
+        // Assert Club start gets T5 Hunter
+        addAdventurerToGame(game, ItemId.Club);
+        gameCount = game.getGameCount();
+        Types.Beast memory starterBeastClubStart = game.getAttackingBeast(gameCount);
+        assertEq(gameCount, 8, "Game count should be 8");
+        assertTrue(
+            starterBeastClubStart.id >= BeastId.Bear && starterBeastClubStart.id <= BeastId.Rat,
+            "Wrong starter beast for Club"
+        );
+
+        // Assert Club start gets T5 Hunter
+        addAdventurerToGame(game, ItemId.ShortSword);
+        gameCount = game.getGameCount();
+        Types.Beast memory starterBeastSwordStart = game.getAttackingBeast(gameCount);
+        assertEq(gameCount, 9, "Game count should be 9");
+        assertTrue(
+            starterBeastSwordStart.id >= BeastId.Fairy && starterBeastSwordStart.id <= BeastId.Gnome,
+            "Wrong starter beast for ShortSword"
+        );
     }
 }
