@@ -3,6 +3,8 @@ pragma solidity ^0.8.0;
 
 import "forge-std/console.sol";
 
+import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
+
 import {Diamond} from  "../../contracts/vendor/Diamond.sol";
 import {IDiamondCut} from  "../../contracts/vendor/interfaces/IDiamondCut.sol";
 import {DiamondCutFacet} from  "../../contracts/vendor/facets/DiamondCutFacet.sol";
@@ -21,7 +23,7 @@ import {AdventurerLib} from  "../../contracts/libraries/adventurer/Adventurer.so
 import {AdventurerConstants} from  "../../contracts/libraries/adventurer/constants/AdventurerConstants.sol";
 
 import {IGameErrors} from "../../contracts/libraries/game/IGameErrors.sol";
-import {IGameERC721, GameERC721} from  "../../contracts/libraries/game/GameERC721.sol";
+import {GameERC721} from  "../../contracts/libraries/game/GameERC721.sol";
 
 import {OwnershipFacet} from "../../contracts/vendor/facets/OwnershipFacet.sol";
 import {AdminFacet} from "../../contracts/facets/AdminFacet.sol";
@@ -48,6 +50,8 @@ contract GameTest is DiamondTest {
     uint256 private terminalTimestamp = 0;
 
     address private _deployer;
+    address private _owner;
+    address private _owner_two;
 
     DiamondInit private _diamondInit;
     DiamondCutFacet private _diamondCutFacet;
@@ -55,6 +59,8 @@ contract GameTest is DiamondTest {
 
     function setUp() public {
         _deployer = address(this);
+        _owner = vm.addr(1);
+        _owner_two = vm.addr(2);
 
         _diamondInit = new DiamondInit();
         _diamondCutFacet = new DiamondCutFacet();
@@ -134,7 +140,7 @@ contract GameTest is DiamondTest {
         uint64 startingBlock,
         uint64 startingTime,
         uint64 terminalTimestamp
-    ) internal returns (IGame, IGameERC721) {
+    ) internal returns (IGame, IERC721) {
         vm.roll(startingBlock);
         vm.warp(startingTime);
 
@@ -216,6 +222,8 @@ contract GameTest is DiamondTest {
     ) internal returns (IGame game) {
         uint64 terminalTimestamp = 0;
         (game,) = deployGame(startingBlock, startingTime, terminalTimestamp);
+
+        vm.startPrank(_owner);
 
         uint8 startingWeapon = ItemId.Wand;
         string memory name = "abcdefghijklmno";
@@ -1460,5 +1468,118 @@ contract GameTest is DiamondTest {
             starterBeastSwordStart.id >= BeastId.Fairy && starterBeastSwordStart.id <= BeastId.Gnome,
             "Wrong starter beast for ShortSword"
         );
+    }
+
+    function transferOwnership(IGame game, address from, address to) private {
+        IERC721 erc721 = IERC721(game.getErc721Address());
+        erc721.transferFrom(from, to, ADVENTURER_ID);
+    }
+
+    function test_transferred_attack() public {
+        IGame game = newAdventurer(364063, 1698678554);
+        transferOwnership(game, _owner, _owner_two);
+        vm.startPrank(_owner_two);
+        game.attack(ADVENTURER_ID, false);
+    }
+
+    function test_original_owner_attack() public {
+        IGame game = newAdventurer(364063, 1698678554);
+        transferOwnership(game, _owner, _owner_two);
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.NotOwnerError.selector));
+        game.attack(ADVENTURER_ID, false);
+    }
+
+    function test_original_owner_upgrade() public {
+        IGame game = newAdventurerLvl2(364063, 1698678554, 0);
+        transferOwnership(game, _owner, _owner_two);
+
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.NotOwnerError.selector));
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+    }
+
+    function test_original_owner_explore() public {
+        IGame game = newAdventurerLvl2(364063, 1698678554, 0);
+        transferOwnership(game, _owner, _owner_two);
+        vm.startPrank(_owner_two);
+
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        vm.startPrank(_owner);
+
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.NotOwnerError.selector));
+        game.explore(ADVENTURER_ID, true);
+    }
+
+    function test_original_owner_flee() public {
+        IGame game = newAdventurerLvl2(364063, 1698678554, 0);
+        transferOwnership(game, _owner, _owner_two);
+        vm.startPrank(_owner_two);
+
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        // go explore
+        game.explore(ADVENTURER_ID, true);
+
+        vm.startPrank(_owner);
+
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.NotOwnerError.selector));
+        game.flee(ADVENTURER_ID, true);
+    }
+
+    function test_transferred_upgrade_explore_flee() public {
+        IGame game = newAdventurerLvl2(364063, 1698678554, 0);
+        transferOwnership(game, _owner, _owner_two);
+        vm.startPrank(_owner_two);
+
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        // go explore
+        game.explore(ADVENTURER_ID, true);
+        game.flee(ADVENTURER_ID, true);
+    }
+
+    function test_transferred_transfer() public {
+        IGame game = newAdventurer(364063, 1698678554);
+        transferOwnership(game, _owner, _owner_two);
     }
 }

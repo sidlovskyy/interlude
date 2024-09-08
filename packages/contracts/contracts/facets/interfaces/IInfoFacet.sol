@@ -15,4 +15,6 @@ interface IInfoFacet {
     function getLeaderboard() external view returns (Types.Leaderboard memory);
 
     function getCostToPlay() external view returns (uint128);
+
+    function getErc721Address() external view returns (address);
 }
