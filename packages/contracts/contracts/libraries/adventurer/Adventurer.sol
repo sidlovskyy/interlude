@@ -1069,7 +1069,7 @@ library AdventurerLib {
         return uint256(keccak256(abi.encodePacked(adventurerXp, adventurerId)));
     }
 
-    function applyHealthBoostFromVitalityUnlock(Types.Adventurer memory adventurer, Types.SpecialPowers memory itemSpecials) internal {
+    function applyHealthBoostFromVitalityUnlock(Types.Adventurer memory adventurer, Types.SpecialPowers memory itemSpecials) internal pure {
         // get the vitality boost for the special
         uint8 vitBoost = getVitalityItemBoost(itemSpecials.special1);
 

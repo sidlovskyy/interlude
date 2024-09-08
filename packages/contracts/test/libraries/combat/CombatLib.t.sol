@@ -6,12 +6,12 @@ import "forge-std/Test.sol";
 import {CombatLib} from  "../../../contracts/libraries/combat/CombatLib.sol";
 
 contract CombatLibTest is Test {
-    function test_get_enemy_starting_health_new() public {
+    function test_get_enemy_starting_health_new() public pure {
         uint16 enemyStartingHealth = CombatLib.getRandomStartingHealth(1, 0);
         assertEq(enemyStartingHealth, 11);
     }
 
-    function test_get_level_from_xp() public {
+    function test_get_level_from_xp() public pure {
         assertEq(CombatLib.getLevelFromXp(0), 1, "XP 0 should return Level 1");
         assertEq(CombatLib.getLevelFromXp(1), 1, "XP 1 should return Level 1");
         assertEq(CombatLib.getLevelFromXp(2), 1, "XP 2 should return Level 1");

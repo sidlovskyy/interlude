@@ -21,7 +21,7 @@ import {AdventurerLib} from  "../../contracts/libraries/adventurer/Adventurer.so
 import {AdventurerConstants} from  "../../contracts/libraries/adventurer/constants/AdventurerConstants.sol";
 
 import {IGameErrors} from "../../contracts/libraries/game/IGameErrors.sol";
-import {GameERC721} from  "../../contracts/libraries/game/GameERC721.sol";
+import {IGameERC721, GameERC721} from  "../../contracts/libraries/game/GameERC721.sol";
 
 import {OwnershipFacet} from "../../contracts/vendor/facets/OwnershipFacet.sol";
 import {AdminFacet} from "../../contracts/facets/AdminFacet.sol";
@@ -45,24 +45,19 @@ contract GameTest is DiamondTest {
     using AdventurerLib for Types.Adventurer;
 
     uint256 private ADVENTURER_ID = 1;
+    uint256 private terminalTimestamp = 0;
 
     address private _deployer;
-    DiamondCutFacet private _diamondCutFacet;
-    IGame private _game;
 
-    GameERC721 private _erc721;
+    DiamondInit private _diamondInit;
+    DiamondCutFacet private _diamondCutFacet;
+    IDiamondCut.FacetCut[] private _cuts;
 
     function setUp() public {
         _deployer = address(this);
 
-        _erc721 = new GameERC721();
-
+        _diamondInit = new DiamondInit();
         _diamondCutFacet = new DiamondCutFacet();
-
-        Diamond diamond = new Diamond(_deployer, address(_diamondCutFacet));
-        _game = IGame(address(diamond));
-
-        DiamondInit diamondInit = new DiamondInit();
 
         IDiamondCut.FacetCut[] memory cuts = new IDiamondCut.FacetCut[](11);
 
@@ -132,18 +127,34 @@ contract GameTest is DiamondTest {
             functionSelectors: generateSelectors("UpgradeFacet")
         });
 
+        _cuts = cuts;
+    }
+
+    function deployGame(
+        uint64 startingBlock,
+        uint64 startingTime,
+        uint64 terminalTimestamp
+    ) internal returns (IGame, IGameERC721) {
+        vm.roll(startingBlock);
+        vm.warp(startingTime);
+
+        GameERC721 erc721 = new GameERC721();
+
+        Diamond diamond = new Diamond(_deployer, address(_diamondCutFacet));
+        IGame game = IGame(address(diamond));
+
         DiamondInit.InitArgs memory initArgs = DiamondInit.InitArgs({
             lords: address(0),
             ethAddress: address(0),
             dao: address(0),
             pgAddress: address(0),
             collectibleBeasts: address(0),
-            terminalTimestamp: 0,
+            terminalTimestamp: terminalTimestamp,
             randomnessContractAddress: address(0),
             randomnessRotationInterval: 1,
             oracleAddress: address(0),
             renderContract: address(0),
-            erc721Address: address(_erc721)
+            erc721Address: address(erc721)
         });
 
         bytes memory diamondInitCallData = abi.encodeWithSelector(
@@ -151,24 +162,51 @@ contract GameTest is DiamondTest {
             initArgs
         );
 
-        IDiamondCut(address(_game)).diamondCut(cuts, address(diamondInit), diamondInitCallData);
+        IDiamondCut(address(game)).diamondCut(_cuts, address(_diamondInit), diamondInitCallData);
 
-        _erc721.transferOwnership(address(_game));
+        erc721.transferOwnership(address(game));
+
+        return (game, erc721);
     }
 
-    function addLevel2AdventurerToGame(uint8 startingWeapon) internal returns (uint256) {
-        uint256 adventurerId = _game.newGame(
+    function addAdventurerToGame(IGame game, uint8 startingWeapon) internal returns (uint256) {
+        uint256 adventurerId = game.newGame(
             _deployer,
             startingWeapon,
             keccak256(abi.encodePacked("loothero")),
             false
         );
 
-        Types.Adventurer memory newAdventurer = _game.getAdventurer(adventurerId);
+        // if new game is reverted skip asserts bellow as these would crash
+        if (adventurerId == 0) {
+            return 0;
+        }
+
+        Types.Adventurer memory newAdventurer = game.getAdventurer(adventurerId);
         assertEq(newAdventurer.xp, 0, 'Wrong starting xp');
-        assertEq(newAdventurer.equipment.weapon.id, ItemId.Wand, 'Wrong starting weapon');
+        assertEq(newAdventurer.equipment.weapon.id, startingWeapon, 'Wrong starting weapon');
         assertEq(newAdventurer.beastHealth, BeastSettings.STARTER_BEAST_HEALTH, 'Wrong starter beast health');
-        _game.attack(adventurerId, false);
+        return adventurerId;
+    }
+
+    function addLevel2AdventurerToGame(IGame game, uint8 startingWeapon) internal returns (uint256) {
+        uint256 adventurerId = game.newGame(
+            _deployer,
+            startingWeapon,
+            keccak256(abi.encodePacked("loothero")),
+            false
+        );
+
+        // if new game is reverted skip asserts bellow as these would crash
+        if (adventurerId == 0) {
+            return 0;
+        }
+
+        Types.Adventurer memory newAdventurer = game.getAdventurer(adventurerId);
+        assertEq(newAdventurer.xp, 0, 'Wrong starting xp');
+        assertEq(newAdventurer.equipment.weapon.id, startingWeapon, 'Wrong starting weapon');
+        assertEq(newAdventurer.beastHealth, BeastSettings.STARTER_BEAST_HEALTH, 'Wrong starter beast health');
+        game.attack(adventurerId, false);
         return adventurerId;
     }
 
@@ -176,14 +214,14 @@ contract GameTest is DiamondTest {
         uint64 startingBlock,
         uint64 startingTime
     ) internal returns (IGame game) {
-        vm.roll(startingBlock);
-        vm.warp(startingTime);
+        uint64 terminalTimestamp = 0;
+        (game,) = deployGame(startingBlock, startingTime, terminalTimestamp);
 
         uint8 startingWeapon = ItemId.Wand;
         string memory name = "abcdefghijklmno";
 
         // Start new game
-        _game.newGame(
+        game.newGame(
             _deployer,
             startingWeapon,
             keccak256(abi.encodePacked(name)),
@@ -191,9 +229,9 @@ contract GameTest is DiamondTest {
         );
 
         // Get adventurer state
-        Types.Adventurer memory adventurer = _game.getAdventurer(ADVENTURER_ID);
-        bytes32 adventurerName = _game.getAdventurerName(ADVENTURER_ID);
-        Types.AdventurerMetadata memory adventurerMetaData = _game.getAdventurerMeta(ADVENTURER_ID);
+        Types.Adventurer memory adventurer = game.getAdventurer(ADVENTURER_ID);
+        bytes32 adventurerName = game.getAdventurerName(ADVENTURER_ID);
+        Types.AdventurerMetadata memory adventurerMetaData = game.getAdventurerMeta(ADVENTURER_ID);
 
         // Verify starting weapon
         assertEq(adventurer.equipment.weapon.id, startingWeapon, "wrong starting weapon");
@@ -201,7 +239,7 @@ contract GameTest is DiamondTest {
         assertEq(adventurer.xp, 0, "should start with 0 xp");
         assertEq(adventurer.beastHealth, BeastSettings.STARTER_BEAST_HEALTH, "wrong starter beast health");
 
-        return _game;
+        return game;
     }
 
     function newAdventurerLvl2(
@@ -338,7 +376,7 @@ contract GameTest is DiamondTest {
         || itemId == bag.item12.id
         || itemId == bag.item13.id
         || itemId == bag.item14.id
-        || itemId == bag.item15.id;
+            || itemId == bag.item15.id;
     }
 
     function test_start() public {
@@ -440,7 +478,7 @@ contract GameTest is DiamondTest {
 
         // create 50 new games
         for (uint16 i = 1; i < numberOfGames; i++) {
-            gameIds[i] = addLevel2AdventurerToGame(ItemId.Wand);
+            gameIds[i] = addLevel2AdventurerToGame(game, ItemId.Wand);
         }
 
         // upgrade players in all games
@@ -1111,7 +1149,7 @@ contract GameTest is DiamondTest {
         uint8[] memory marketItems = game.getMarket(ADVENTURER_ID);
         uint8 purchasedItemId = marketItems[0];
         Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](1);
-        shoppingCart[0] = Types.ItemPurchase({ itemId: purchasedItemId, equip: false });
+        shoppingCart[0] = Types.ItemPurchase({itemId: purchasedItemId, equip: false});
 
         // buy first item on market and bag it
         Types.Stats memory statUpgrades = Types.Stats({
@@ -1222,5 +1260,111 @@ contract GameTest is DiamondTest {
         });
         vm.expectRevert(abi.encodeWithSelector(IGameErrors.InsufficientStatUpgradesError.selector));
         game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+    }
+
+    function test_upgrade_adventurer() public {
+        // deploy and start new game
+        IGame game = newAdventurerLvl2(1006, 1696201757, 0);
+
+        // get original adventurer state
+        Types.Adventurer memory adventurer = game.getAdventurer(ADVENTURER_ID);
+        uint8 originalCharisma = adventurer.stats.charisma;
+        uint16 originalHealth = adventurer.health;
+
+        // buy a potion
+        uint8 potions = 1;
+
+        // buy two items
+        uint8[] memory marketInventory = game.getMarket(ADVENTURER_ID);
+        Types.ItemPurchase[] memory itemsToPurchase = new Types.ItemPurchase[](2);
+        Types.ItemPurchase memory purchaseAndEquip = Types.ItemPurchase({itemId: marketInventory[4], equip: true});
+        Types.ItemPurchase memory purchaseAndNotEquip = Types.ItemPurchase({itemId: marketInventory[3], equip: false});
+        itemsToPurchase[0] = purchaseAndEquip;
+        itemsToPurchase[1] = purchaseAndNotEquip;
+
+        // Stat upgrades
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+
+        // call upgrade
+        game.upgrade(ADVENTURER_ID, potions, statUpgrades, itemsToPurchase);
+
+        // get updated adventurer state
+        adventurer = game.getAdventurer(ADVENTURER_ID);
+
+        // assert health was increased by one potion
+        assertEq(adventurer.health, originalHealth + AdventurerConstants.POTION_HEALTH_AMOUNT, "Health not increased");
+        // assert charisma was increased
+        assertEq(adventurer.stats.charisma, originalCharisma + 1, "Charisma not increased");
+        // assert stat point was used
+        assertEq(adventurer.statUpgradesAvailable, 0, "Stat point was not used");
+        // assert adventurer has the purchased items
+        assertTrue(adventurer.equipment.isEquipped(purchaseAndEquip.itemId), "Purchased item should be equipped");
+        assertFalse(adventurer.equipment.isEquipped(purchaseAndNotEquip.itemId), "Non-equipped item should not be equipped");
+    }
+
+    function test_terminal_timestamp_reached() public {
+        uint64 startingBlock = 1;
+        uint64 startingTimestamp = 1;
+        uint64 terminalTimestamp = 100;
+        (IGame game,) = deployGame(startingBlock, startingTimestamp, terminalTimestamp);
+
+        // add a player to the game
+        addAdventurerToGame(game, ItemId.Wand);
+
+        // advance blockchain timestamp beyond terminal timestamp
+        vm.warp(terminalTimestamp + 1);
+
+        // try to start a new game
+        // should panic with 'terminal time reached'
+        // which test is annotated to expect
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.TerminalTimeReachedError.selector));
+        addAdventurerToGame(game, ItemId.Wand);
+    }
+
+    function test_terminal_timestamp_not_set() public {
+        uint64 startingBlock = 1;
+        uint64 startingTimestamp = 1;
+        uint64 terminalTimestamp = 0;
+        (IGame game,) = deployGame(startingBlock, startingTimestamp, terminalTimestamp);
+
+        // add a player to the game
+        addAdventurerToGame(game, ItemId.Wand);
+
+        // advance blockchain timestamp to max u64
+        uint64 maxUint64Timestamp = type(uint64).max;
+        vm.warp(maxUint64Timestamp);
+
+        // verify we can still start a new game
+        addAdventurerToGame(game, ItemId.Wand);
+    }
+
+    function test_no_dropping_starter_weapon_during_starter_beast() public {
+        IGame game = newAdventurer(1000, 1696201757);
+
+        // try to drop starter weapon during starter beast battle
+        uint8[] memory dropItems = new uint8[](1);
+        dropItems[0] = ItemId.Wand;
+
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.CantDropDuringStarterBeastError.selector));
+        game.drop(ADVENTURER_ID, dropItems);
+    }
+
+    function test_drop_starter_item_after_starter_beast() public {
+        IGame game = newAdventurer(1000, 1696201757);
+        game.attack(ADVENTURER_ID, true);
+
+        // try to drop starter weapon during starter beast battle
+        uint8[] memory dropItems = new uint8[](1);
+        dropItems[0] = ItemId.Wand;
+
+        game.drop(ADVENTURER_ID, dropItems);
     }
 }
