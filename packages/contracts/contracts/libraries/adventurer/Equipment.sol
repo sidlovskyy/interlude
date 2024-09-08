@@ -166,7 +166,7 @@ library EquipmentLib {
     /// @notice Drops an item from the adventurer
     /// @param self: The Equipment to drop the item from
     /// @param itemId: The ID of the item to drop
-    function drop(Types.Equipment memory self, uint8 itemId) external pure {
+    function drop(Types.Equipment memory self, uint8 itemId) internal pure {
         if (self.weapon.id == itemId) {
             self.weapon.id = 0;
             self.weapon.xp = 0;

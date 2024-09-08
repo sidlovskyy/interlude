@@ -315,6 +315,32 @@ contract GameTest is DiamondTest {
         return game;
     }
 
+    function alreadyOwned(uint256 itemId, Types.Adventurer memory adventurer, Types.Bag memory bag) internal pure returns (bool) {
+        return itemId == adventurer.equipment.weapon.id
+        || itemId == adventurer.equipment.chest.id
+        || itemId == adventurer.equipment.head.id
+        || itemId == adventurer.equipment.waist.id
+        || itemId == adventurer.equipment.foot.id
+        || itemId == adventurer.equipment.hand.id
+        || itemId == adventurer.equipment.ring.id
+        || itemId == adventurer.equipment.neck.id
+        || itemId == bag.item1.id
+        || itemId == bag.item2.id
+        || itemId == bag.item3.id
+        || itemId == bag.item4.id
+        || itemId == bag.item5.id
+        || itemId == bag.item6.id
+        || itemId == bag.item7.id
+        || itemId == bag.item8.id
+        || itemId == bag.item9.id
+        || itemId == bag.item10.id
+        || itemId == bag.item11.id
+        || itemId == bag.item12.id
+        || itemId == bag.item13.id
+        || itemId == bag.item14.id
+        || itemId == bag.item15.id;
+    }
+
     function test_start() public {
         IGame game = newAdventurer(1000, 1696201757);
         game.getAdventurer(ADVENTURER_ID);
@@ -987,7 +1013,7 @@ contract GameTest is DiamondTest {
 
         // get number of potions required to reach full health
         uint8 potionsToFullHealth = uint8(AdventurerConstants.POTION_HEALTH_AMOUNT /
-            (AdventurerLib.getMaxHealth(adventurer.stats) - adventurer.health));
+        (AdventurerLib.getMaxHealth(adventurer.stats) - adventurer.health));
 
         // attempt to buy one more potion than is required to reach full health
         // this should result in a panic 'Health already full'
@@ -1075,5 +1101,126 @@ contract GameTest is DiamondTest {
             // adventurer.stats.charisma here is 2 but it's 1 in original version due to different seed (hash algorithm)
             "Wrong level 2 potion price"
         );
+    }
+
+    function test_drop_item() public {
+        // start new game on level 2 so we have access to the market
+        IGame game = newAdventurerLvl2(1000, 1696201757, 0);
+
+        // get items from market
+        uint8[] memory marketItems = game.getMarket(ADVENTURER_ID);
+        uint8 purchasedItemId = marketItems[0];
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](1);
+        shoppingCart[0] = Types.ItemPurchase({ itemId: purchasedItemId, equip: false });
+
+        // buy first item on market and bag it
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        // get adventurer state
+        Types.Adventurer memory adventurer = game.getAdventurer(ADVENTURER_ID);
+        // get bag state
+        Types.Bag memory bag = game.getBag(ADVENTURER_ID);
+
+        // assert adventurer has starting weapon equipped
+        assertTrue(adventurer.equipment.weapon.id != 0, "Adventurer should have weapon equipped");
+        // assert bag has the purchased item
+        (bool contains,) = bag.contains(purchasedItemId);
+        assertTrue(contains, "Item should be in the bag");
+
+        // create drop list consisting of adventurers equipped weapon and purchased item that is in bag
+        uint8[] memory dropList = new uint8[](2);
+        dropList[0] = adventurer.equipment.weapon.id;
+        dropList[1] = purchasedItemId;
+
+        // call contract drop
+        game.drop(ADVENTURER_ID, dropList);
+
+        // get adventurer state
+        adventurer = game.getAdventurer(ADVENTURER_ID);
+        // get bag state
+        bag = game.getBag(ADVENTURER_ID);
+
+        // assert adventurer has no weapon equipped
+        assertEq(adventurer.equipment.weapon.id, 0, "Weapon should be removed");
+        assertEq(adventurer.equipment.weapon.xp, 0, "Weapon XP should be reset");
+
+        // assert bag does not have the purchased item
+        (contains,) = bag.contains(purchasedItemId);
+        assertTrue(!contains, "Item should not be in bag");
+    }
+
+    function test_drop_item_without_ownership() public {
+        // start new game on level 2 so we have access to the market
+        IGame game = newAdventurerLvl2(1000, 1696201757, 0);
+
+        // initialize an array with 20 items in it
+        uint8[] memory dropList = new uint8[](1);
+        dropList[0] = 255;
+
+        // try to drop an item the adventurer doesn't own
+        // this should result in a panic 'Item not owned by adventurer'
+        // this test is annotated to expect that panic
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.ItemNotOwnedByAdventurerError.selector));
+        game.drop(ADVENTURER_ID, dropList);
+    }
+
+    function test_upgrade_stats() public {
+        // deploy and start new game
+        IGame game = newAdventurerLvl2(1000, 1696201757, 0);
+
+        // get adventurer state
+        Types.Adventurer memory adventurer = game.getAdventurer(ADVENTURER_ID);
+        uint256 originalCharisma = adventurer.stats.charisma;
+
+        // call upgrade_stats with stat upgrades
+        // TODO: test with more than one which is challenging
+        // because we need a multi-level or G20 stat unlocks
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 1,
+            luck: 0
+        });
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
+
+        // get update adventurer state
+        adventurer = game.getAdventurer(ADVENTURER_ID);
+
+        // assert charisma was increased
+        assertEq(adventurer.stats.charisma, originalCharisma + 1, "Charisma not increased");
+        // assert stat point was used
+        assertEq(adventurer.statUpgradesAvailable, 0, "Stat upgrade point was not used");
+    }
+
+    function test_upgrade_stats_not_enough_points() public {
+        // deploy and start new game
+        IGame game = newAdventurerLvl2(1000, 1696201757, 0);
+
+        // try to upgrade charisma x2 with only 1 stat available
+        Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
+        Types.Stats memory statUpgrades = Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 2,
+            luck: 0
+        });
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.InsufficientStatUpgradesError.selector));
+        game.upgrade(ADVENTURER_ID, 0, statUpgrades, shoppingCart);
     }
 }
