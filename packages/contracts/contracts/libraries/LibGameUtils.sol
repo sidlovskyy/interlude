@@ -70,7 +70,7 @@ library LibGameUtils {
     /// @dev This function is called when the adventurer name is loaded.
     /// @param adventurerId A uint256 representing the unique ID of the adventurer.
     /// @return The adventurer name.
-    function _loadAdventurerName(uint256 adventurerId) internal view returns (bytes32) {
+    function _loadAdventurerName(uint256 adventurerId) internal view returns (string storage) {
         return gs().adventurerName[adventurerId];
     }
 
@@ -213,7 +213,7 @@ library LibGameUtils {
     /// @dev This function is called when the adventurer name is saved.
     /// @param adventurerId A uint256 representing the unique ID of the adventurer.
     /// @param name A name of the adventurer.
-    function _saveAdventurerName(uint256 adventurerId, bytes32 name) internal {
+    function _saveAdventurerName(uint256 adventurerId, string calldata name) internal {
         gs().adventurerName[adventurerId] = name;
     }
 
@@ -288,7 +288,7 @@ library LibGameUtils {
 
     function _assertItemNotOwned(Types.Adventurer memory adventurer, Types.Bag memory bag, uint8 itemId) internal pure {
         (bool bagContains,) = bag.contains(itemId);
-        if (adventurer.equipment.isEquipped(itemId) && !bagContains) revert IGameErrors.ItemAlreadyOwnedError();
+        if (adventurer.equipment.isEquipped(itemId) || bagContains) revert IGameErrors.ItemAlreadyOwnedError();
     }
 
     function _assertValidItemId(uint8 itemId) internal pure {

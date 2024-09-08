@@ -47,7 +47,7 @@ contract GameFacet is WithStorage, IGameFacet {
     function newGame(
         address clientRewardAddress,
         uint8 weapon,
-        bytes32 name,
+        string calldata name,
         bool delayReveal
     ) external returns (uint256) {
         // assert game terminal time has not been reached
@@ -198,7 +198,7 @@ contract GameFacet is WithStorage, IGameFacet {
     /// @return A uint256 representing the adventurer id.
     function _startGame(
         uint8 weapon,
-        bytes32 name,
+        string calldata name,
         bool delayStatReveal
     ) internal returns (uint256) {
         // increment adventurer id (first adventurer is id 1)

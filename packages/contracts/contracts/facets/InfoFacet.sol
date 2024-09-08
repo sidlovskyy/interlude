@@ -35,4 +35,8 @@ contract InfoFacet is WithStorage, IInfoFacet {
     function _getCostToPlay() internal view returns (uint128) {
         return gs().costToPlay;
     }
+
+    function getErc721Address() external override view returns (address) {
+        return address(gs().erc721);
+    }
 }

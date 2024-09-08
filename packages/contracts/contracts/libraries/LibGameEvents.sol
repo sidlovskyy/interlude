@@ -78,7 +78,7 @@ library LibGameEvents {
         Types.Adventurer memory adventurer,
         uint256 adventurerId,
         Types.AdventurerMetadata memory adventurerMeta,
-        bytes32 adventurerName
+        string calldata adventurerName
     ) internal {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.StartGame(

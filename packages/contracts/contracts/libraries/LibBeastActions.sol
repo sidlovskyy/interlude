@@ -47,7 +47,7 @@ library LibBeastActions {
         uint8 criticalHitRnd,
         uint8 attackLocationRnd,
         bool isAmbush
-    ) public view returns (IGameEvents.BattleDetails memory) {
+    ) internal view returns (IGameEvents.BattleDetails memory) {
         // beasts attack random location on adventurer
         Types.Slot attackLocation = AdventurerLib.getAttackLocation(attackLocationRnd);
 
