@@ -38,9 +38,10 @@ dataSources:
         - EquippedItems
         - DroppedItems
         - ItemsLeveledUp
-        - NewHighScore
-        - AdventurerDied
-        - ReceivedItemSpecialsSeed
+# TODO: For some reason it's not in ABI
+#        - NewHighScore
+#        - AdventurerDied
+#        - ReceivedItemSpecialsSeed
         - AdventurerLeveledUp
         - UpgradesAvailable
         - PurchasedItems
@@ -95,12 +96,13 @@ dataSources:
           handler: handleDroppedItems
         - event: ItemsLeveledUp((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),(uint8,uint8,uint8,bool,bool,(uint8,uint8,uint8))[])
           handler: handleItemsLeveledUp
-        - event: NewHighScore(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),uint8])
-          handler: handleNewHighScore
-        - event: AdventurerDied(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),(uint8,uint8,bool)])
-          handler: handleAdventurerDied
-        - event: ReceivedItemSpecialsSeed(uint256,address,uint256,uint64)
-          handler: handleReceivedItemSpecialsSeed
+# TODO: For some reason it's not in ABI
+#        - event: NewHighScore(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),uint8])
+#          handler: handleNewHighScore
+#        - event: AdventurerDied(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),(uint8,uint8,bool)])
+#          handler: handleAdventurerDied
+#        - event: ReceivedItemSpecialsSeed(uint256,address,uint256,uint64)
+#          handler: handleReceivedItemSpecialsSeed
         - event: AdventurerLeveledUp((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint8,uint8)
           handler: handleAdventurerLeveledUp
         - event: UpgradesAvailable((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint8[])
