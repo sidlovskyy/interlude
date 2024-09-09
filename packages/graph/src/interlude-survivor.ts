@@ -171,7 +171,7 @@ export function handleHitByObstacle(event: HitByObstacleEvent): void {
 }
 
 export function handleStartGame(event: StartGameEvent): void {
-
+  console.log("StartGameEvent" + event.params.adventurerState.adventurerId);
   let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();

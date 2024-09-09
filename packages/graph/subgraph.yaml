@@ -8,7 +8,7 @@ dataSources:
     name: InterludeSurvivor
     network: blast-mainnet
     source:
-      address: "0x68b71aCba3ae9D1586FEcbDC6b2bF6D6f6F305d9"
+      address: "0xe521692d00ca8e5a10c8ac1961c79cdef91696e8"
       abi: InterludeSurvivor
       startBlock: 0
     mapping:

@@ -53,6 +53,7 @@ services:
       - '8040:8040'
     volumes:
       - subgraph-data:/graph-node/data
+      - ./packages/graph:/subgraph
     depends_on:
       - interlude-rpc
       - interlude-ipfs
