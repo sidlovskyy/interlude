@@ -1,0 +1,1668 @@
+type PriceChangeEvent @entity(immutable: true) {
+  id: Bytes!
+  previousPrice: BigInt! # uint256
+  newPrice: BigInt! # uint256
+  lordsPrice: BigInt! # uint256
+  changer: Bytes! # address
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type SetAdventurerObituary @entity(immutable: true) {
+  id: Bytes!
+  adventurerId: BigInt! # uint256
+  obituary: String! # string
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type UpdatedAdventurerName @entity(immutable: true) {
+  id: Bytes!
+  adventurerId: BigInt! # uint256
+  name: String! # string
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AdventurerLeveledUp @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  previousLevel: Int! # uint8
+  newLevel: Int! # uint8
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AttackedBeast @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  beastBattleDetails_seed: BigInt! # uint32
+  beastBattleDetails_id: Int! # uint8
+  beastBattleDetails_beastSpecs_tier: Int! # uint8
+  beastBattleDetails_beastSpecs_itemType: Int! # uint8
+  beastBattleDetails_beastSpecs_level: Int! # uint16
+  beastBattleDetails_beastSpecs_specials_special1: Int! # uint8
+  beastBattleDetails_beastSpecs_specials_special2: Int! # uint8
+  beastBattleDetails_beastSpecs_specials_special3: Int! # uint8
+  beastBattleDetails_damage: Int! # uint16
+  beastBattleDetails_criticalHit: Boolean! # bool
+  beastBattleDetails_location: Int! # uint8
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AttackedByBeast @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  beastBattleDetails_seed: BigInt! # uint32
+  beastBattleDetails_id: Int! # uint8
+  beastBattleDetails_beastSpecs_tier: Int! # uint8
+  beastBattleDetails_beastSpecs_itemType: Int! # uint8
+  beastBattleDetails_beastSpecs_level: Int! # uint16
+  beastBattleDetails_beastSpecs_specials_special1: Int! # uint8
+  beastBattleDetails_beastSpecs_specials_special2: Int! # uint8
+  beastBattleDetails_beastSpecs_specials_special3: Int! # uint8
+  beastBattleDetails_damage: Int! # uint16
+  beastBattleDetails_criticalHit: Boolean! # bool
+  beastBattleDetails_location: Int! # uint8
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type FleeFailed @entity(immutable: true) {
+  id: Bytes!
+  fleeEvent_adventurerState_owner: Bytes! # address
+  fleeEvent_adventurerState_adventurerId: BigInt! # uint256
+  fleeEvent_adventurerState_levelSeed: BigInt! # uint64
+  fleeEvent_adventurerState_adventurer_health: Int! # uint16
+  fleeEvent_adventurerState_adventurer_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_gold: Int! # uint16
+  fleeEvent_adventurerState_adventurer_beastHealth: Int! # uint16
+  fleeEvent_adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_strength: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_dexterity: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_vitality: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_intelligence: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_wisdom: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_charisma: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_luck: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_head_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_battleActionCount: Int! # uint8
+  fleeEvent_adventurerState_adventurer_mutated: Boolean! # bool
+  fleeEvent_adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  fleeEvent_seed: BigInt! # uint32
+  fleeEvent_id: Int! # uint8
+  fleeEvent_beastSpecs_tier: Int! # uint8
+  fleeEvent_beastSpecs_itemType: Int! # uint8
+  fleeEvent_beastSpecs_level: Int! # uint16
+  fleeEvent_beastSpecs_specials_special1: Int! # uint8
+  fleeEvent_beastSpecs_specials_special2: Int! # uint8
+  fleeEvent_beastSpecs_specials_special3: Int! # uint8
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type FleeSucceeded @entity(immutable: true) {
+  id: Bytes!
+  fleeEvent_adventurerState_owner: Bytes! # address
+  fleeEvent_adventurerState_adventurerId: BigInt! # uint256
+  fleeEvent_adventurerState_levelSeed: BigInt! # uint64
+  fleeEvent_adventurerState_adventurer_health: Int! # uint16
+  fleeEvent_adventurerState_adventurer_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_gold: Int! # uint16
+  fleeEvent_adventurerState_adventurer_beastHealth: Int! # uint16
+  fleeEvent_adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_strength: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_dexterity: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_vitality: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_intelligence: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_wisdom: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_charisma: Int! # uint8
+  fleeEvent_adventurerState_adventurer_stats_luck: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_head_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  fleeEvent_adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  fleeEvent_adventurerState_adventurer_battleActionCount: Int! # uint8
+  fleeEvent_adventurerState_adventurer_mutated: Boolean! # bool
+  fleeEvent_adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  fleeEvent_seed: BigInt! # uint32
+  fleeEvent_id: Int! # uint8
+  fleeEvent_beastSpecs_tier: Int! # uint8
+  fleeEvent_beastSpecs_itemType: Int! # uint8
+  fleeEvent_beastSpecs_level: Int! # uint16
+  fleeEvent_beastSpecs_specials_special1: Int! # uint8
+  fleeEvent_beastSpecs_specials_special2: Int! # uint8
+  fleeEvent_beastSpecs_specials_special3: Int! # uint8
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ItemsLeveledUp @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  items: [Bytes!]! # tuple[]
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ReceivedLevelSeed @entity(immutable: true) {
+  id: Bytes!
+  adventurerId: BigInt! # uint256
+  vrfAddress: Bytes! # address
+  seed: BigInt! # uint64
+  requestId: BigInt! # uint64
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type RequestedItemSpecialsSeed @entity(immutable: true) {
+  id: Bytes!
+  adventurerId: BigInt! # uint256
+  vrfAddress: Bytes! # address
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type RequestedLevelSeed @entity(immutable: true) {
+  id: Bytes!
+  adventurerId: BigInt! # uint256
+  vrfAddress: Bytes! # address
+  seed: BigInt! # uint64
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type SlayedBeast @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  seed: BigInt! # uint32
+  InterludeSurvivor_id: Int! # uint8
+  beastSpecs_tier: Int! # uint8
+  beastSpecs_itemType: Int! # uint8
+  beastSpecs_level: Int! # uint16
+  beastSpecs_specials_special1: Int! # uint8
+  beastSpecs_specials_special2: Int! # uint8
+  beastSpecs_specials_special3: Int! # uint8
+  damageDealt: Int! # uint16
+  criticalHit: Boolean! # bool
+  xpEarnedAdventurer: Int! # uint16
+  xpEarnedItems: Int! # uint16
+  goldEarned: Int! # uint16
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type UpgradesAvailable @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  items: [Int!]! # uint8[]
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AdventurerLeveledUp1 @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  previousLevel: Int! # uint8
+  newLevel: Int! # uint8
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AmbushedByBeast @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  beastBattleDetails_seed: BigInt! # uint32
+  beastBattleDetails_id: Int! # uint8
+  beastBattleDetails_beastSpecs_tier: Int! # uint8
+  beastBattleDetails_beastSpecs_itemType: Int! # uint8
+  beastBattleDetails_beastSpecs_level: Int! # uint16
+  beastBattleDetails_beastSpecs_specials_special1: Int! # uint8
+  beastBattleDetails_beastSpecs_specials_special2: Int! # uint8
+  beastBattleDetails_beastSpecs_specials_special3: Int! # uint8
+  beastBattleDetails_damage: Int! # uint16
+  beastBattleDetails_criticalHit: Boolean! # bool
+  beastBattleDetails_location: Int! # uint8
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type DiscoveredBeast @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  seed: BigInt! # uint32
+  InterludeSurvivor_id: Int! # uint8
+  beastSpecs_tier: Int! # uint8
+  beastSpecs_itemType: Int! # uint8
+  beastSpecs_level: Int! # uint16
+  beastSpecs_specials_special1: Int! # uint8
+  beastSpecs_specials_special2: Int! # uint8
+  beastSpecs_specials_special3: Int! # uint8
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type DiscoveredGold @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  amount: Int! # uint16
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type DiscoveredHealth @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  amount: Int! # uint16
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type DiscoveredLoot @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  itemId: Int! # uint8
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type DodgedObstacle @entity(immutable: true) {
+  id: Bytes!
+  obstacleEvent_adventurerState_owner: Bytes! # address
+  obstacleEvent_adventurerState_adventurerId: BigInt! # uint256
+  obstacleEvent_adventurerState_levelSeed: BigInt! # uint64
+  obstacleEvent_adventurerState_adventurer_health: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_gold: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_beastHealth: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_strength: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_dexterity: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_vitality: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_intelligence: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_wisdom: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_charisma: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_luck: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_head_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_battleActionCount: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_mutated: Boolean! # bool
+  obstacleEvent_adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  obstacleEvent_obstacleDetails_id: Int! # uint8
+  obstacleEvent_obstacleDetails_level: Int! # uint16
+  obstacleEvent_obstacleDetails_damageTaken: Int! # uint16
+  obstacleEvent_obstacleDetails_damageLocation: Int! # uint8
+  obstacleEvent_obstacleDetails_criticalHit: Boolean! # bool
+  obstacleEvent_obstacleDetails_adventurerXpReward: Int! # uint16
+  obstacleEvent_obstacleDetails_itemXpReward: Int! # uint16
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type EquipmentChanged @entity(immutable: true) {
+  id: Bytes!
+  adventurerStateWithBag_adventurerState_owner: Bytes! # address
+  adventurerStateWithBag_adventurerState_adventurerId: BigInt! # uint256
+  adventurerStateWithBag_adventurerState_levelSeed: BigInt! # uint64
+  adventurerStateWithBag_adventurerState_adventurer_health: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_gold: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerStateWithBag_adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  adventurerStateWithBag_bag_item1_id: Int! # uint8
+  adventurerStateWithBag_bag_item1_xp: Int! # uint16
+  adventurerStateWithBag_bag_item2_id: Int! # uint8
+  adventurerStateWithBag_bag_item2_xp: Int! # uint16
+  adventurerStateWithBag_bag_item3_id: Int! # uint8
+  adventurerStateWithBag_bag_item3_xp: Int! # uint16
+  adventurerStateWithBag_bag_item4_id: Int! # uint8
+  adventurerStateWithBag_bag_item4_xp: Int! # uint16
+  adventurerStateWithBag_bag_item5_id: Int! # uint8
+  adventurerStateWithBag_bag_item5_xp: Int! # uint16
+  adventurerStateWithBag_bag_item6_id: Int! # uint8
+  adventurerStateWithBag_bag_item6_xp: Int! # uint16
+  adventurerStateWithBag_bag_item7_id: Int! # uint8
+  adventurerStateWithBag_bag_item7_xp: Int! # uint16
+  adventurerStateWithBag_bag_item8_id: Int! # uint8
+  adventurerStateWithBag_bag_item8_xp: Int! # uint16
+  adventurerStateWithBag_bag_item9_id: Int! # uint8
+  adventurerStateWithBag_bag_item9_xp: Int! # uint16
+  adventurerStateWithBag_bag_item10_id: Int! # uint8
+  adventurerStateWithBag_bag_item10_xp: Int! # uint16
+  adventurerStateWithBag_bag_item11_id: Int! # uint8
+  adventurerStateWithBag_bag_item11_xp: Int! # uint16
+  adventurerStateWithBag_bag_item12_id: Int! # uint8
+  adventurerStateWithBag_bag_item12_xp: Int! # uint16
+  adventurerStateWithBag_bag_item13_id: Int! # uint8
+  adventurerStateWithBag_bag_item13_xp: Int! # uint16
+  adventurerStateWithBag_bag_item14_id: Int! # uint8
+  adventurerStateWithBag_bag_item14_xp: Int! # uint16
+  adventurerStateWithBag_bag_item15_id: Int! # uint8
+  adventurerStateWithBag_bag_item15_xp: Int! # uint16
+  adventurerStateWithBag_bag_mutated: Boolean! # bool
+  equippedItems: [Int!]! # uint8[]
+  baggedItems: [Int!]! # uint8[]
+  droppedItems: [Int!]! # uint8[]
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type HitByObstacle @entity(immutable: true) {
+  id: Bytes!
+  obstacleEvent_adventurerState_owner: Bytes! # address
+  obstacleEvent_adventurerState_adventurerId: BigInt! # uint256
+  obstacleEvent_adventurerState_levelSeed: BigInt! # uint64
+  obstacleEvent_adventurerState_adventurer_health: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_gold: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_beastHealth: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_strength: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_dexterity: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_vitality: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_intelligence: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_wisdom: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_charisma: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_stats_luck: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_head_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  obstacleEvent_adventurerState_adventurer_battleActionCount: Int! # uint8
+  obstacleEvent_adventurerState_adventurer_mutated: Boolean! # bool
+  obstacleEvent_adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  obstacleEvent_obstacleDetails_id: Int! # uint8
+  obstacleEvent_obstacleDetails_level: Int! # uint16
+  obstacleEvent_obstacleDetails_damageTaken: Int! # uint16
+  obstacleEvent_obstacleDetails_damageLocation: Int! # uint8
+  obstacleEvent_obstacleDetails_criticalHit: Boolean! # bool
+  obstacleEvent_obstacleDetails_adventurerXpReward: Int! # uint16
+  obstacleEvent_obstacleDetails_itemXpReward: Int! # uint16
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ItemsLeveledUp1 @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  items: [Bytes!]! # tuple[]
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ReceivedLevelSeed1 @entity(immutable: true) {
+  id: Bytes!
+  adventurerId: BigInt! # uint256
+  vrfAddress: Bytes! # address
+  seed: BigInt! # uint64
+  requestId: BigInt! # uint64
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type RequestedItemSpecialsSeed1 @entity(immutable: true) {
+  id: Bytes!
+  adventurerId: BigInt! # uint256
+  vrfAddress: Bytes! # address
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type RequestedLevelSeed1 @entity(immutable: true) {
+  id: Bytes!
+  adventurerId: BigInt! # uint256
+  vrfAddress: Bytes! # address
+  seed: BigInt! # uint64
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type UpgradesAvailable1 @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  items: [Int!]! # uint8[]
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AmbushedByBeast1 @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  beastBattleDetails_seed: BigInt! # uint32
+  beastBattleDetails_id: Int! # uint8
+  beastBattleDetails_beastSpecs_tier: Int! # uint8
+  beastBattleDetails_beastSpecs_itemType: Int! # uint8
+  beastBattleDetails_beastSpecs_level: Int! # uint16
+  beastBattleDetails_beastSpecs_specials_special1: Int! # uint8
+  beastBattleDetails_beastSpecs_specials_special2: Int! # uint8
+  beastBattleDetails_beastSpecs_specials_special3: Int! # uint8
+  beastBattleDetails_damage: Int! # uint16
+  beastBattleDetails_criticalHit: Boolean! # bool
+  beastBattleDetails_location: Int! # uint8
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type RewardDistribution @entity(immutable: true) {
+  id: Bytes!
+  firstPlace_adventurerId: BigInt! # uint256
+  firstPlace_rank: Int! # uint8
+  firstPlace_amount: BigInt! # uint256
+  firstPlace_playerAddress: Bytes! # address
+  secondPlace_adventurerId: BigInt! # uint256
+  secondPlace_rank: Int! # uint8
+  secondPlace_amount: BigInt! # uint256
+  secondPlace_playerAddress: Bytes! # address
+  thirdPlace_adventurerId: BigInt! # uint256
+  thirdPlace_rank: Int! # uint8
+  thirdPlace_amount: BigInt! # uint256
+  thirdPlace_playerAddress: Bytes! # address
+  client_amount: BigInt! # uint256
+  client_clientAddress: Bytes! # address
+  dao: BigInt! # uint256
+  pg: BigInt! # uint256
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type StartGame @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  adventurerMeta_birthDate: BigInt! # uint64
+  adventurerMeta_deathDate: BigInt! # uint64
+  adventurerMeta_levelSeed: BigInt! # uint64
+  adventurerMeta_itemSpecialsSeed: Int! # uint16
+  adventurerMeta_rankAtDeath: Int! # uint8
+  adventurerMeta_delayStatReveal: Boolean! # bool
+  adventurerName: String! # string
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AttackedByBeast1 @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  beastBattleDetails_seed: BigInt! # uint32
+  beastBattleDetails_id: Int! # uint8
+  beastBattleDetails_beastSpecs_tier: Int! # uint8
+  beastBattleDetails_beastSpecs_itemType: Int! # uint8
+  beastBattleDetails_beastSpecs_level: Int! # uint16
+  beastBattleDetails_beastSpecs_specials_special1: Int! # uint8
+  beastBattleDetails_beastSpecs_specials_special2: Int! # uint8
+  beastBattleDetails_beastSpecs_specials_special3: Int! # uint8
+  beastBattleDetails_damage: Int! # uint16
+  beastBattleDetails_criticalHit: Boolean! # bool
+  beastBattleDetails_location: Int! # uint8
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type DroppedItems @entity(immutable: true) {
+  id: Bytes!
+  adventurerStateWithBag_adventurerState_owner: Bytes! # address
+  adventurerStateWithBag_adventurerState_adventurerId: BigInt! # uint256
+  adventurerStateWithBag_adventurerState_levelSeed: BigInt! # uint64
+  adventurerStateWithBag_adventurerState_adventurer_health: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_gold: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerStateWithBag_adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  adventurerStateWithBag_bag_item1_id: Int! # uint8
+  adventurerStateWithBag_bag_item1_xp: Int! # uint16
+  adventurerStateWithBag_bag_item2_id: Int! # uint8
+  adventurerStateWithBag_bag_item2_xp: Int! # uint16
+  adventurerStateWithBag_bag_item3_id: Int! # uint8
+  adventurerStateWithBag_bag_item3_xp: Int! # uint16
+  adventurerStateWithBag_bag_item4_id: Int! # uint8
+  adventurerStateWithBag_bag_item4_xp: Int! # uint16
+  adventurerStateWithBag_bag_item5_id: Int! # uint8
+  adventurerStateWithBag_bag_item5_xp: Int! # uint16
+  adventurerStateWithBag_bag_item6_id: Int! # uint8
+  adventurerStateWithBag_bag_item6_xp: Int! # uint16
+  adventurerStateWithBag_bag_item7_id: Int! # uint8
+  adventurerStateWithBag_bag_item7_xp: Int! # uint16
+  adventurerStateWithBag_bag_item8_id: Int! # uint8
+  adventurerStateWithBag_bag_item8_xp: Int! # uint16
+  adventurerStateWithBag_bag_item9_id: Int! # uint8
+  adventurerStateWithBag_bag_item9_xp: Int! # uint16
+  adventurerStateWithBag_bag_item10_id: Int! # uint8
+  adventurerStateWithBag_bag_item10_xp: Int! # uint16
+  adventurerStateWithBag_bag_item11_id: Int! # uint8
+  adventurerStateWithBag_bag_item11_xp: Int! # uint16
+  adventurerStateWithBag_bag_item12_id: Int! # uint8
+  adventurerStateWithBag_bag_item12_xp: Int! # uint16
+  adventurerStateWithBag_bag_item13_id: Int! # uint8
+  adventurerStateWithBag_bag_item13_xp: Int! # uint16
+  adventurerStateWithBag_bag_item14_id: Int! # uint8
+  adventurerStateWithBag_bag_item14_xp: Int! # uint16
+  adventurerStateWithBag_bag_item15_id: Int! # uint8
+  adventurerStateWithBag_bag_item15_xp: Int! # uint16
+  adventurerStateWithBag_bag_mutated: Boolean! # bool
+  itemIds: [Int!]! # uint8[]
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type EquippedItems @entity(immutable: true) {
+  id: Bytes!
+  adventurerStateWithBag_adventurerState_owner: Bytes! # address
+  adventurerStateWithBag_adventurerState_adventurerId: BigInt! # uint256
+  adventurerStateWithBag_adventurerState_levelSeed: BigInt! # uint64
+  adventurerStateWithBag_adventurerState_adventurer_health: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_gold: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerStateWithBag_adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  adventurerStateWithBag_bag_item1_id: Int! # uint8
+  adventurerStateWithBag_bag_item1_xp: Int! # uint16
+  adventurerStateWithBag_bag_item2_id: Int! # uint8
+  adventurerStateWithBag_bag_item2_xp: Int! # uint16
+  adventurerStateWithBag_bag_item3_id: Int! # uint8
+  adventurerStateWithBag_bag_item3_xp: Int! # uint16
+  adventurerStateWithBag_bag_item4_id: Int! # uint8
+  adventurerStateWithBag_bag_item4_xp: Int! # uint16
+  adventurerStateWithBag_bag_item5_id: Int! # uint8
+  adventurerStateWithBag_bag_item5_xp: Int! # uint16
+  adventurerStateWithBag_bag_item6_id: Int! # uint8
+  adventurerStateWithBag_bag_item6_xp: Int! # uint16
+  adventurerStateWithBag_bag_item7_id: Int! # uint8
+  adventurerStateWithBag_bag_item7_xp: Int! # uint16
+  adventurerStateWithBag_bag_item8_id: Int! # uint8
+  adventurerStateWithBag_bag_item8_xp: Int! # uint16
+  adventurerStateWithBag_bag_item9_id: Int! # uint8
+  adventurerStateWithBag_bag_item9_xp: Int! # uint16
+  adventurerStateWithBag_bag_item10_id: Int! # uint8
+  adventurerStateWithBag_bag_item10_xp: Int! # uint16
+  adventurerStateWithBag_bag_item11_id: Int! # uint8
+  adventurerStateWithBag_bag_item11_xp: Int! # uint16
+  adventurerStateWithBag_bag_item12_id: Int! # uint8
+  adventurerStateWithBag_bag_item12_xp: Int! # uint16
+  adventurerStateWithBag_bag_item13_id: Int! # uint8
+  adventurerStateWithBag_bag_item13_xp: Int! # uint16
+  adventurerStateWithBag_bag_item14_id: Int! # uint8
+  adventurerStateWithBag_bag_item14_xp: Int! # uint16
+  adventurerStateWithBag_bag_item15_id: Int! # uint8
+  adventurerStateWithBag_bag_item15_xp: Int! # uint16
+  adventurerStateWithBag_bag_mutated: Boolean! # bool
+  equippedItems: [Int!]! # uint8[]
+  unequippedItems: [Int!]! # uint8[]
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ReceivedLevelSeed2 @entity(immutable: true) {
+  id: Bytes!
+  adventurerId: BigInt! # uint256
+  vrfAddress: Bytes! # address
+  seed: BigInt! # uint64
+  requestId: BigInt! # uint64
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type UpgradesAvailable2 @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  items: [Int!]! # uint8[]
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type AdventurerUpgraded @entity(immutable: true) {
+  id: Bytes!
+  adventurerStateWithBag_adventurerState_owner: Bytes! # address
+  adventurerStateWithBag_adventurerState_adventurerId: BigInt! # uint256
+  adventurerStateWithBag_adventurerState_levelSeed: BigInt! # uint64
+  adventurerStateWithBag_adventurerState_adventurer_health: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_gold: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerStateWithBag_adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  adventurerStateWithBag_bag_item1_id: Int! # uint8
+  adventurerStateWithBag_bag_item1_xp: Int! # uint16
+  adventurerStateWithBag_bag_item2_id: Int! # uint8
+  adventurerStateWithBag_bag_item2_xp: Int! # uint16
+  adventurerStateWithBag_bag_item3_id: Int! # uint8
+  adventurerStateWithBag_bag_item3_xp: Int! # uint16
+  adventurerStateWithBag_bag_item4_id: Int! # uint8
+  adventurerStateWithBag_bag_item4_xp: Int! # uint16
+  adventurerStateWithBag_bag_item5_id: Int! # uint8
+  adventurerStateWithBag_bag_item5_xp: Int! # uint16
+  adventurerStateWithBag_bag_item6_id: Int! # uint8
+  adventurerStateWithBag_bag_item6_xp: Int! # uint16
+  adventurerStateWithBag_bag_item7_id: Int! # uint8
+  adventurerStateWithBag_bag_item7_xp: Int! # uint16
+  adventurerStateWithBag_bag_item8_id: Int! # uint8
+  adventurerStateWithBag_bag_item8_xp: Int! # uint16
+  adventurerStateWithBag_bag_item9_id: Int! # uint8
+  adventurerStateWithBag_bag_item9_xp: Int! # uint16
+  adventurerStateWithBag_bag_item10_id: Int! # uint8
+  adventurerStateWithBag_bag_item10_xp: Int! # uint16
+  adventurerStateWithBag_bag_item11_id: Int! # uint8
+  adventurerStateWithBag_bag_item11_xp: Int! # uint16
+  adventurerStateWithBag_bag_item12_id: Int! # uint8
+  adventurerStateWithBag_bag_item12_xp: Int! # uint16
+  adventurerStateWithBag_bag_item13_id: Int! # uint8
+  adventurerStateWithBag_bag_item13_xp: Int! # uint16
+  adventurerStateWithBag_bag_item14_id: Int! # uint8
+  adventurerStateWithBag_bag_item14_xp: Int! # uint16
+  adventurerStateWithBag_bag_item15_id: Int! # uint8
+  adventurerStateWithBag_bag_item15_xp: Int! # uint16
+  adventurerStateWithBag_bag_mutated: Boolean! # bool
+  strengthIncrease: Int! # uint8
+  dexterityIncrease: Int! # uint8
+  vitalityIncrease: Int! # uint8
+  intelligenceIncrease: Int! # uint8
+  wisdomIncrease: Int! # uint8
+  charismaIncrease: Int! # uint8
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type EquippedItems1 @entity(immutable: true) {
+  id: Bytes!
+  adventurerStateWithBag_adventurerState_owner: Bytes! # address
+  adventurerStateWithBag_adventurerState_adventurerId: BigInt! # uint256
+  adventurerStateWithBag_adventurerState_levelSeed: BigInt! # uint64
+  adventurerStateWithBag_adventurerState_adventurer_health: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_gold: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerStateWithBag_adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  adventurerStateWithBag_bag_item1_id: Int! # uint8
+  adventurerStateWithBag_bag_item1_xp: Int! # uint16
+  adventurerStateWithBag_bag_item2_id: Int! # uint8
+  adventurerStateWithBag_bag_item2_xp: Int! # uint16
+  adventurerStateWithBag_bag_item3_id: Int! # uint8
+  adventurerStateWithBag_bag_item3_xp: Int! # uint16
+  adventurerStateWithBag_bag_item4_id: Int! # uint8
+  adventurerStateWithBag_bag_item4_xp: Int! # uint16
+  adventurerStateWithBag_bag_item5_id: Int! # uint8
+  adventurerStateWithBag_bag_item5_xp: Int! # uint16
+  adventurerStateWithBag_bag_item6_id: Int! # uint8
+  adventurerStateWithBag_bag_item6_xp: Int! # uint16
+  adventurerStateWithBag_bag_item7_id: Int! # uint8
+  adventurerStateWithBag_bag_item7_xp: Int! # uint16
+  adventurerStateWithBag_bag_item8_id: Int! # uint8
+  adventurerStateWithBag_bag_item8_xp: Int! # uint16
+  adventurerStateWithBag_bag_item9_id: Int! # uint8
+  adventurerStateWithBag_bag_item9_xp: Int! # uint16
+  adventurerStateWithBag_bag_item10_id: Int! # uint8
+  adventurerStateWithBag_bag_item10_xp: Int! # uint16
+  adventurerStateWithBag_bag_item11_id: Int! # uint8
+  adventurerStateWithBag_bag_item11_xp: Int! # uint16
+  adventurerStateWithBag_bag_item12_id: Int! # uint8
+  adventurerStateWithBag_bag_item12_xp: Int! # uint16
+  adventurerStateWithBag_bag_item13_id: Int! # uint8
+  adventurerStateWithBag_bag_item13_xp: Int! # uint16
+  adventurerStateWithBag_bag_item14_id: Int! # uint8
+  adventurerStateWithBag_bag_item14_xp: Int! # uint16
+  adventurerStateWithBag_bag_item15_id: Int! # uint8
+  adventurerStateWithBag_bag_item15_xp: Int! # uint16
+  adventurerStateWithBag_bag_mutated: Boolean! # bool
+  equippedItems: [Int!]! # uint8[]
+  unequippedItems: [Int!]! # uint8[]
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type PurchasedItems @entity(immutable: true) {
+  id: Bytes!
+  adventurerStateWithBag_adventurerState_owner: Bytes! # address
+  adventurerStateWithBag_adventurerState_adventurerId: BigInt! # uint256
+  adventurerStateWithBag_adventurerState_levelSeed: BigInt! # uint64
+  adventurerStateWithBag_adventurerState_adventurer_health: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_gold: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerStateWithBag_adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerStateWithBag_adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerStateWithBag_adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  adventurerStateWithBag_bag_item1_id: Int! # uint8
+  adventurerStateWithBag_bag_item1_xp: Int! # uint16
+  adventurerStateWithBag_bag_item2_id: Int! # uint8
+  adventurerStateWithBag_bag_item2_xp: Int! # uint16
+  adventurerStateWithBag_bag_item3_id: Int! # uint8
+  adventurerStateWithBag_bag_item3_xp: Int! # uint16
+  adventurerStateWithBag_bag_item4_id: Int! # uint8
+  adventurerStateWithBag_bag_item4_xp: Int! # uint16
+  adventurerStateWithBag_bag_item5_id: Int! # uint8
+  adventurerStateWithBag_bag_item5_xp: Int! # uint16
+  adventurerStateWithBag_bag_item6_id: Int! # uint8
+  adventurerStateWithBag_bag_item6_xp: Int! # uint16
+  adventurerStateWithBag_bag_item7_id: Int! # uint8
+  adventurerStateWithBag_bag_item7_xp: Int! # uint16
+  adventurerStateWithBag_bag_item8_id: Int! # uint8
+  adventurerStateWithBag_bag_item8_xp: Int! # uint16
+  adventurerStateWithBag_bag_item9_id: Int! # uint8
+  adventurerStateWithBag_bag_item9_xp: Int! # uint16
+  adventurerStateWithBag_bag_item10_id: Int! # uint8
+  adventurerStateWithBag_bag_item10_xp: Int! # uint16
+  adventurerStateWithBag_bag_item11_id: Int! # uint8
+  adventurerStateWithBag_bag_item11_xp: Int! # uint16
+  adventurerStateWithBag_bag_item12_id: Int! # uint8
+  adventurerStateWithBag_bag_item12_xp: Int! # uint16
+  adventurerStateWithBag_bag_item13_id: Int! # uint8
+  adventurerStateWithBag_bag_item13_xp: Int! # uint16
+  adventurerStateWithBag_bag_item14_id: Int! # uint8
+  adventurerStateWithBag_bag_item14_xp: Int! # uint16
+  adventurerStateWithBag_bag_item15_id: Int! # uint8
+  adventurerStateWithBag_bag_item15_xp: Int! # uint16
+  adventurerStateWithBag_bag_mutated: Boolean! # bool
+  purchases: [Bytes!]! # tuple[]
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type PurchasedPotions @entity(immutable: true) {
+  id: Bytes!
+  adventurerState_owner: Bytes! # address
+  adventurerState_adventurerId: BigInt! # uint256
+  adventurerState_levelSeed: BigInt! # uint64
+  adventurerState_adventurer_health: Int! # uint16
+  adventurerState_adventurer_xp: Int! # uint16
+  adventurerState_adventurer_gold: Int! # uint16
+  adventurerState_adventurer_beastHealth: Int! # uint16
+  adventurerState_adventurer_statUpgradesAvailable: Int! # uint8
+  adventurerState_adventurer_stats_strength: Int! # uint8
+  adventurerState_adventurer_stats_dexterity: Int! # uint8
+  adventurerState_adventurer_stats_vitality: Int! # uint8
+  adventurerState_adventurer_stats_intelligence: Int! # uint8
+  adventurerState_adventurer_stats_wisdom: Int! # uint8
+  adventurerState_adventurer_stats_charisma: Int! # uint8
+  adventurerState_adventurer_stats_luck: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_id: Int! # uint8
+  adventurerState_adventurer_equipment_weapon_xp: Int! # uint16
+  adventurerState_adventurer_equipment_chest_id: Int! # uint8
+  adventurerState_adventurer_equipment_chest_xp: Int! # uint16
+  adventurerState_adventurer_equipment_head_id: Int! # uint8
+  adventurerState_adventurer_equipment_head_xp: Int! # uint16
+  adventurerState_adventurer_equipment_waist_id: Int! # uint8
+  adventurerState_adventurer_equipment_waist_xp: Int! # uint16
+  adventurerState_adventurer_equipment_foot_id: Int! # uint8
+  adventurerState_adventurer_equipment_foot_xp: Int! # uint16
+  adventurerState_adventurer_equipment_hand_id: Int! # uint8
+  adventurerState_adventurer_equipment_hand_xp: Int! # uint16
+  adventurerState_adventurer_equipment_neck_id: Int! # uint8
+  adventurerState_adventurer_equipment_neck_xp: Int! # uint16
+  adventurerState_adventurer_equipment_ring_id: Int! # uint8
+  adventurerState_adventurer_equipment_ring_xp: Int! # uint16
+  adventurerState_adventurer_battleActionCount: Int! # uint8
+  adventurerState_adventurer_mutated: Boolean! # bool
+  adventurerState_adventurer_awaitingItemSpecials: Boolean! # bool
+  quantity: Int! # uint8
+  cost: Int! # uint16
+  health: Int! # uint16
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type DiamondCut @entity(immutable: true) {
+  id: Bytes!
+  _diamondCut: [Bytes!]! # tuple[]
+  _init: Bytes! # address
+  _calldata: Bytes! # bytes
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type OwnershipTransferred @entity(immutable: true) {
+  id: Bytes!
+  previousOwner: Bytes! # address
+  newOwner: Bytes! # address
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type OwnershipTransferred1 @entity(immutable: true) {
+  id: Bytes!
+  previousOwner: Bytes! # address
+  newOwner: Bytes! # address
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}

@@ -1,0 +1,8 @@
+{
+  "blast-mainnet": {
+    "InterludeSurvivor": {
+      "address": "0x68b71aCba3ae9D1586FEcbDC6b2bF6D6f6F305d9",
+      "startBlock": 0
+    }
+  }
+}
