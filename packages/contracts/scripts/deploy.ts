@@ -48,7 +48,6 @@ async function main() {
       CombatLib: combatLib.address,
       LootLib: combatLib.address,
       ItemLib: itemLib.address,
-      StatsLib: statsLib.address,
     },
   });
 
@@ -59,47 +58,22 @@ async function main() {
       BeastLib: beastLib.address,
       LootLib: lootLib.address,
       ItemLib: itemLib.address,
-      BagLib: bagLib.address,
       ItemUtils: itemUtils.address,
       ObstacleLib: obstacleLib.address,
     },
   });
   console.log(`Adventurer lib deployed to ${adventurerLib.address}`);
 
-  const libGameUtils = await hre.viem.deployContract("LibGameUtils");
-  const libGameEvents = await hre.viem.deployContract("LibGameEvents");
-  const libCommonActions = await hre.viem.deployContract("LibCommonActions");
-  const libBeastActions = await hre.viem.deployContract("LibBeastActions", [], {
-    libraries: {
-      CombatLib: combatLib.address,
-      LootLib: lootLib.address,
-      ItemLib: itemLib.address,
-      EquipmentLib: equipmentLib.address,
-      AdventurerLib: adventurerLib.address,
-    }
-  });
-  const libAdventurerActions = await hre.viem.deployContract("LibAdventurerActions", [], {
-    libraries: {
-      MarketLib: marketLib.address,
-      StatsLib: statsLib.address,
-      EquipmentLib: equipmentLib.address,
-      AdventurerLib: adventurerLib.address,
-    }
-  });
+  const libBeastActions = await hre.viem.deployContract("LibBeastActions");
+  const libAdventurerActions = await hre.viem.deployContract("LibAdventurerActions");
   const libItemsActions = await hre.viem.deployContract("LibItemsActions", [], {
     libraries: {
-      LootLib: lootLib.address,
-      ItemLib: itemLib.address,
-      BagLib: bagLib.address,
-      StatsLib: statsLib.address,
       EquipmentLib: equipmentLib.address,
-      AdventurerLib: adventurerLib.address,
     }
   });
   console.log('Game libraries deployed');
 
   const diamondLoupeFacet = await hre.viem.deployContract("DiamondLoupeFacet");
-
   const ownershipFacet = await hre.viem.deployContract("OwnershipFacet");
 
   const adminFacet = await hre.viem.deployContract("AdminFacet");
@@ -108,7 +82,8 @@ async function main() {
       MarketLib: marketLib.address,
       LootLib: lootLib.address,
       BeastLib: beastLib.address,
-      StatsLib: statsLib.address,
+      BagLib: bagLib.address,
+      ItemLib: itemLib.address,
       EquipmentLib: equipmentLib.address,
       AdventurerLib: adventurerLib.address,
       LibAdventurerActions: libAdventurerActions.address,
@@ -116,20 +91,21 @@ async function main() {
   });
   const combatFacet = await hre.viem.deployContract("CombatFacet", [], {
     libraries: {
+      MarketLib: marketLib.address,
       LootLib: lootLib.address,
       CombatLib: combatLib.address,
       BeastLib: beastLib.address,
+      BagLib: bagLib.address,
       StatsLib: statsLib.address,
       ItemLib: itemLib.address,
       EquipmentLib: equipmentLib.address,
       AdventurerLib: adventurerLib.address,
-      LibItemsActions: libItemsActions.address,
-      LibBeastActions: libBeastActions.address,
       LibAdventurerActions: libAdventurerActions.address,
     }
   });
   const exploreFacet = await hre.viem.deployContract("ExploreFacet", [], {
     libraries: {
+      MarketLib: marketLib.address,
       ObstacleLib: obstacleLib.address,
       LootLib: lootLib.address,
       CombatLib: combatLib.address,
@@ -138,8 +114,6 @@ async function main() {
       BagLib: bagLib.address,
       EquipmentLib: equipmentLib.address,
       AdventurerLib: adventurerLib.address,
-      LibItemsActions: libItemsActions.address,
-      LibBeastActions: libBeastActions.address,
       LibAdventurerActions: libAdventurerActions.address,
     }
   });
@@ -154,20 +128,20 @@ async function main() {
   const infoFacet = await hre.viem.deployContract("InfoFacet");
   const itemsFacet = await hre.viem.deployContract("ItemsFacet", [], {
     libraries: {
+      CombatLib: combatLib.address,
       LootLib: lootLib.address,
-      StatsLib: statsLib.address,
       ItemLib: itemLib.address,
       BagLib: bagLib.address,
       EquipmentLib: equipmentLib.address,
       AdventurerLib: adventurerLib.address,
-      LibItemsActions: libItemsActions.address,
-      LibBeastActions: libBeastActions.address,
       LibAdventurerActions: libAdventurerActions.address,
     }
   });
   const randomnessFacet = await hre.viem.deployContract("RandomnessFacet", [], {
     libraries: {
       MarketLib: marketLib.address,
+      BagLib: bagLib.address,
+      ItemLib: itemLib.address,
       StatsLib: statsLib.address,
       EquipmentLib: equipmentLib.address,
       AdventurerLib: adventurerLib.address,
@@ -178,11 +152,10 @@ async function main() {
     libraries: {
       MarketLib: marketLib.address,
       LootLib: lootLib.address,
-      StatsLib: statsLib.address,
+      ItemLib: itemLib.address,
       BagLib: bagLib.address,
       EquipmentLib: equipmentLib.address,
       AdventurerLib: adventurerLib.address,
-      LibItemsActions: libItemsActions.address,
     }
   });
   console.log('Facet libraries deployed');
@@ -271,7 +244,7 @@ async function main() {
   await gameContract.write.newGame([
     owner.account.address,
     16,
-    keccak256(toBytes('Player One')),
+    'Player One',
     true,
   ]);
 

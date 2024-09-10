@@ -24,3 +24,6 @@ install-state.gz
 /lib
 /out
 solidity-files-cache.json
+
+# Subgraph data
+packages/graph/data

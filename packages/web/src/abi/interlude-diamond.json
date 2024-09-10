@@ -109,9 +109,9 @@
       },
       {
         "indexed": false,
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "obituary",
-        "type": "bytes32"
+        "type": "string"
       }
     ],
     "name": "SetAdventurerObituary",
@@ -128,9 +128,9 @@
       },
       {
         "indexed": false,
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "name",
-        "type": "bytes32"
+        "type": "string"
       }
     ],
     "name": "UpdatedAdventurerName",
@@ -468,9 +468,9 @@
     "name": "getAdventurerName",
     "outputs": [
       {
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "",
-        "type": "bytes32"
+        "type": "string"
       }
     ],
     "stateMutability": "view",
@@ -733,9 +733,9 @@
     "name": "getAdventurerObituary",
     "outputs": [
       {
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "",
-        "type": "bytes32"
+        "type": "string"
       }
     ],
     "stateMutability": "view",
@@ -1234,9 +1234,9 @@
         "type": "uint256"
       },
       {
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "obituary",
-        "type": "bytes32"
+        "type": "string"
       }
     ],
     "name": "setAdventurerObituary",
@@ -1265,9 +1265,9 @@
         "type": "uint256"
       },
       {
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "name",
-        "type": "bytes32"
+        "type": "string"
       }
     ],
     "name": "updateAdventurerName",
@@ -1309,6 +1309,280 @@
     "inputs": [],
     "name": "ZeroDexterityError",
     "type": "error"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "components": [
+          {
+            "internalType": "address",
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "adventurerId",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint64",
+            "name": "levelSeed",
+            "type": "uint64"
+          },
+          {
+            "components": [
+              {
+                "internalType": "uint16",
+                "name": "health",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "xp",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "gold",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "beastHealth",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint8",
+                "name": "statUpgradesAvailable",
+                "type": "uint8"
+              },
+              {
+                "components": [
+                  {
+                    "internalType": "uint8",
+                    "name": "strength",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "dexterity",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "vitality",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "intelligence",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "wisdom",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "charisma",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "luck",
+                    "type": "uint8"
+                  }
+                ],
+                "internalType": "struct Types.Stats",
+                "name": "stats",
+                "type": "tuple"
+              },
+              {
+                "components": [
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "weapon",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "chest",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "head",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "waist",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "foot",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "hand",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "neck",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "ring",
+                    "type": "tuple"
+                  }
+                ],
+                "internalType": "struct Types.Equipment",
+                "name": "equipment",
+                "type": "tuple"
+              },
+              {
+                "internalType": "uint8",
+                "name": "battleActionCount",
+                "type": "uint8"
+              },
+              {
+                "internalType": "bool",
+                "name": "mutated",
+                "type": "bool"
+              },
+              {
+                "internalType": "bool",
+                "name": "awaitingItemSpecials",
+                "type": "bool"
+              }
+            ],
+            "internalType": "struct Types.Adventurer",
+            "name": "adventurer",
+            "type": "tuple"
+          }
+        ],
+        "indexed": false,
+        "internalType": "struct IGameEvents.AdventurerState",
+        "name": "adventurerState",
+        "type": "tuple"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8",
+        "name": "previousLevel",
+        "type": "uint8"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8",
+        "name": "newLevel",
+        "type": "uint8"
+      }
+    ],
+    "name": "AdventurerLeveledUp",
+    "type": "event"
   },
   {
     "anonymous": false,
@@ -2955,6 +3229,81 @@
     "anonymous": false,
     "inputs": [
       {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "adventurerId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "vrfAddress",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "seed",
+        "type": "uint64"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "requestId",
+        "type": "uint64"
+      }
+    ],
+    "name": "ReceivedLevelSeed",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "adventurerId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "vrfAddress",
+        "type": "address"
+      }
+    ],
+    "name": "RequestedItemSpecialsSeed",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "adventurerId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "vrfAddress",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "seed",
+        "type": "uint64"
+      }
+    ],
+    "name": "RequestedLevelSeed",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
         "components": [
           {
             "internalType": "address",
@@ -3301,6 +3650,274 @@
     "type": "event"
   },
   {
+    "anonymous": false,
+    "inputs": [
+      {
+        "components": [
+          {
+            "internalType": "address",
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "adventurerId",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint64",
+            "name": "levelSeed",
+            "type": "uint64"
+          },
+          {
+            "components": [
+              {
+                "internalType": "uint16",
+                "name": "health",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "xp",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "gold",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "beastHealth",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint8",
+                "name": "statUpgradesAvailable",
+                "type": "uint8"
+              },
+              {
+                "components": [
+                  {
+                    "internalType": "uint8",
+                    "name": "strength",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "dexterity",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "vitality",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "intelligence",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "wisdom",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "charisma",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "luck",
+                    "type": "uint8"
+                  }
+                ],
+                "internalType": "struct Types.Stats",
+                "name": "stats",
+                "type": "tuple"
+              },
+              {
+                "components": [
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "weapon",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "chest",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "head",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "waist",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "foot",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "hand",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "neck",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "ring",
+                    "type": "tuple"
+                  }
+                ],
+                "internalType": "struct Types.Equipment",
+                "name": "equipment",
+                "type": "tuple"
+              },
+              {
+                "internalType": "uint8",
+                "name": "battleActionCount",
+                "type": "uint8"
+              },
+              {
+                "internalType": "bool",
+                "name": "mutated",
+                "type": "bool"
+              },
+              {
+                "internalType": "bool",
+                "name": "awaitingItemSpecials",
+                "type": "bool"
+              }
+            ],
+            "internalType": "struct Types.Adventurer",
+            "name": "adventurer",
+            "type": "tuple"
+          }
+        ],
+        "indexed": false,
+        "internalType": "struct IGameEvents.AdventurerState",
+        "name": "adventurerState",
+        "type": "tuple"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8[]",
+        "name": "items",
+        "type": "uint8[]"
+      }
+    ],
+    "name": "UpgradesAvailable",
+    "type": "event"
+  },
+  {
     "inputs": [
       {
         "internalType": "uint256",
@@ -3343,6 +3960,11 @@
   },
   {
     "inputs": [],
+    "name": "BagIsFullError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "DeadAdventurerError",
     "type": "error"
   },
@@ -3354,6 +3976,51 @@
   {
     "inputs": [],
     "name": "InvalidItemError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIdCannotBeZeroError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotChestArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotFootArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotHandArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotHeadArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotNecklaceError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotRingError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotWaistArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotWeaponError",
     "type": "error"
   },
   {
@@ -3375,6 +4042,280 @@
     "inputs": [],
     "name": "WaitingForItemSpecialsError",
     "type": "error"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "components": [
+          {
+            "internalType": "address",
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "adventurerId",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint64",
+            "name": "levelSeed",
+            "type": "uint64"
+          },
+          {
+            "components": [
+              {
+                "internalType": "uint16",
+                "name": "health",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "xp",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "gold",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "beastHealth",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint8",
+                "name": "statUpgradesAvailable",
+                "type": "uint8"
+              },
+              {
+                "components": [
+                  {
+                    "internalType": "uint8",
+                    "name": "strength",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "dexterity",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "vitality",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "intelligence",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "wisdom",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "charisma",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "luck",
+                    "type": "uint8"
+                  }
+                ],
+                "internalType": "struct Types.Stats",
+                "name": "stats",
+                "type": "tuple"
+              },
+              {
+                "components": [
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "weapon",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "chest",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "head",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "waist",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "foot",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "hand",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "neck",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "ring",
+                    "type": "tuple"
+                  }
+                ],
+                "internalType": "struct Types.Equipment",
+                "name": "equipment",
+                "type": "tuple"
+              },
+              {
+                "internalType": "uint8",
+                "name": "battleActionCount",
+                "type": "uint8"
+              },
+              {
+                "internalType": "bool",
+                "name": "mutated",
+                "type": "bool"
+              },
+              {
+                "internalType": "bool",
+                "name": "awaitingItemSpecials",
+                "type": "bool"
+              }
+            ],
+            "internalType": "struct Types.Adventurer",
+            "name": "adventurer",
+            "type": "tuple"
+          }
+        ],
+        "indexed": false,
+        "internalType": "struct IGameEvents.AdventurerState",
+        "name": "adventurerState",
+        "type": "tuple"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8",
+        "name": "previousLevel",
+        "type": "uint8"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8",
+        "name": "newLevel",
+        "type": "uint8"
+      }
+    ],
+    "name": "AdventurerLeveledUp",
+    "type": "event"
   },
   {
     "anonymous": false,
@@ -6332,6 +7273,349 @@
     "type": "event"
   },
   {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "adventurerId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "vrfAddress",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "seed",
+        "type": "uint64"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "requestId",
+        "type": "uint64"
+      }
+    ],
+    "name": "ReceivedLevelSeed",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "adventurerId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "vrfAddress",
+        "type": "address"
+      }
+    ],
+    "name": "RequestedItemSpecialsSeed",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "adventurerId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "vrfAddress",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "seed",
+        "type": "uint64"
+      }
+    ],
+    "name": "RequestedLevelSeed",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "components": [
+          {
+            "internalType": "address",
+            "name": "owner",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "adventurerId",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint64",
+            "name": "levelSeed",
+            "type": "uint64"
+          },
+          {
+            "components": [
+              {
+                "internalType": "uint16",
+                "name": "health",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "xp",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "gold",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "beastHealth",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint8",
+                "name": "statUpgradesAvailable",
+                "type": "uint8"
+              },
+              {
+                "components": [
+                  {
+                    "internalType": "uint8",
+                    "name": "strength",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "dexterity",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "vitality",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "intelligence",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "wisdom",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "charisma",
+                    "type": "uint8"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "luck",
+                    "type": "uint8"
+                  }
+                ],
+                "internalType": "struct Types.Stats",
+                "name": "stats",
+                "type": "tuple"
+              },
+              {
+                "components": [
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "weapon",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "chest",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "head",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "waist",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "foot",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "hand",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "neck",
+                    "type": "tuple"
+                  },
+                  {
+                    "components": [
+                      {
+                        "internalType": "uint8",
+                        "name": "id",
+                        "type": "uint8"
+                      },
+                      {
+                        "internalType": "uint16",
+                        "name": "xp",
+                        "type": "uint16"
+                      }
+                    ],
+                    "internalType": "struct Types.Item",
+                    "name": "ring",
+                    "type": "tuple"
+                  }
+                ],
+                "internalType": "struct Types.Equipment",
+                "name": "equipment",
+                "type": "tuple"
+              },
+              {
+                "internalType": "uint8",
+                "name": "battleActionCount",
+                "type": "uint8"
+              },
+              {
+                "internalType": "bool",
+                "name": "mutated",
+                "type": "bool"
+              },
+              {
+                "internalType": "bool",
+                "name": "awaitingItemSpecials",
+                "type": "bool"
+              }
+            ],
+            "internalType": "struct Types.Adventurer",
+            "name": "adventurer",
+            "type": "tuple"
+          }
+        ],
+        "indexed": false,
+        "internalType": "struct IGameEvents.AdventurerState",
+        "name": "adventurerState",
+        "type": "tuple"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8[]",
+        "name": "items",
+        "type": "uint8[]"
+      }
+    ],
+    "name": "UpgradesAvailable",
+    "type": "event"
+  },
+  {
     "inputs": [
       {
         "internalType": "uint256",
@@ -7161,9 +8445,9 @@
       },
       {
         "indexed": false,
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "adventurerName",
-        "type": "bytes32"
+        "type": "string"
       }
     ],
     "name": "StartGame",
@@ -7182,9 +8466,9 @@
         "type": "uint8"
       },
       {
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "name",
-        "type": "bytes32"
+        "type": "string"
       },
       {
         "internalType": "bool",
@@ -7219,6 +8503,19 @@
   {
     "inputs": [],
     "name": "getDaoAddress",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "getErc721Address",
     "outputs": [
       {
         "internalType": "address",
@@ -7351,6 +8648,11 @@
   },
   {
     "inputs": [],
+    "name": "BagIsFullError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "CantDropDuringStarterBeastError",
     "type": "error"
   },
@@ -7362,6 +8664,66 @@
   {
     "inputs": [],
     "name": "GameExpiredError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemAlreadyOwnedError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIdCannotBeZeroError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotChestArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotFootArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotHandArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotHeadArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotNecklaceError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotRingError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotWaistArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotWeaponError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemNotEquippedError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemNotInBagError",
     "type": "error"
   },
   {
@@ -9286,6 +10648,11 @@
   },
   {
     "inputs": [],
+    "name": "BagIsFullError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "DeadAdventurerError",
     "type": "error"
   },
@@ -9317,6 +10684,56 @@
   {
     "inputs": [],
     "name": "ItemDoesNotExistError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIdCannotBeZeroError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotChestArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotFootArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotHandArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotHeadArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotNecklaceError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotRingError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotWaistArmorError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemIsNotWeaponError",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ItemNotInBagError",
     "type": "error"
   },
   {
@@ -11752,9 +13169,9 @@
     "name": "getAdventurerName",
     "outputs": [
       {
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "",
-        "type": "bytes32"
+        "type": "string"
       }
     ],
     "stateMutability": "view",
@@ -12017,9 +13434,9 @@
     "name": "getAdventurerObituary",
     "outputs": [
       {
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "",
-        "type": "bytes32"
+        "type": "string"
       }
     ],
     "stateMutability": "view",
@@ -12518,9 +13935,9 @@
         "type": "uint256"
       },
       {
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "obituary",
-        "type": "bytes32"
+        "type": "string"
       }
     ],
     "name": "setAdventurerObituary",
@@ -12549,9 +13966,9 @@
         "type": "uint256"
       },
       {
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "name",
-        "type": "bytes32"
+        "type": "string"
       }
     ],
     "name": "updateAdventurerName",
@@ -12632,9 +14049,9 @@
         "type": "uint8"
       },
       {
-        "internalType": "bytes32",
+        "internalType": "string",
         "name": "name",
-        "type": "bytes32"
+        "type": "string"
       },
       {
         "internalType": "bool",
@@ -12669,6 +14086,19 @@
   {
     "inputs": [],
     "name": "getDaoAddress",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "getErc721Address",
     "outputs": [
       {
         "internalType": "address",

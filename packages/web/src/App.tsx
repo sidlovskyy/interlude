@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ethers, keccak256, toUtf8Bytes } from 'ethers';
+import { ethers } from 'ethers';
 import './App.css';
 import abi from './abi/interlude-diamond.json';
 import ConnectWallet from './ConnectWallet';
@@ -19,6 +19,7 @@ function App() {
       setProvider(provider);
       setSigner(signer);
 
+      console.log(`Diamond address: ${process.env.REACT_APP_INTERLUDE_DIAMOND_ADDRESS}`);
       const contract = new ethers.Contract(process.env.REACT_APP_INTERLUDE_DIAMOND_ADDRESS, abi, signer);
       setDiamond(contract);
       setBlock(await provider.getBlockNumber());
@@ -26,7 +27,11 @@ function App() {
       const balance = await provider.getBalance(signer.address);
       setBalanceString(ethers.formatEther(balance.toString()));
 
-      setNumberOfGames(await contract.getGameCount());
+      try {
+        setNumberOfGames(await contract.getGameCount());
+      } catch (e) {
+        console.error("Error getting number of games", e);
+      }
 
       // Listen to all events
       await contract.on("*", (event) => {
@@ -49,7 +54,9 @@ function App() {
     }
 
     try {
-      const tx = await diamond.newGame(signer.address, 16, keccak256(toUtf8Bytes(('Player One'))), true);
+      console.log(`Creating new game for ${signer.address}`);
+      const tx = await diamond.newGame(signer.address, 16, "Player Two", true);
+
       console.log(`Transaction: ${tx.hash}`);
       await tx.wait();
       setNumberOfGames(await diamond.getGameCount());

@@ -35,6 +35,7 @@ services:
       --account="0x1606b9195c06191ed0dc09dceb471558b4526898547fa9bb8b5cc537ba27cea9,100000000000000000000000"
       --db /data
       --host 0.0.0.0
+      --verbose
     ports:
       - "8546:8545"
     volumes:
@@ -53,17 +54,19 @@ services:
       - '8040:8040'
     volumes:
       - subgraph-data:/graph-node/data
+      - ./packages/graph:/subgraph
     depends_on:
       - interlude-rpc
       - interlude-ipfs
       - interlude-postgres
     environment:
-      ethereum: 'mainnet:http://interlude-rpc:8546'
+      ethereum: 'local:http://interlude-rpc:8545'
       ipfs: interlude-ipfs:5001
       postgres_db: graph
       postgres_host: interlude-postgres
       postgres_pass: graph
       postgres_user: graph
+      GRAPH_LOG: 'info,tokio_reactor=trace,hyper=trace,graph=debug'
 
   interlude-app:
     profiles:

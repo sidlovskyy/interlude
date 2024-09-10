@@ -1,0 +1,118 @@
+specVersion: 1.0.0
+indexerHints:
+  prune: auto
+schema:
+  file: ./schema.graphql
+dataSources:
+  - kind: ethereum
+    name: InterludeSurvivor
+    network: local
+    source:
+      address: "0x75cf76f29481dcd95ff6d5500f4ae8eefafd3ca4"
+      abi: InterludeSurvivor
+      startBlock: 0
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - RewardDistribution
+        - RequestedLevelSeed
+        - ReceivedLevelSeed
+        - RequestedItemSpecialsSeed
+        - AdventurerUpgraded
+        - StartGame
+        - DiscoveredGold
+        - DiscoveredHealth
+        - DiscoveredLoot
+        - DodgedObstacle
+        - HitByObstacle
+        - DiscoveredBeast
+        - AttackedBeast
+        - AttackedByBeast
+        - AmbushedByBeast
+        - SlayedBeast
+        - FleeFailed
+        - FleeSucceeded
+        - EquipmentChanged
+        - EquippedItems
+        - DroppedItems
+        - ItemsLeveledUp
+# TODO: For some reason it's not in ABI
+#        - NewHighScore
+#        - AdventurerDied
+#        - ReceivedItemSpecialsSeed
+        - AdventurerLeveledUp
+        - UpgradesAvailable
+        - PurchasedItems
+        - PurchasedPotions
+        - SetAdventurerObituary
+        - UpdatedAdventurerName
+      abis:
+        - name: InterludeSurvivor
+          file: ./abis/InterludeSurvivor.json
+      eventHandlers:
+        - event: RewardDistribution((uint256,uint8,uint256,address),(uint256,uint8,uint256,address),(uint256,uint8,uint256,address),(uint256,address),uint256,uint256)
+          handler: handleRewardDistribution
+        - event: RequestedLevelSeed(uint256,address,uint64)
+          handler: handleRequestedLevelSeed
+        - event: ReceivedLevelSeed(uint256,address,uint64,uint64)
+          handler: handleReceivedLevelSeed
+        - event: RequestedItemSpecialsSeed(uint256,address)
+          handler: handleRequestedItemSpecialsSeed
+        - event: AdventurerUpgraded(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),uint8,uint8,uint8,uint8,uint8,uint8)
+          handler: handleAdventurerUpgraded
+        - event: StartGame((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),(uint64,uint64,uint64,uint16,uint8,bool),string)
+          handler: handleStartGame
+        - event: DiscoveredGold((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint16)
+          handler: handleDiscoveredGold
+        - event: DiscoveredHealth((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint16)
+          handler: handleDiscoveredHealth
+        - event: DiscoveredLoot((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint8)
+          handler: handleDiscoveredLoot
+        - event: DodgedObstacle(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),(uint8,uint16,uint16,uint8,bool,uint16,uint16)))
+          handler: handleDodgedObstacle
+        - event: HitByObstacle(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),(uint8,uint16,uint16,uint8,bool,uint16,uint16)))
+          handler: handleHitByObstacle
+        - event: DiscoveredBeast((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint32,uint8,(uint8,uint8,uint16,(uint8,uint8,uint8)))
+          handler: handleDiscoveredBeast
+        - event: AttackedBeast((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),(uint32,uint8,(uint8,uint8,uint16,(uint8,uint8,uint8)),uint16,bool,uint8))
+          handler: handleAttackedBeast
+        - event: AttackedByBeast((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),(uint32,uint8,(uint8,uint8,uint16,(uint8,uint8,uint8)),uint16,bool,uint8))
+          handler: handleAttackedByBeast
+        - event: AmbushedByBeast((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),(uint32,uint8,(uint8,uint8,uint16,(uint8,uint8,uint8)),uint16,bool,uint8))
+          handler: handleAmbushedByBeast
+        - event: SlayedBeast((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint32,uint8,(uint8,uint8,uint16,(uint8,uint8,uint8)),uint16,bool,uint16,uint16,uint16)
+          handler: handleSlayedBeast
+        - event: FleeFailed(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint32,uint8,(uint8,uint8,uint16,(uint8,uint8,uint8))))
+          handler: handleFleeFailed
+        - event: FleeSucceeded(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint32,uint8,(uint8,uint8,uint16,(uint8,uint8,uint8))))
+          handler: handleFleeSucceeded
+        - event: EquipmentChanged(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),uint8[],uint8[],uint8[])
+          handler: handleEquipmentChanged
+        - event: EquippedItems(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),uint8[],uint8[])
+          handler: handleEquippedItems
+        - event: DroppedItems(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),uint8[])
+          handler: handleDroppedItems
+        - event: ItemsLeveledUp((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),(uint8,uint8,uint8,bool,bool,(uint8,uint8,uint8))[])
+          handler: handleItemsLeveledUp
+# TODO: For some reason it's not in ABI
+#        - event: NewHighScore(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),uint8])
+#          handler: handleNewHighScore
+#        - event: AdventurerDied(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),(uint8,uint8,bool)])
+#          handler: handleAdventurerDied
+#        - event: ReceivedItemSpecialsSeed(uint256,address,uint256,uint64)
+#          handler: handleReceivedItemSpecialsSeed
+        - event: AdventurerLeveledUp((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint8,uint8)
+          handler: handleAdventurerLeveledUp
+        - event: UpgradesAvailable((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint8[])
+          handler: handleUpgradesAvailable
+        - event: PurchasedItems(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),((uint8,uint8,uint8,uint8),uint16)[])
+          handler: handlePurchasedItems
+        - event: PurchasedPotions((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint8,uint16,uint16)
+          handler: handlePurchasedPotions
+        - event: SetAdventurerObituary(uint256,string)
+          handler: handleSetAdventurerObituary
+        - event: UpdatedAdventurerName(uint256,string)
+          handler: handleUpdatedAdventurerName
+      file: ./src/interlude-survivor.ts

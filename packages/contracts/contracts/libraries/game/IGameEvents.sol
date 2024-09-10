@@ -221,5 +221,4 @@ interface IGameEvents {
         uint256 adventurerId,
         string obituary
     );
-
 }
