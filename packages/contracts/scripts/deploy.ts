@@ -74,7 +74,6 @@ async function main() {
   console.log('Game libraries deployed');
 
   const diamondLoupeFacet = await hre.viem.deployContract("DiamondLoupeFacet");
-
   const ownershipFacet = await hre.viem.deployContract("OwnershipFacet");
 
   const adminFacet = await hre.viem.deployContract("AdminFacet");

@@ -30,6 +30,8 @@ import {
 } from "../generated/InterludeSurvivor/InterludeSurvivor"
 import { AdventurerState} from "../generated/schema"
 
+import { log } from '@graphprotocol/graph-ts';
+
 export function handleRewardDistribution(
   event: RewardDistributionEvent
 ): void {
@@ -171,10 +173,10 @@ export function handleHitByObstacle(event: HitByObstacleEvent): void {
 }
 
 export function handleStartGame(event: StartGameEvent): void {
-  console.log("StartGameEvent" + event.params.adventurerState.adventurerId);
+  log.info("StartGameEvent!!!: {}", [event.params.adventurerState.adventurerId.toString()]);
   let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
-  entity.save();
+  // entity.save();
 }
 
 export function handleDroppedItems(event: DroppedItemsEvent): void {
@@ -184,11 +186,11 @@ export function handleDroppedItems(event: DroppedItemsEvent): void {
 }
 
 // TODO: To be updated
-export function handleNewHighScore(event: any): void {}
+export function handleNewHighScore(): void {}
 
-export function handleAdventurerDied(event: any): void {}
+export function handleAdventurerDied(): void {}
 
-export function handleReceivedItemSpecialsSeed(event: any): void {}
+export function handleReceivedItemSpecialsSeed(): void {}
 
 export function handleEquippedItems(event: EquippedItemsEvent): void {
   let entity = new AdventurerState(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());

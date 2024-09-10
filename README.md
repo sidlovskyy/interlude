@@ -5,7 +5,7 @@
 ### Prerequisites
 - Install `docker`
 
-### Steps
+### How to run Web locally
 1. Install npm packages: `yarn install`
 2. Copy `.env` file for web project: `cp packages/web/.env.example packages/web/.env`
 3. Compile smart contracts: `yarn workspace contracts compile`
@@ -20,6 +20,19 @@
 8. Stop docker and restart with: `docker compose --profile web up`
 9. Navigate to: `http://localhost:3000`
 10. You should be able to connect wallet mentioned above and start game
+
+### How to run Graph locally
+
+1. Install npm packages: `yarn install`
+2. Compile smart contracts: `yarn workspace contracts compile`
+3. Bring up local EVM node: `docker compose --profile rpc up`. Wait till it starts.
+4. Deploy smart contracts: `yarn workspace contracts deploy --network local`.
+5. Put deployed diamond address to `packages/graph/subgraph.yaml` in `source` field.
+6. Run all containers `docker compose --profile all up`
+7. Compile and deploy subgraph `yarn workspace graph codegen && yarn workspace graph build`
+8. Create subgraph locally `yarn workspace graph create-local`
+9. Deploy subgraph locally `yarn workspace graph deploy-local`
+10. Subgraph should start indexing and you can query it on `http://localhost:8000/subgraphs/name/InterludeSurvivor`
 
 *Please note:*
 
