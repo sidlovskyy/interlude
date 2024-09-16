@@ -1,350 +1,100 @@
-type AdventurerState @entity {
-  id: ID!
-  owner: Bytes!
-  adventurerId: BigInt!
-  levelSeed: BigInt!
-  adventurer: Adventurer!
-}
-
-type AdventurerStateWithBag @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  bag: Bag!
-}
-
-type ObstacleDetails @entity {
-  id: ID!
-  obstacleId: Int!
-  level: Int!
-  damageTaken: Int!
-  damageLocation: Int!
-  criticalHit: Boolean!
-  adventurerXpReward: Int!
-  itemXpReward: Int!
-}
-
-type BattleDetails @entity {
-  id: ID!
-  seed: Int!
-  beastId: Int!
-  beastSpecs: CombatSpec!
-  damage: Int!
-  criticalHit: Boolean!
-  location: Int!
-}
-
-type FleeEvent @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  seed: Int!
-  beastId: Int!
-  beastSpecs: CombatSpec!
-}
-
-type DeathDetails @entity {
-  id: ID!
-  killedByBeast: Int!
-  killedByObstacle: Int!
-  killedByOldAge: Boolean!
-}
-
-type PlayerReward @entity {
-  id: ID!
-  adventurerId: BigInt!
-  rank: Int!
-  amount: BigInt!
-  playerAddress: Bytes!
-}
-
-type ClientReward @entity {
-  id: ID!
-  amount: BigInt!
-  clientAddress: Bytes!
-}
-
-type ObstacleEvent @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  obstacleDetails: ObstacleDetails!
-}
-
-type StartGame @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  adventurerMeta: AdventurerMetadata!
-  adventurerName: String!
-}
-
-type DiscoveredGold @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  amount: Int!
-}
-
-type DiscoveredHealth @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  amount: Int!
-}
-
-type DiscoveredLoot @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  itemId: Int!
-}
-
-type ObstacleEventEntity @entity {
-  id: ID!
-  obstacleEvent: ObstacleEvent!
-}
-
-type DiscoveredBeast @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  seed: Int!
-  beastId: Int!
-  beastSpecs: CombatSpec!
-}
-
-type BeastBattleEvent @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  beastBattleDetails: BattleDetails!
-}
-
-type SlayedBeast @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  seed: Int!
-  beastId: Int!
-  beastSpecs: CombatSpec!
-  damageDealt: Int!
-  criticalHit: Boolean!
-  xpEarnedAdventurer: Int!
-  xpEarnedItems: Int!
-  goldEarned: Int!
-}
-
-type FleeFailed @entity {
-  id: ID!
-  fleeEvent: FleeEvent!
-}
-
-type FleeSucceeded @entity {
-  id: ID!
-  fleeEvent: FleeEvent!
-}
-
-type PurchasedPotions @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  quantity: Int!
-  cost: Int!
-  health: Int!
-}
-
-type PurchasedItems @entity {
-  id: ID!
-  adventurerStateWithBag: AdventurerStateWithBag!
-  purchases: [LootWithPrice!]!
-}
-
-type EquipmentChanged @entity {
-  id: ID!
-  adventurerStateWithBag: AdventurerStateWithBag!
-  equippedItems: [Int!]!
-  baggedItems: [Int!]!
-  droppedItems: [Int!]!
-}
-
-type EquippedItems @entity {
-  id: ID!
-  adventurerStateWithBag: AdventurerStateWithBag!
-  equippedItems: [Int!]!
-  unequippedItems: [Int!]!
-}
-
-type DroppedItems @entity {
-  id: ID!
-  adventurerStateWithBag: AdventurerStateWithBag!
-  itemIds: [Int!]!
-}
-
-type ItemsLeveledUp @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  items: [ItemLeveledUp!]!
-}
-
-type NewHighScore @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  rank: Int!
-}
-
-type AdventurerDied @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  deathDetails: DeathDetails!
-}
-
-type AdventurerLeveledUp @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  previousLevel: Int!
-  newLevel: Int!
-}
-
-type UpgradesAvailable @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  items: [Int!]!
-}
-
-type AdventurerUpgraded @entity {
-  id: ID!
-  adventurerStateWithBag: AdventurerStateWithBag!
-  strengthIncrease: Int!
-  dexterityIncrease: Int!
-  vitalityIncrease: Int!
-  intelligenceIncrease: Int!
-  wisdomIncrease: Int!
-  charismaIncrease: Int!
-}
-
-type RewardDistribution @entity {
-  id: ID!
-  firstPlace: PlayerReward!
-  secondPlace: PlayerReward!
-  thirdPlace: PlayerReward!
-  client: ClientReward!
-  dao: BigInt!
-  pg: BigInt!
-}
-
-type PriceChangeEvent @entity {
-  id: ID!
-  previousPrice: BigInt!
-  newPrice: BigInt!
-  lordsPrice: BigInt!
-  changer: Bytes!
-}
-
-type RequestedLevelSeed @entity {
-  id: ID!
-  adventurerId: BigInt!
-  vrfAddress: Bytes!
-  seed: BigInt!
-}
-
-type ReceivedLevelSeed @entity {
-  id: ID!
-  adventurerId: BigInt!
-  vrfAddress: Bytes!
-  seed: BigInt!
-  requestId: BigInt!
-}
-
-type RequestedItemSpecialsSeed @entity {
-  id: ID!
-  adventurerId: BigInt!
-  vrfAddress: Bytes!
-}
-
-type ReceivedItemSpecialsSeed @entity {
-  id: ID!
-  adventurerId: BigInt!
-  vrfAddress: Bytes!
-  seed: BigInt!
-  requestId: BigInt!
-}
-
-type AmbushedByBeast @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  beastBattleDetails: BattleDetails!
-}
-
-type AttackedBeast @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  beastBattleDetails: BattleDetails!
-}
-
-type AttackedByBeast @entity {
-  id: ID!
-  adventurerState: AdventurerState!
-  beastBattleDetails: BattleDetails!
-}
-
-type DodgedObstacle @entity {
-  id: ID!
-  obstacleEvent: ObstacleEvent!
-}
-
-type HitByObstacle @entity {
-  id: ID!
-  obstacleEvent: ObstacleEvent!
-}
-
-type UpdatedAdventurerName @entity {
-  id: ID!
-  adventurerId: BigInt!
-  name: String!
-}
-
-type SetAdventurerObituary @entity {
-  id: ID!
-  adventurerId: BigInt!
-  obituary: String!
-}
-
-# Common Structs and Types (assuming these will need further expansion)
-
 type Adventurer @entity {
   id: ID!
+  entropy: Bytes!
+  owner: Bytes!
   name: String!
-  level: Int!
-  # Other fields can be added as needed
-}
-
-type Bag @entity {
-  id: ID!
-  items: [Item!]!
-}
-
-type CombatSpec @entity {
-  id: ID!
+  health: Int!
   strength: Int!
   dexterity: Int!
   vitality: Int!
   intelligence: Int!
   wisdom: Int!
   charisma: Int!
+  luck: Int!
+  xp: Int!
+  level: Int!
+  weapon: Int!
+  chest: Int!
+  head: Int!
+  waist: Int!
+  foot: Int!
+  hand: Int!
+  neck: Int!
+  ring: Int!
+  beastHealth: Int!
+  statUpgrades: Int!
+  birthDate: BigInt!
+  deathDate: BigInt!
+  battleActionCount: Int!
+  gold: Int!
+  timestamp: Int!
 }
 
-type AdventurerMetadata @entity {
+type Score @entity {
   id: ID!
-  species: String!
-  origin: String!
-  # Additional fields to describe adventurer metadata
+  adventurerId: BigInt!
+  totalPayout: BigInt!
+  timestamp: Int!
 }
 
-type LootWithPrice @entity {
+type Discovery @entity {
   id: ID!
-  itemId: Int!
-  price: BigInt!
+  adventurerId: BigInt!
+  adventurerHealth: Int!
+  discoveryType: String!
+  subDiscoveryType: String!
+  outputAmount: BigInt!
+  obstacle: String!
+  obstacleLevel: Int!
+  dodgedObstacle: Boolean!
+  damageTaken: Int!
+  damageLocation: String!
+  xpEarnedAdventurer: Int!
+  xpEarnedItems: Int!
+  entity: String!
+  entityLevel: Int!
+  entityHealth: Int!
+  special1: String!
+  special2: String!
+  special3: String!
+  ambushed: Boolean!
+  discoveryTime: String!
+  seed: Bytes!
+  txHash: Bytes!
+  timestamp: Int!
 }
 
-type ItemLeveledUp @entity {
+type Battle @entity {
   id: ID!
-  itemId: Int!
-  newLevel: Int!
+  adventurerId: BigInt!
+  adventurerHealth: Int!
+  beast: String!
+  beastHealth: Int!
+  beastLevel: Int!
+  special1: String!
+  special2: String!
+  special3: String!
+  seed: Bytes!
+  attacker: String!
+  fled: Boolean!
+  damageDealt:  Int!
+  criticalHit: Boolean!
+  damageTaken:  Int!
+  damageLocation: String!
+  xpEarnedAdventurer:  Int!
+  xpEarnedItems:  Int!
+  goldEarned:  Int!
+  txHash: Bytes!
+  discoveryTime: String!
+  blockTime: Int!
+  timestamp: Int!
 }
 
-type Item @entity {
+type GlobalStats @entity {
   id: ID!
-  itemId: Int!
-  name: String!
-  power: Int!
+  countDeadAdventurers: Int!
+  countAliveAdventurers: Int!
+  countTotalAdventurers: Int!
+  countDiscoveriesAndBattles: Int!
 }
+

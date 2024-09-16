@@ -28,7 +28,7 @@ import {
   PurchasedItems as PurchasedItemsEvent,
   PurchasedPotions as PurchasedPotionsEvent,
 } from "../generated/InterludeSurvivor/InterludeSurvivor"
-import { AdventurerState} from "../generated/schema"
+import { Adventurer } from "../generated/schema"
 
 import { log } from '@graphprotocol/graph-ts';
 
@@ -41,7 +41,7 @@ export function handleRewardDistribution(
 export function handleSetAdventurerObituary(
   event: SetAdventurerObituaryEvent
 ): void {
-  let entity = new AdventurerState(event.params.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
@@ -49,7 +49,7 @@ export function handleSetAdventurerObituary(
 export function handleUpdatedAdventurerName(
   event: UpdatedAdventurerNameEvent
 ): void {
-  let entity = new AdventurerState(event.params.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
@@ -57,43 +57,43 @@ export function handleUpdatedAdventurerName(
 export function handleAdventurerLeveledUp(
   event: AdventurerLeveledUpEvent
 ): void {
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleAttackedBeast(event: AttackedBeastEvent): void {
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleAttackedByBeast(event: AttackedByBeastEvent): void {
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleFleeFailed(event: FleeFailedEvent): void {
-  let entity = new AdventurerState(event.params.fleeEvent.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.fleeEvent.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleFleeSucceeded(event: FleeSucceededEvent): void {
-  let entity = new AdventurerState(event.params.fleeEvent.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.fleeEvent.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleItemsLeveledUp(event: ItemsLeveledUpEvent): void {
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleReceivedLevelSeed(event: ReceivedLevelSeedEvent): void {
-  let entity = new AdventurerState(event.params.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
@@ -101,86 +101,86 @@ export function handleReceivedLevelSeed(event: ReceivedLevelSeedEvent): void {
 export function handleRequestedItemSpecialsSeed(
   event: RequestedItemSpecialsSeedEvent
 ): void {
-  let entity = new AdventurerState(event.params.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleRequestedLevelSeed(event: RequestedLevelSeedEvent): void {
-  let entity = new AdventurerState(event.params.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleSlayedBeast(event: SlayedBeastEvent): void {
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleUpgradesAvailable(event: UpgradesAvailableEvent): void {
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleAmbushedByBeast(event: AmbushedByBeastEvent): void {
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleDiscoveredBeast(event: DiscoveredBeastEvent): void {
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleDiscoveredGold(event: DiscoveredGoldEvent): void {
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleDiscoveredHealth(event: DiscoveredHealthEvent): void {
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleDiscoveredLoot(event: DiscoveredLootEvent): void {
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleDodgedObstacle(event: DodgedObstacleEvent): void {
-  let entity = new AdventurerState(event.params.obstacleEvent.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.obstacleEvent.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleEquipmentChanged(event: EquipmentChangedEvent): void {
-  let entity = new AdventurerState(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleHitByObstacle(event: HitByObstacleEvent): void {
-  let entity = new AdventurerState(event.params.obstacleEvent.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.obstacleEvent.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleStartGame(event: StartGameEvent): void {
   log.info("StartGameEvent!!!: {}", [event.params.adventurerState.adventurerId.toString()]);
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   // entity.save();
 }
 
 export function handleDroppedItems(event: DroppedItemsEvent): void {
-  let entity = new AdventurerState(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
@@ -193,25 +193,25 @@ export function handleAdventurerDied(): void {}
 export function handleReceivedItemSpecialsSeed(): void {}
 
 export function handleEquippedItems(event: EquippedItemsEvent): void {
-  let entity = new AdventurerState(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handleAdventurerUpgraded(event: AdventurerUpgradedEvent): void {
-  let entity = new AdventurerState(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handlePurchasedItems(event: PurchasedItemsEvent): void {
-  let entity = new AdventurerState(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
 
 export function handlePurchasedPotions(event: PurchasedPotionsEvent): void {
-  let entity = new AdventurerState(event.params.adventurerState.adventurerId.toString());
+  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
   // TODO: Implement this one...
   entity.save();
 }
