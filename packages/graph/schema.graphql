@@ -27,14 +27,14 @@ type Adventurer @entity {
   deathDate: BigInt!
   battleActionCount: Int!
   gold: Int!
-  timestamp: Int!
+  timestamp: BigInt!
 }
 
 type Score @entity {
   id: ID!
   adventurerId: BigInt!
   totalPayout: BigInt!
-  timestamp: Int!
+  timestamp: BigInt!
 }
 
 type Discovery @entity {
@@ -61,7 +61,7 @@ type Discovery @entity {
   discoveryTime: String!
   seed: Bytes!
   txHash: Bytes!
-  timestamp: Int!
+  timestamp: BigInt!
 }
 
 type Battle @entity {
@@ -86,8 +86,7 @@ type Battle @entity {
   goldEarned:  Int!
   txHash: Bytes!
   discoveryTime: String!
-  blockTime: Int!
-  timestamp: Int!
+  timestamp: BigInt!
 }
 
 type GlobalStats @entity {

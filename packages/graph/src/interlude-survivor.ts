@@ -1,3 +1,5 @@
+import { Bytes, log } from '@graphprotocol/graph-ts';
+
 import {
   SetAdventurerObituary as SetAdventurerObituaryEvent,
   UpdatedAdventurerName as UpdatedAdventurerNameEvent,
@@ -28,9 +30,100 @@ import {
   PurchasedItems as PurchasedItemsEvent,
   PurchasedPotions as PurchasedPotionsEvent,
 } from "../generated/InterludeSurvivor/InterludeSurvivor"
-import { Adventurer } from "../generated/schema"
 
-import { log } from '@graphprotocol/graph-ts';
+import { Adventurer } from "../generated/schema"
+import { AdventurerMetadata, AdventurerState } from './interfaces';
+
+function updateAdventurerFromState(entity: Adventurer, adventurerState: AdventurerState): void {
+  const adventurer = adventurerState.adventurer;
+  const stats = adventurer.stats;
+  const equipment = adventurer.equipment;
+
+  entity.entropy = Bytes.fromByteArray(Bytes.fromBigInt(adventurerState.levelSeed));
+  entity.owner = adventurerState.owner;
+  entity.health = adventurer.health;
+  entity.strength = stats.strength;
+  entity.dexterity = stats.dexterity;
+  entity.vitality = stats.vitality;
+  entity.intelligence = stats.intelligence;
+  entity.wisdom = stats.wisdom;
+  entity.charisma = stats.charisma;
+  entity.luck = stats.luck;
+  entity.xp = adventurer.xp;
+  entity.weapon = equipment.weapon.id;
+  entity.chest = equipment.chest.id;
+  entity.head = equipment.head.id;
+  entity.waist = equipment.waist.id;
+  entity.foot = equipment.foot.id;
+  entity.hand = equipment.hand.id;
+  entity.neck = equipment.neck.id;
+  entity.ring = equipment.ring.id;
+  entity.beastHealth = adventurer.beastHealth;
+  entity.statUpgrades = adventurer.statUpgradesAvailable;
+  entity.battleActionCount = adventurer.battleActionCount;
+  entity.gold = adventurer.gold;
+}
+
+function updateAdventurerFromMetadata(entity: Adventurer, adventurerMeta: AdventurerMetadata): void {
+  entity.birthDate = adventurerMeta.birthDate;
+  entity.deathDate = adventurerMeta.deathDate;
+  entity.entropy = Bytes.fromByteArray(Bytes.fromBigInt(adventurerMeta.levelSeed));
+}
+
+function loadAdventurer(adventurerId: string): Adventurer {
+  let entity = Adventurer.load(adventurerId);
+  if (!entity) {
+    throw new Error("Adventurer not found: " + adventurerId);
+  }
+  return entity;
+}
+
+export function handleStartGame(event: StartGameEvent): void {
+  const adventurerState = event.params.adventurerState;
+  const adventurerMeta = event.params.adventurerMeta;
+  const adventurerId = event.params.adventurerState.adventurerId.toString();
+  log.info("Starting new game. Adventurer ID: {}", [adventurerId]);
+
+  const entity = new Adventurer(adventurerId);
+  entity.name = event.params.adventurerName;
+  entity.level = 1;
+
+  const adventurer = adventurerState.adventurer;
+  const stats = adventurer.stats;
+  const equipment = adventurer.equipment;
+
+  entity.entropy = Bytes.fromByteArray(Bytes.fromBigInt(adventurerState.levelSeed));
+  entity.owner = adventurerState.owner;
+  entity.health = adventurer.health;
+  entity.strength = stats.strength;
+  entity.dexterity = stats.dexterity;
+  entity.vitality = stats.vitality;
+  entity.intelligence = stats.intelligence;
+  entity.wisdom = stats.wisdom;
+  entity.charisma = stats.charisma;
+  entity.luck = stats.luck;
+  entity.xp = adventurer.xp;
+  entity.weapon = equipment.weapon.id;
+  entity.chest = equipment.chest.id;
+  entity.head = equipment.head.id;
+  entity.waist = equipment.waist.id;
+  entity.foot = equipment.foot.id;
+  entity.hand = equipment.hand.id;
+  entity.neck = equipment.neck.id;
+  entity.ring = equipment.ring.id;
+  entity.beastHealth = adventurer.beastHealth;
+  entity.statUpgrades = adventurer.statUpgradesAvailable;
+  entity.battleActionCount = adventurer.battleActionCount;
+  entity.gold = adventurer.gold;
+
+  entity.birthDate = adventurerMeta.birthDate;
+  entity.deathDate = adventurerMeta.deathDate;
+  entity.entropy = Bytes.fromByteArray(Bytes.fromBigInt(adventurerMeta.levelSeed));
+
+  entity.timestamp = event.block.timestamp;
+
+  entity.save();
+}
 
 export function handleRewardDistribution(
   event: RewardDistributionEvent
@@ -40,148 +133,170 @@ export function handleRewardDistribution(
 
 export function handleSetAdventurerObituary(
   event: SetAdventurerObituaryEvent
-): void {
-  let entity = new Adventurer(event.params.adventurerId.toString());
-  // TODO: Implement this one...
-  entity.save();
-}
+): void {}
 
 export function handleUpdatedAdventurerName(
   event: UpdatedAdventurerNameEvent
 ): void {
-  let entity = new Adventurer(event.params.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerId.toString());
+  entity.name = event.params.name;
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleAdventurerLeveledUp(
   event: AdventurerLeveledUpEvent
 ): void {
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerState.adventurerId.toString());
+  entity.level = event.params.newLevel;
+  //  updateAdventurerFromState(entity, event.params.adventurerState);
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleAttackedBeast(event: AttackedBeastEvent): void {
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerState);
+  // TODO: Update beasts here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleAttackedByBeast(event: AttackedByBeastEvent): void {
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerState);
+  // TODO: Update beasts here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleFleeFailed(event: FleeFailedEvent): void {
-  let entity = new Adventurer(event.params.fleeEvent.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.fleeEvent.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.fleeEvent.adventurerState);
+  // TODO: Update beasts here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleFleeSucceeded(event: FleeSucceededEvent): void {
-  let entity = new Adventurer(event.params.fleeEvent.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.fleeEvent.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.fleeEvent.adventurerState);
+  // TODO: Update beasts here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleItemsLeveledUp(event: ItemsLeveledUpEvent): void {
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerState);
+  // TODO: Update items here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleReceivedLevelSeed(event: ReceivedLevelSeedEvent): void {
-  let entity = new Adventurer(event.params.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerId.toString());
+  entity.entropy = Bytes.fromByteArray(Bytes.fromBigInt(event.params.seed));
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleRequestedItemSpecialsSeed(
   event: RequestedItemSpecialsSeedEvent
-): void {
-  let entity = new Adventurer(event.params.adventurerId.toString());
-  // TODO: Implement this one...
-  entity.save();
-}
+): void {}
 
 export function handleRequestedLevelSeed(event: RequestedLevelSeedEvent): void {
-  let entity = new Adventurer(event.params.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerId.toString());
+  entity.entropy = Bytes.fromByteArray(Bytes.fromBigInt(event.params.seed));
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleSlayedBeast(event: SlayedBeastEvent): void {
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerState);
+  // TODO: Update beasts and battles here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleUpgradesAvailable(event: UpgradesAvailableEvent): void {
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerState);
+  // TODO: Update items here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleAmbushedByBeast(event: AmbushedByBeastEvent): void {
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerState);
+  // TODO: Update beasts here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleDiscoveredBeast(event: DiscoveredBeastEvent): void {
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerState);
+  // TODO: Update other things here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleDiscoveredGold(event: DiscoveredGoldEvent): void {
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerState);
+  // TODO: Update other things here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleDiscoveredHealth(event: DiscoveredHealthEvent): void {
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerState);
+  // TODO: Update other things here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleDiscoveredLoot(event: DiscoveredLootEvent): void {
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerState);
+  // TODO: Update other things here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleDodgedObstacle(event: DodgedObstacleEvent): void {
-  let entity = new Adventurer(event.params.obstacleEvent.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.obstacleEvent.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.obstacleEvent.adventurerState);
+  // TODO: Update other things here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleEquipmentChanged(event: EquipmentChangedEvent): void {
-  let entity = new Adventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerStateWithBag.adventurerState);
+  // TODO: Update other things here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleHitByObstacle(event: HitByObstacleEvent): void {
-  let entity = new Adventurer(event.params.obstacleEvent.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.obstacleEvent.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.obstacleEvent.adventurerState);
+  // TODO: Update other things here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
-export function handleStartGame(event: StartGameEvent): void {
-  log.info("StartGameEvent!!!: {}", [event.params.adventurerState.adventurerId.toString()]);
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
-  // entity.save();
-}
-
 export function handleDroppedItems(event: DroppedItemsEvent): void {
-  let entity = new Adventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerStateWithBag.adventurerState);
+  // TODO: Update other things here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
@@ -193,25 +308,33 @@ export function handleAdventurerDied(): void {}
 export function handleReceivedItemSpecialsSeed(): void {}
 
 export function handleEquippedItems(event: EquippedItemsEvent): void {
-  let entity = new Adventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerStateWithBag.adventurerState);
+  // TODO: Update other things here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handleAdventurerUpgraded(event: AdventurerUpgradedEvent): void {
-  let entity = new Adventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerStateWithBag.adventurerState);
+  // TODO: Update other things here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handlePurchasedItems(event: PurchasedItemsEvent): void {
-  let entity = new Adventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerStateWithBag.adventurerState);
+  // TODO: Update other things here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
 
 export function handlePurchasedPotions(event: PurchasedPotionsEvent): void {
-  let entity = new Adventurer(event.params.adventurerState.adventurerId.toString());
-  // TODO: Implement this one...
+  const entity = loadAdventurer(event.params.adventurerState.adventurerId.toString());
+  //  updateAdventurerFromState(entity, event.params.adventurerState);
+  // TODO: Update other things here...
+  entity.timestamp = event.block.timestamp;
   entity.save();
 }
