@@ -42,23 +42,22 @@ type Discovery @entity {
   adventurerId: BigInt!
   adventurerHealth: Int!
   discoveryType: String!
-  subDiscoveryType: String!
-  outputAmount: BigInt!
-  obstacle: String!
-  obstacleLevel: Int!
+  subDiscoveryType: String
+  outputAmount: Int!
+  obstacle: String
+  obstacleLevel: Int
   dodgedObstacle: Boolean!
   damageTaken: Int!
-  damageLocation: String!
-  xpEarnedAdventurer: Int!
-  xpEarnedItems: Int!
-  entity: String!
-  entityLevel: Int!
-  entityHealth: Int!
-  special1: String!
-  special2: String!
-  special3: String!
+  damageLocation: String
+  xpEarnedAdventurer: Int
+  xpEarnedItems: Int
+  entity: String
+  entityLevel: Int
+  entityHealth: Int
+  special1: Int
+  special2: Int
+  special3: Int
   ambushed: Boolean!
-  discoveryTime: String!
   seed: Bytes!
   txHash: Bytes!
   timestamp: BigInt!

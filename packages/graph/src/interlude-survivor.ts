@@ -33,8 +33,8 @@ import {
   PurchasedPotions as PurchasedPotionsEvent, NewHighScore, AdventurerDied, ReceivedItemSpecialsSeed,
 } from "../generated/InterludeSurvivor/InterludeSurvivor"
 
-import { Adventurer, Beast, GlobalStats } from "../generated/schema"
-import { getBeastName } from './utils';
+import { Adventurer, Beast, Discovery, GlobalStats } from "../generated/schema"
+import { getBeastName, getHitLocation, getObstacleName } from './utils';
 
 const GLOBAL_ID = "global";
 
@@ -575,6 +575,28 @@ export function handleAmbushedByBeast(event: AmbushedByBeastEvent): void {
 
   beastEntity.timestamp = event.block.timestamp;
   beastEntity.save();
+
+  // Create discovery
+  const discoveryId = "beast-" + adventurerState.adventurerId.toString() + "-" + event.params.beastBattleDetails.seed.toString();
+  const discoveryEntity = new Discovery(discoveryId);
+  discoveryEntity.adventurerId = adventurerState.adventurerId;
+  discoveryEntity.adventurerHealth = adventurer.health;
+  discoveryEntity.discoveryType = "Beast";
+  discoveryEntity.outputAmount = 0;
+  discoveryEntity.dodgedObstacle = false;
+  discoveryEntity.damageTaken = beastDetails.damage;
+  discoveryEntity.damageLocation = getHitLocation(beastDetails.location);
+  discoveryEntity.entity = getBeastName(beastDetails.id);
+  discoveryEntity.entityLevel = beastSpecs.level;
+  discoveryEntity.entityHealth = adventurer.health;
+  discoveryEntity.special1 = beastSpecs.specials.special1;
+  discoveryEntity.special2 = beastSpecs.specials.special2;
+  discoveryEntity.special3 = beastSpecs.specials.special3;
+  discoveryEntity.ambushed = true;
+  discoveryEntity.seed = getEntropy(beastDetails.seed);
+  discoveryEntity.txHash = event.transaction.hash;
+  discoveryEntity.timestamp = event.block.timestamp;
+  discoveryEntity.save();
 }
 
 export function handleDiscoveredBeast(event: DiscoveredBeastEvent): void {
@@ -633,6 +655,28 @@ export function handleDiscoveredBeast(event: DiscoveredBeastEvent): void {
 
   beastEntity.timestamp = event.block.timestamp;
   beastEntity.save();
+
+  // Create discovery
+  const discoveryId = "beast-" + adventurerState.adventurerId.toString() + "-" + event.params.seed.toString();
+  const discoveryEntity = new Discovery(discoveryId);
+  discoveryEntity.adventurerId = adventurerState.adventurerId;
+  discoveryEntity.adventurerHealth = adventurer.health;
+  discoveryEntity.discoveryType = "Beast";
+  discoveryEntity.outputAmount = 0;
+  discoveryEntity.dodgedObstacle = false;
+  discoveryEntity.damageTaken = 0;
+  discoveryEntity.damageLocation = null;
+  discoveryEntity.entity = getBeastName(beastId);
+  discoveryEntity.entityLevel = beastSpecs.level;
+  discoveryEntity.entityHealth = adventurer.health;
+  discoveryEntity.special1 = beastSpecs.specials.special1;
+  discoveryEntity.special2 = beastSpecs.specials.special2;
+  discoveryEntity.special3 = beastSpecs.specials.special3;
+  discoveryEntity.ambushed = false;
+  discoveryEntity.seed = getEntropy(beastSeed);
+  discoveryEntity.txHash = event.transaction.hash;
+  discoveryEntity.timestamp = event.block.timestamp;
+  discoveryEntity.save();
 }
 
 export function handleDiscoveredGold(event: DiscoveredGoldEvent): void {
@@ -670,7 +714,21 @@ export function handleDiscoveredGold(event: DiscoveredGoldEvent): void {
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
 
-  // TODO: Update other things here...
+  // Create discovery
+  const discoveryId = "gold-" + adventurerState.adventurerId.toString() + "-" + event.transaction.hash.toHexString();
+  const discoveryEntity = new Discovery(discoveryId);
+  discoveryEntity.adventurerId = adventurerState.adventurerId;
+  discoveryEntity.adventurerHealth = adventurer.health;
+  discoveryEntity.discoveryType = "Item";
+  discoveryEntity.subDiscoveryType = "Gold";
+  discoveryEntity.outputAmount = event.params.amount;
+  discoveryEntity.dodgedObstacle = false;
+  discoveryEntity.damageTaken = 0;
+  discoveryEntity.ambushed = false;
+  discoveryEntity.seed = Bytes.empty();
+  discoveryEntity.txHash = event.transaction.hash;
+  discoveryEntity.timestamp = event.block.timestamp;
+  discoveryEntity.save();
 }
 
 export function handleDiscoveredHealth(event: DiscoveredHealthEvent): void {
@@ -708,7 +766,21 @@ export function handleDiscoveredHealth(event: DiscoveredHealthEvent): void {
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
 
-  // TODO: Update other things here...
+  // Create discovery
+  const discoveryId = "health-" + adventurerState.adventurerId.toString() + "-" + event.transaction.hash.toHexString();
+  const discoveryEntity = new Discovery(discoveryId);
+  discoveryEntity.adventurerId = adventurerState.adventurerId;
+  discoveryEntity.adventurerHealth = adventurer.health;
+  discoveryEntity.discoveryType = "Item";
+  discoveryEntity.subDiscoveryType = "Health";
+  discoveryEntity.outputAmount = event.params.amount;
+  discoveryEntity.dodgedObstacle = false;
+  discoveryEntity.damageTaken = 0;
+  discoveryEntity.ambushed = false;
+  discoveryEntity.seed = Bytes.empty();
+  discoveryEntity.txHash = event.transaction.hash;
+  discoveryEntity.timestamp = event.block.timestamp;
+  discoveryEntity.save();
 }
 
 export function handleDiscoveredLoot(event: DiscoveredLootEvent): void {
@@ -746,7 +818,21 @@ export function handleDiscoveredLoot(event: DiscoveredLootEvent): void {
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
 
-  // TODO: Update other things here...
+  // Create discovery
+  const discoveryId = "loot-" + adventurerState.adventurerId.toString() + "-" + event.transaction.hash.toHexString();
+  const discoveryEntity = new Discovery(discoveryId);
+  discoveryEntity.adventurerId = adventurerState.adventurerId;
+  discoveryEntity.adventurerHealth = adventurer.health;
+  discoveryEntity.discoveryType = "Item";
+  discoveryEntity.subDiscoveryType = "Loot";
+  discoveryEntity.outputAmount = event.params.itemId;
+  discoveryEntity.dodgedObstacle = false;
+  discoveryEntity.damageTaken = 0;
+  discoveryEntity.ambushed = false;
+  discoveryEntity.seed = Bytes.empty();
+  discoveryEntity.txHash = event.transaction.hash;
+  discoveryEntity.timestamp = event.block.timestamp;
+  discoveryEntity.save();
 }
 
 export function handleDodgedObstacle(event: DodgedObstacleEvent): void {
@@ -784,7 +870,26 @@ export function handleDodgedObstacle(event: DodgedObstacleEvent): void {
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
 
-  // TODO: Update other things here...
+  // Create discovery
+  const obstacleDetails = event.params.obstacleEvent.obstacleDetails;
+  const discoveryId = "obstacle-" + adventurerState.adventurerId.toString() + "-" + obstacleDetails.id.toString();
+  const discoveryEntity = new Discovery(discoveryId);
+  discoveryEntity.adventurerId = adventurerState.adventurerId;
+  discoveryEntity.adventurerHealth = adventurer.health;
+  discoveryEntity.discoveryType = "Obstacle";
+  discoveryEntity.outputAmount = 0;
+  discoveryEntity.obstacle = getObstacleName(obstacleDetails.id);
+  discoveryEntity.obstacleLevel = obstacleDetails.level;
+  discoveryEntity.dodgedObstacle = true;
+  discoveryEntity.damageTaken = obstacleDetails.damageTaken;
+  discoveryEntity.damageLocation = getHitLocation(obstacleDetails.damageLocation);
+  discoveryEntity.xpEarnedAdventurer = obstacleDetails.adventurerXpReward;
+  discoveryEntity.xpEarnedItems = obstacleDetails.itemXpReward;
+  discoveryEntity.ambushed = false;
+  discoveryEntity.seed = Bytes.empty();
+  discoveryEntity.txHash = event.transaction.hash;
+  discoveryEntity.timestamp = event.block.timestamp;
+  discoveryEntity.save();
 }
 
 export function handleEquipmentChanged(event: EquipmentChangedEvent): void {
@@ -860,7 +965,26 @@ export function handleHitByObstacle(event: HitByObstacleEvent): void {
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
 
-  // TODO: Update other things here...
+  // Create discovery
+  const obstacleDetails = event.params.obstacleEvent.obstacleDetails;
+  const discoveryId = "obstacle-" + adventurerState.adventurerId.toString() + "-" + obstacleDetails.id.toString();
+  const discoveryEntity = new Discovery(discoveryId);
+  discoveryEntity.adventurerId = adventurerState.adventurerId;
+  discoveryEntity.adventurerHealth = adventurer.health;
+  discoveryEntity.discoveryType = "Obstacle";
+  discoveryEntity.outputAmount = 0;
+  discoveryEntity.obstacle = getObstacleName(obstacleDetails.id);
+  discoveryEntity.obstacleLevel = obstacleDetails.level;
+  discoveryEntity.dodgedObstacle = false;
+  discoveryEntity.damageTaken = obstacleDetails.damageTaken;
+  discoveryEntity.damageLocation = getHitLocation(obstacleDetails.damageLocation);
+  discoveryEntity.xpEarnedAdventurer = obstacleDetails.adventurerXpReward;
+  discoveryEntity.xpEarnedItems = obstacleDetails.itemXpReward;
+  discoveryEntity.ambushed = false;
+  discoveryEntity.seed = Bytes.empty();
+  discoveryEntity.txHash = event.transaction.hash;
+  discoveryEntity.timestamp = event.block.timestamp;
+  discoveryEntity.save();
 }
 
 export function handleDroppedItems(event: DroppedItemsEvent): void {
