@@ -70,21 +70,20 @@ type Battle @entity {
   beast: String!
   beastHealth: Int!
   beastLevel: Int!
-  special1: String!
-  special2: String!
-  special3: String!
+  special1: Int
+  special2: Int
+  special3: Int
   seed: Bytes!
   attacker: String!
   fled: Boolean!
   damageDealt: Int!
   criticalHit: Boolean!
   damageTaken: Int!
-  damageLocation: String!
+  damageLocation: String
   xpEarnedAdventurer: Int!
   xpEarnedItems: Int!
   goldEarned: Int!
   txHash: Bytes!
-  discoveryTime: String!
   timestamp: BigInt!
 }
 

@@ -1,4 +1,4 @@
-// noinspection DuplicatedCode
+// noinspection DuplicatedCode,JSUnusedGlobalSymbols
 
 import { BigInt, Bytes, log } from '@graphprotocol/graph-ts';
 
@@ -33,7 +33,7 @@ import {
   PurchasedPotions as PurchasedPotionsEvent, NewHighScore, AdventurerDied, ReceivedItemSpecialsSeed,
 } from "../generated/InterludeSurvivor/InterludeSurvivor"
 
-import { Adventurer, Beast, Discovery, GlobalStats } from "../generated/schema"
+import { Adventurer, Battle, Beast, Discovery, GlobalStats } from "../generated/schema"
 import { getBeastName, getHitLocation, getObstacleName } from './utils';
 
 const GLOBAL_ID = "global";
@@ -222,13 +222,13 @@ export function handleAttackedBeast(event: AttackedBeastEvent): void {
   adventurerEntity.save();
 
   // Update beast
-  const beastDetails = event.params.beastBattleDetails;
-  const beastSpecs = beastDetails.beastSpecs;
-  const beastEntity = loadBeast(adventurerState.adventurerId, beastDetails.seed);
+  const beastBattleDetails = event.params.beastBattleDetails;
+  const beastSpecs = beastBattleDetails.beastSpecs;
+  const beastEntity = loadBeast(adventurerState.adventurerId, beastBattleDetails.seed);
 
-  beastEntity.beastId = beastDetails.id;
-  beastEntity.beast = getBeastName(beastDetails.id);
-  beastEntity.seed = beastDetails.seed;
+  beastEntity.beastId = beastBattleDetails.id;
+  beastEntity.beast = getBeastName(beastBattleDetails.id);
+  beastEntity.seed = beastBattleDetails.seed;
   beastEntity.special1 = beastSpecs.specials.special1;
   beastEntity.special2 = beastSpecs.specials.special2;
   beastEntity.special3 = beastSpecs.specials.special3;
@@ -238,6 +238,29 @@ export function handleAttackedBeast(event: AttackedBeastEvent): void {
 
   beastEntity.timestamp = event.block.timestamp;
   beastEntity.save();
+
+  // Update battle
+  const battleEntity = new Battle(adventurerId.toString() + "-" + event.transaction.hash.toHexString() + "-" + adventurer.battleActionCount.toString());
+  battleEntity.adventurerId = adventurerState.adventurerId;
+  battleEntity.adventurerHealth = adventurer.health;
+  battleEntity.beast = getBeastName(beastBattleDetails.id);
+  battleEntity.beastHealth = adventurer.beastHealth;
+  battleEntity.beastLevel = beastSpecs.level;
+  battleEntity.special1 = beastSpecs.specials.special1;
+  battleEntity.special2 = beastSpecs.specials.special2;
+  battleEntity.special3 = beastSpecs.specials.special3;
+  battleEntity.seed = getEntropy(beastBattleDetails.seed);
+  battleEntity.attacker = "Adventurer";
+  battleEntity.fled = false;
+  battleEntity.damageDealt = beastBattleDetails.damage;
+  battleEntity.criticalHit = beastBattleDetails.criticalHit;
+  battleEntity.damageTaken = 0;
+  battleEntity.xpEarnedAdventurer = 0;
+  battleEntity.xpEarnedItems = 0;
+  battleEntity.goldEarned = 0;
+  battleEntity.txHash = event.transaction.hash;
+  battleEntity.timestamp = event.block.timestamp;
+  battleEntity.save();
 }
 
 export function handleAttackedByBeast(event: AttackedByBeastEvent): void {
@@ -276,13 +299,13 @@ export function handleAttackedByBeast(event: AttackedByBeastEvent): void {
   adventurerEntity.save();
 
   // Update beast
-  const beastDetails = event.params.beastBattleDetails;
-  const beastSpecs = beastDetails.beastSpecs;
-  const beastEntity = loadBeast(adventurerState.adventurerId, beastDetails.seed);
+  const beastBattleDetails = event.params.beastBattleDetails;
+  const beastSpecs = beastBattleDetails.beastSpecs;
+  const beastEntity = loadBeast(adventurerState.adventurerId, beastBattleDetails.seed);
 
-  beastEntity.beastId = beastDetails.id;
-  beastEntity.beast = getBeastName(beastDetails.id);
-  beastEntity.seed = beastDetails.seed;
+  beastEntity.beastId = beastBattleDetails.id;
+  beastEntity.beast = getBeastName(beastBattleDetails.id);
+  beastEntity.seed = beastBattleDetails.seed;
   beastEntity.special1 = beastSpecs.specials.special1;
   beastEntity.special2 = beastSpecs.specials.special2;
   beastEntity.special3 = beastSpecs.specials.special3;
@@ -292,6 +315,30 @@ export function handleAttackedByBeast(event: AttackedByBeastEvent): void {
 
   beastEntity.timestamp = event.block.timestamp;
   beastEntity.save();
+
+  // Update battle
+  const battleEntity = new Battle(adventurerId.toString() + "-" + event.transaction.hash.toHexString() + "-" + adventurer.battleActionCount.toString());
+  battleEntity.adventurerId = adventurerState.adventurerId;
+  battleEntity.adventurerHealth = adventurer.health;
+  battleEntity.beast = getBeastName(beastBattleDetails.id);
+  battleEntity.beastHealth = adventurer.beastHealth;
+  battleEntity.beastLevel = beastSpecs.level;
+  battleEntity.special1 = beastSpecs.specials.special1;
+  battleEntity.special2 = beastSpecs.specials.special2;
+  battleEntity.special3 = beastSpecs.specials.special3;
+  battleEntity.seed = getEntropy(beastBattleDetails.seed);
+  battleEntity.attacker = "Beast";
+  battleEntity.fled = false;
+  battleEntity.damageDealt = 0;
+  battleEntity.criticalHit = beastBattleDetails.criticalHit;
+  battleEntity.damageTaken = beastBattleDetails.damage;
+  battleEntity.damageLocation = getHitLocation(beastBattleDetails.location);
+  battleEntity.xpEarnedAdventurer = 0;
+  battleEntity.xpEarnedItems = 0;
+  battleEntity.goldEarned = 0;
+  battleEntity.txHash = event.transaction.hash;
+  battleEntity.timestamp = event.block.timestamp;
+  battleEntity.save();
 }
 
 export function handleFleeFailed(event: FleeFailedEvent): void {
@@ -329,7 +376,30 @@ export function handleFleeFailed(event: FleeFailedEvent): void {
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
 
-  // TODO: Update beasts here...
+  // Create battle
+  const fleeEvent = event.params.fleeEvent;
+  const beastSpecs = fleeEvent.beastSpecs;
+  const battleEntity = new Battle(adventurerId.toString() + "-" + event.transaction.hash.toHexString() + "-" + adventurer.battleActionCount.toString());
+  battleEntity.adventurerId = adventurerState.adventurerId;
+  battleEntity.adventurerHealth = adventurer.health;
+  battleEntity.beast = getBeastName(fleeEvent.id);
+  battleEntity.beastHealth = adventurer.beastHealth;
+  battleEntity.beastLevel = beastSpecs.level;
+  battleEntity.special1 = beastSpecs.specials.special1;
+  battleEntity.special2 = beastSpecs.specials.special2;
+  battleEntity.special3 = beastSpecs.specials.special3;
+  battleEntity.seed = getEntropy(fleeEvent.seed);
+  battleEntity.attacker = "Adventurer";
+  battleEntity.fled = false;
+  battleEntity.damageDealt = 0
+  battleEntity.criticalHit = false;
+  battleEntity.damageTaken = 0;
+  battleEntity.xpEarnedAdventurer = 0;
+  battleEntity.xpEarnedItems = 0;
+  battleEntity.goldEarned = 0;
+  battleEntity.txHash = event.transaction.hash;
+  battleEntity.timestamp = event.block.timestamp;
+  battleEntity.save();
 }
 
 export function handleFleeSucceeded(event: FleeSucceededEvent): void {
@@ -367,7 +437,30 @@ export function handleFleeSucceeded(event: FleeSucceededEvent): void {
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
 
-  // TODO: Update beasts here...
+  // Create battle
+  const fleeEvent = event.params.fleeEvent;
+  const beastSpecs = fleeEvent.beastSpecs;
+  const battleEntity = new Battle(adventurerId.toString() + "-" + event.transaction.hash.toHexString() + "-" + adventurer.battleActionCount.toString());
+  battleEntity.adventurerId = adventurerState.adventurerId;
+  battleEntity.adventurerHealth = adventurer.health;
+  battleEntity.beast = getBeastName(fleeEvent.id);
+  battleEntity.beastHealth = adventurer.beastHealth;
+  battleEntity.beastLevel = beastSpecs.level;
+  battleEntity.special1 = beastSpecs.specials.special1;
+  battleEntity.special2 = beastSpecs.specials.special2;
+  battleEntity.special3 = beastSpecs.specials.special3;
+  battleEntity.seed = getEntropy(fleeEvent.seed);
+  battleEntity.attacker = "Adventurer";
+  battleEntity.fled = true;
+  battleEntity.damageDealt = 0;
+  battleEntity.criticalHit = false;
+  battleEntity.damageTaken = 0;
+  battleEntity.xpEarnedAdventurer = 0;
+  battleEntity.xpEarnedItems = 0;
+  battleEntity.goldEarned = 0;
+  battleEntity.txHash = event.transaction.hash;
+  battleEntity.timestamp = event.block.timestamp;
+  battleEntity.save();
 }
 
 export function handleItemsLeveledUp(event: ItemsLeveledUpEvent): void {
@@ -480,6 +573,29 @@ export function handleSlayedBeast(event: SlayedBeastEvent): void {
 
   beastEntity.timestamp = event.block.timestamp;
   beastEntity.save();
+
+  // Update battle
+  const battleEntity = new Battle(adventurerId.toString() + "-" + event.transaction.hash.toHexString() + "-" + adventurer.battleActionCount.toString());
+  battleEntity.adventurerId = adventurerState.adventurerId;
+  battleEntity.adventurerHealth = adventurer.health;
+  battleEntity.beast = getBeastName(beastId);
+  battleEntity.beastHealth = adventurer.beastHealth;
+  battleEntity.beastLevel = beastSpecs.level;
+  battleEntity.special1 = beastSpecs.specials.special1;
+  battleEntity.special2 = beastSpecs.specials.special2;
+  battleEntity.special3 = beastSpecs.specials.special3;
+  battleEntity.seed = getEntropy(beastSeed);
+  battleEntity.attacker = "Adventurer";
+  battleEntity.fled = false;
+  battleEntity.damageDealt = event.params.damageDealt;
+  battleEntity.criticalHit = event.params.criticalHit;
+  battleEntity.damageTaken = 0;
+  battleEntity.xpEarnedAdventurer = event.params.xpEarnedAdventurer;
+  battleEntity.xpEarnedItems = event.params.xpEarnedItems;
+  battleEntity.goldEarned = event.params.goldEarned;
+  battleEntity.txHash = event.transaction.hash;
+  battleEntity.timestamp = event.block.timestamp;
+  battleEntity.save();
 }
 
 export function handleUpgradesAvailable(event: UpgradesAvailableEvent): void {
@@ -556,15 +672,15 @@ export function handleAmbushedByBeast(event: AmbushedByBeastEvent): void {
   adventurerEntity.save();
 
   // Update beast
-  const beastDetails = event.params.beastBattleDetails;
-  const beastSpecs = beastDetails.beastSpecs;
-  const beastEntityId = getBeastEntityId(adventurerState.adventurerId, beastDetails.seed);
+  const beastBattleDetails = event.params.beastBattleDetails;
+  const beastSpecs = beastBattleDetails.beastSpecs;
+  const beastEntityId = getBeastEntityId(adventurerState.adventurerId, beastBattleDetails.seed);
   const beastEntity = new Beast(beastEntityId);
 
   beastEntity.adventurerId = adventurerState.adventurerId;
-  beastEntity.beastId = beastDetails.id;
-  beastEntity.beast = getBeastName(beastDetails.id);
-  beastEntity.seed = beastDetails.seed;
+  beastEntity.beastId = beastBattleDetails.id;
+  beastEntity.beast = getBeastName(beastBattleDetails.id);
+  beastEntity.seed = beastBattleDetails.seed;
   beastEntity.special1 = beastSpecs.specials.special1;
   beastEntity.special2 = beastSpecs.specials.special2;
   beastEntity.special3 = beastSpecs.specials.special3;
@@ -584,16 +700,16 @@ export function handleAmbushedByBeast(event: AmbushedByBeastEvent): void {
   discoveryEntity.discoveryType = "Beast";
   discoveryEntity.outputAmount = 0;
   discoveryEntity.dodgedObstacle = false;
-  discoveryEntity.damageTaken = beastDetails.damage;
-  discoveryEntity.damageLocation = getHitLocation(beastDetails.location);
-  discoveryEntity.entity = getBeastName(beastDetails.id);
+  discoveryEntity.damageTaken = beastBattleDetails.damage;
+  discoveryEntity.damageLocation = getHitLocation(beastBattleDetails.location);
+  discoveryEntity.entity = getBeastName(beastBattleDetails.id);
   discoveryEntity.entityLevel = beastSpecs.level;
   discoveryEntity.entityHealth = adventurer.health;
   discoveryEntity.special1 = beastSpecs.specials.special1;
   discoveryEntity.special2 = beastSpecs.specials.special2;
   discoveryEntity.special3 = beastSpecs.specials.special3;
   discoveryEntity.ambushed = true;
-  discoveryEntity.seed = getEntropy(beastDetails.seed);
+  discoveryEntity.seed = getEntropy(beastBattleDetails.seed);
   discoveryEntity.txHash = event.transaction.hash;
   discoveryEntity.timestamp = event.block.timestamp;
   discoveryEntity.save();
