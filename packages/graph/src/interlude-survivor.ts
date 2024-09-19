@@ -128,10 +128,7 @@ export function handleStartGame(event: StartGameEvent): void {
 
 export function handleRewardDistribution(
   event: RewardDistributionEvent
-): void {
-
-  // TODO: Implement this one...
-}
+): void {}
 
 export function handleSetAdventurerObituary(
   event: SetAdventurerObituaryEvent
@@ -632,8 +629,6 @@ export function handleUpgradesAvailable(event: UpgradesAvailableEvent): void {
 
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
-
-  // TODO: Update items here...
 }
 
 export function handleAmbushedByBeast(event: AmbushedByBeastEvent): void {
@@ -1174,8 +1169,6 @@ export function handleNewHighScore(event: NewHighScore): void {
   adventurerEntity.gold = adventurer.gold;
 
   adventurerEntity.save();
-
-  // TODO: Update other things here...
 }
 
 export function handleAdventurerDied(event: AdventurerDied): void {
@@ -1218,9 +1211,9 @@ export function handleAdventurerDied(event: AdventurerDied): void {
   globalStats.save();
 }
 
-export function handleReceivedItemSpecialsSeed(event: ReceivedItemSpecialsSeed): void {
-  // TODO: Update other things here...
-}
+export function handleReceivedItemSpecialsSeed(
+  event: ReceivedItemSpecialsSeed): void
+{}
 
 export function handleEquippedItems(event: EquippedItemsEvent): void {
   const adventurerState = event.params.adventurerStateWithBag.adventurerState;
@@ -1294,8 +1287,6 @@ export function handleAdventurerUpgraded(event: AdventurerUpgradedEvent): void {
 
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
-
-  // TODO: Update other things here...
 }
 
 export function handlePurchasedItems(event: PurchasedItemsEvent): void {
