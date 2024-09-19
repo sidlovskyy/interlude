@@ -28,47 +28,10 @@ import {
   EquippedItems as EquippedItemsEvent,
   AdventurerUpgraded as AdventurerUpgradedEvent,
   PurchasedItems as PurchasedItemsEvent,
-  PurchasedPotions as PurchasedPotionsEvent,
+  PurchasedPotions as PurchasedPotionsEvent, NewHighScore, AdventurerDied, ReceivedItemSpecialsSeed,
 } from "../generated/InterludeSurvivor/InterludeSurvivor"
 
 import { Adventurer } from "../generated/schema"
-import { AdventurerMetadata, AdventurerState } from './interfaces';
-
-function updateAdventurerFromState(entity: Adventurer, adventurerState: AdventurerState): void {
-  const adventurer = adventurerState.adventurer;
-  const stats = adventurer.stats;
-  const equipment = adventurer.equipment;
-
-  entity.entropy = Bytes.fromByteArray(Bytes.fromBigInt(adventurerState.levelSeed));
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
-}
-
-function updateAdventurerFromMetadata(entity: Adventurer, adventurerMeta: AdventurerMetadata): void {
-  entity.birthDate = adventurerMeta.birthDate;
-  entity.deathDate = adventurerMeta.deathDate;
-  entity.entropy = Bytes.fromByteArray(Bytes.fromBigInt(adventurerMeta.levelSeed));
-}
 
 function loadAdventurer(adventurerId: string): Adventurer {
   let entity = Adventurer.load(adventurerId);
@@ -301,11 +264,11 @@ export function handleDroppedItems(event: DroppedItemsEvent): void {
 }
 
 // TODO: To be updated
-export function handleNewHighScore(): void {}
+export function handleNewHighScore(event: NewHighScore): void {}
 
-export function handleAdventurerDied(): void {}
+export function handleAdventurerDied(event: AdventurerDied): void {}
 
-export function handleReceivedItemSpecialsSeed(): void {}
+export function handleReceivedItemSpecialsSeed(event: ReceivedItemSpecialsSeed): void {}
 
 export function handleEquippedItems(event: EquippedItemsEvent): void {
   const entity = loadAdventurer(event.params.adventurerStateWithBag.adventurerState.adventurerId.toString());
