@@ -24,7 +24,7 @@ type Adventurer @entity {
   beastHealth: Int!
   statUpgrades: Int!
   birthDate: BigInt!
-  deathDate: BigInt!
+  deathDate: BigInt
   battleActionCount: Int!
   gold: Int!
   timestamp: BigInt!
@@ -77,15 +77,32 @@ type Battle @entity {
   seed: Bytes!
   attacker: String!
   fled: Boolean!
-  damageDealt:  Int!
+  damageDealt: Int!
   criticalHit: Boolean!
-  damageTaken:  Int!
+  damageTaken: Int!
   damageLocation: String!
-  xpEarnedAdventurer:  Int!
-  xpEarnedItems:  Int!
-  goldEarned:  Int!
+  xpEarnedAdventurer: Int!
+  xpEarnedItems: Int!
+  goldEarned: Int!
   txHash: Bytes!
   discoveryTime: String!
+  timestamp: BigInt!
+}
+
+type Beast @entity {
+  id: ID!
+  beastId: Int!
+  beast: String!
+  adventurerId: BigInt!
+  seed: BigInt!
+  special1: Int!
+  special2: Int!
+  special3: Int!
+  health: Int!
+  level: Int!
+  tier: Int!
+  createdTime: BigInt!
+  slainOnTime: BigInt
   timestamp: BigInt!
 }
 

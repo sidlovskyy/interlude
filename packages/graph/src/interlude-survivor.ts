@@ -33,7 +33,8 @@ import {
   PurchasedPotions as PurchasedPotionsEvent, NewHighScore, AdventurerDied, ReceivedItemSpecialsSeed,
 } from "../generated/InterludeSurvivor/InterludeSurvivor"
 
-import { Adventurer, GlobalStats } from "../generated/schema"
+import { Adventurer, Beast, GlobalStats } from "../generated/schema"
+import { getBeastName } from './utils';
 
 const GLOBAL_ID = "global";
 
@@ -51,11 +52,24 @@ function loadGlobalStats(): GlobalStats {
 }
 
 function loadAdventurer(adventurerId: string): Adventurer {
-  let entity = Adventurer.load(adventurerId);
+  const entity = Adventurer.load(adventurerId);
   if (!entity) {
     throw new Error("Adventurer not found: " + adventurerId);
   }
   return entity;
+}
+
+function loadBeast(adventurerId: BigInt, seed: BigInt): Beast {
+  const beastId = getBeastEntityId(adventurerId, seed);
+  const entity = Beast.load(beastId);
+  if (!entity) {
+    throw new Error("Beast not found: " + beastId);
+  }
+  return entity;
+}
+
+function getBeastEntityId(adventurerId: BigInt, seed: BigInt): string {
+  return adventurerId.toString() + "-" + seed.toString();
 }
 
 function getEntropy(seed: BigInt): Bytes {
@@ -207,7 +221,23 @@ export function handleAttackedBeast(event: AttackedBeastEvent): void {
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
 
-  // TODO: Update beasts here...
+  // Update beast
+  const beastDetails = event.params.beastBattleDetails;
+  const beastSpecs = beastDetails.beastSpecs;
+  const beastEntity = loadBeast(adventurerState.adventurerId, beastDetails.seed);
+
+  beastEntity.beastId = beastDetails.id;
+  beastEntity.beast = getBeastName(beastDetails.id);
+  beastEntity.seed = beastDetails.seed;
+  beastEntity.special1 = beastSpecs.specials.special1;
+  beastEntity.special2 = beastSpecs.specials.special2;
+  beastEntity.special3 = beastSpecs.specials.special3;
+  beastEntity.health = adventurer.beastHealth;
+  beastEntity.level = beastSpecs.level;
+  beastEntity.tier = beastSpecs.tier;
+
+  beastEntity.timestamp = event.block.timestamp;
+  beastEntity.save();
 }
 
 export function handleAttackedByBeast(event: AttackedByBeastEvent): void {
@@ -245,7 +275,23 @@ export function handleAttackedByBeast(event: AttackedByBeastEvent): void {
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
 
-  // TODO: Update beasts here...
+  // Update beast
+  const beastDetails = event.params.beastBattleDetails;
+  const beastSpecs = beastDetails.beastSpecs;
+  const beastEntity = loadBeast(adventurerState.adventurerId, beastDetails.seed);
+
+  beastEntity.beastId = beastDetails.id;
+  beastEntity.beast = getBeastName(beastDetails.id);
+  beastEntity.seed = beastDetails.seed;
+  beastEntity.special1 = beastSpecs.specials.special1;
+  beastEntity.special2 = beastSpecs.specials.special2;
+  beastEntity.special3 = beastSpecs.specials.special3;
+  beastEntity.health = adventurer.beastHealth;
+  beastEntity.level = beastSpecs.level;
+  beastEntity.tier = beastSpecs.tier;
+
+  beastEntity.timestamp = event.block.timestamp;
+  beastEntity.save();
 }
 
 export function handleFleeFailed(event: FleeFailedEvent): void {
@@ -415,7 +461,25 @@ export function handleSlayedBeast(event: SlayedBeastEvent): void {
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
 
-  // TODO: Update beasts and battles here...
+  // Update beast
+  const beastId = event.params.id;
+  const beastSeed = event.params.seed;
+  const beastSpecs = event.params.beastSpecs;
+  const beastEntity = loadBeast(adventurerState.adventurerId, beastSeed);
+
+  beastEntity.beastId = beastId;
+  beastEntity.beast = getBeastName(beastId);
+  beastEntity.seed = beastSeed;
+  beastEntity.special1 = beastSpecs.specials.special1;
+  beastEntity.special2 = beastSpecs.specials.special2;
+  beastEntity.special3 = beastSpecs.specials.special3;
+  beastEntity.health = adventurer.beastHealth;
+  beastEntity.level = beastSpecs.level;
+  beastEntity.tier = beastSpecs.tier;
+  beastEntity.slainOnTime = event.block.timestamp;
+
+  beastEntity.timestamp = event.block.timestamp;
+  beastEntity.save();
 }
 
 export function handleUpgradesAvailable(event: UpgradesAvailableEvent): void {
@@ -491,7 +555,26 @@ export function handleAmbushedByBeast(event: AmbushedByBeastEvent): void {
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
 
-  // TODO: Update beasts here...
+  // Update beast
+  const beastDetails = event.params.beastBattleDetails;
+  const beastSpecs = beastDetails.beastSpecs;
+  const beastEntityId = getBeastEntityId(adventurerState.adventurerId, beastDetails.seed);
+  const beastEntity = new Beast(beastEntityId);
+
+  beastEntity.adventurerId = adventurerState.adventurerId;
+  beastEntity.beastId = beastDetails.id;
+  beastEntity.beast = getBeastName(beastDetails.id);
+  beastEntity.seed = beastDetails.seed;
+  beastEntity.special1 = beastSpecs.specials.special1;
+  beastEntity.special2 = beastSpecs.specials.special2;
+  beastEntity.special3 = beastSpecs.specials.special3;
+  beastEntity.health = adventurer.beastHealth;
+  beastEntity.level = beastSpecs.level;
+  beastEntity.tier = beastSpecs.tier;
+  beastEntity.createdTime = event.block.timestamp;
+
+  beastEntity.timestamp = event.block.timestamp;
+  beastEntity.save();
 }
 
 export function handleDiscoveredBeast(event: DiscoveredBeastEvent): void {
@@ -529,7 +612,27 @@ export function handleDiscoveredBeast(event: DiscoveredBeastEvent): void {
   adventurerEntity.timestamp = event.block.timestamp;
   adventurerEntity.save();
 
-  // TODO: Update other things here...
+  // Update beast
+  const beastId = event.params.id;
+  const beastSeed = event.params.seed;
+  const beastSpecs = event.params.beastSpecs;
+  const beastEntityId = getBeastEntityId(adventurerState.adventurerId, beastSeed);
+  const beastEntity = new Beast(beastEntityId);
+
+  beastEntity.adventurerId = adventurerState.adventurerId;
+  beastEntity.beastId = beastId;
+  beastEntity.beast = getBeastName(beastId);
+  beastEntity.seed = beastSeed;
+  beastEntity.special1 = beastSpecs.specials.special1;
+  beastEntity.special2 = beastSpecs.specials.special2;
+  beastEntity.special3 = beastSpecs.specials.special3;
+  beastEntity.health = adventurer.beastHealth;
+  beastEntity.level = beastSpecs.level;
+  beastEntity.tier = beastSpecs.tier;
+  beastEntity.createdTime = event.block.timestamp;
+
+  beastEntity.timestamp = event.block.timestamp;
+  beastEntity.save();
 }
 
 export function handleDiscoveredGold(event: DiscoveredGoldEvent): void {
