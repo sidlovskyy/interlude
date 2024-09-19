@@ -33,7 +33,22 @@ import {
   PurchasedPotions as PurchasedPotionsEvent, NewHighScore, AdventurerDied, ReceivedItemSpecialsSeed,
 } from "../generated/InterludeSurvivor/InterludeSurvivor"
 
-import { Adventurer } from "../generated/schema"
+import { Adventurer, GlobalStats } from "../generated/schema"
+
+const GLOBAL_ID = "global";
+
+function loadGlobalStats(): GlobalStats {
+  let entity = GlobalStats.load(GLOBAL_ID);
+  if (!entity) {
+    entity = new GlobalStats(GLOBAL_ID);
+    entity.countAliveAdventurers = 0;
+    entity.countDeadAdventurers = 0;
+    entity.countTotalAdventurers = 0;
+    entity.countDiscoveriesAndBattles = 0;
+    entity.save();
+  }
+  return entity;
+}
 
 function loadAdventurer(adventurerId: string): Adventurer {
   let entity = Adventurer.load(adventurerId);
@@ -56,40 +71,45 @@ export function handleStartGame(event: StartGameEvent): void {
   const equipment = adventurer.equipment;
   log.info("Starting new game. Adventurer ID: {}", [adventurerId]);
 
-  const entity = new Adventurer(adventurerId);
-  entity.name = event.params.adventurerName;
-  entity.level = 1;
+  const adventurerEntity = new Adventurer(adventurerId);
+  adventurerEntity.name = event.params.adventurerName;
+  adventurerEntity.level = 1;
 
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.birthDate = adventurerMeta.birthDate;
-  entity.deathDate = adventurerMeta.deathDate;
+  adventurerEntity.birthDate = adventurerMeta.birthDate;
+  adventurerEntity.deathDate = adventurerMeta.deathDate;
 
-  entity.timestamp = event.block.timestamp;
+  adventurerEntity.timestamp = event.block.timestamp;
 
-  entity.save();
+  adventurerEntity.save();
+
+  const globalStats = loadGlobalStats();
+  globalStats.countTotalAdventurers += 1;
+  globalStats.countAliveAdventurers += 1;
+  globalStats.save();
 }
 
 export function handleRewardDistribution(
@@ -106,10 +126,10 @@ export function handleSetAdventurerObituary(
 export function handleUpdatedAdventurerName(
   event: UpdatedAdventurerNameEvent
 ): void {
-  const entity = loadAdventurer(event.params.adventurerId.toString());
-  entity.name = event.params.name;
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  const adventurerEntity = loadAdventurer(event.params.adventurerId.toString());
+  adventurerEntity.name = event.params.name;
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 }
 
 export function handleAdventurerLeveledUp(
@@ -121,35 +141,35 @@ export function handleAdventurerLeveledUp(
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.level = event.params.newLevel;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.level = event.params.newLevel;
 
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 }
 
 export function handleAttackedBeast(event: AttackedBeastEvent): void {
@@ -159,33 +179,33 @@ export function handleAttackedBeast(event: AttackedBeastEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update beasts here...
 }
@@ -197,33 +217,33 @@ export function handleAttackedByBeast(event: AttackedByBeastEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update beasts here...
 }
@@ -235,33 +255,33 @@ export function handleFleeFailed(event: FleeFailedEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update beasts here...
 }
@@ -273,33 +293,33 @@ export function handleFleeSucceeded(event: FleeSucceededEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update beasts here...
 }
@@ -311,42 +331,42 @@ export function handleItemsLeveledUp(event: ItemsLeveledUpEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update items here...
 }
 
 export function handleReceivedLevelSeed(event: ReceivedLevelSeedEvent): void {
-  const entity = loadAdventurer(event.params.adventurerId.toString());
-  entity.entropy = Bytes.fromByteArray(Bytes.fromBigInt(event.params.seed));
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  const adventurerEntity = loadAdventurer(event.params.adventurerId.toString());
+  adventurerEntity.entropy = Bytes.fromByteArray(Bytes.fromBigInt(event.params.seed));
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 }
 
 export function handleRequestedItemSpecialsSeed(
@@ -354,10 +374,10 @@ export function handleRequestedItemSpecialsSeed(
 ): void {}
 
 export function handleRequestedLevelSeed(event: RequestedLevelSeedEvent): void {
-  const entity = loadAdventurer(event.params.adventurerId.toString());
-  entity.entropy = Bytes.fromByteArray(Bytes.fromBigInt(event.params.seed));
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  const adventurerEntity = loadAdventurer(event.params.adventurerId.toString());
+  adventurerEntity.entropy = Bytes.fromByteArray(Bytes.fromBigInt(event.params.seed));
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 }
 
 export function handleSlayedBeast(event: SlayedBeastEvent): void {
@@ -367,33 +387,33 @@ export function handleSlayedBeast(event: SlayedBeastEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update beasts and battles here...
 }
@@ -405,33 +425,33 @@ export function handleUpgradesAvailable(event: UpgradesAvailableEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update items here...
 }
@@ -443,33 +463,33 @@ export function handleAmbushedByBeast(event: AmbushedByBeastEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update beasts here...
 }
@@ -481,33 +501,33 @@ export function handleDiscoveredBeast(event: DiscoveredBeastEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
@@ -519,33 +539,33 @@ export function handleDiscoveredGold(event: DiscoveredGoldEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
@@ -557,33 +577,33 @@ export function handleDiscoveredHealth(event: DiscoveredHealthEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
@@ -595,33 +615,33 @@ export function handleDiscoveredLoot(event: DiscoveredLootEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
@@ -633,33 +653,33 @@ export function handleDodgedObstacle(event: DodgedObstacleEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
@@ -671,33 +691,33 @@ export function handleEquipmentChanged(event: EquipmentChangedEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
@@ -709,33 +729,33 @@ export function handleHitByObstacle(event: HitByObstacleEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
@@ -747,33 +767,33 @@ export function handleDroppedItems(event: DroppedItemsEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
@@ -785,32 +805,32 @@ export function handleNewHighScore(event: NewHighScore): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.save();
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
@@ -822,34 +842,37 @@ export function handleAdventurerDied(event: AdventurerDied): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.save();
+  adventurerEntity.save();
 
-  // TODO: Update other things here...
+  const globalStats = loadGlobalStats();
+  globalStats.countAliveAdventurers -= 1;
+  globalStats.countDeadAdventurers += 1;
+  globalStats.save();
 }
 
 export function handleReceivedItemSpecialsSeed(event: ReceivedItemSpecialsSeed): void {
@@ -863,33 +886,33 @@ export function handleEquippedItems(event: EquippedItemsEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
@@ -901,33 +924,33 @@ export function handleAdventurerUpgraded(event: AdventurerUpgradedEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
@@ -939,33 +962,33 @@ export function handlePurchasedItems(event: PurchasedItemsEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
@@ -977,33 +1000,33 @@ export function handlePurchasedPotions(event: PurchasedPotionsEvent): void {
   const stats = adventurer.stats;
   const equipment = adventurer.equipment;
 
-  const entity = loadAdventurer(adventurerId);
-  entity.entropy = getEntropy(adventurerState.levelSeed);
-  entity.owner = adventurerState.owner;
-  entity.health = adventurer.health;
-  entity.strength = stats.strength;
-  entity.dexterity = stats.dexterity;
-  entity.vitality = stats.vitality;
-  entity.intelligence = stats.intelligence;
-  entity.wisdom = stats.wisdom;
-  entity.charisma = stats.charisma;
-  entity.luck = stats.luck;
-  entity.xp = adventurer.xp;
-  entity.weapon = equipment.weapon.id;
-  entity.chest = equipment.chest.id;
-  entity.head = equipment.head.id;
-  entity.waist = equipment.waist.id;
-  entity.foot = equipment.foot.id;
-  entity.hand = equipment.hand.id;
-  entity.neck = equipment.neck.id;
-  entity.ring = equipment.ring.id;
-  entity.beastHealth = adventurer.beastHealth;
-  entity.statUpgrades = adventurer.statUpgradesAvailable;
-  entity.battleActionCount = adventurer.battleActionCount;
-  entity.gold = adventurer.gold;
+  const adventurerEntity = loadAdventurer(adventurerId);
+  adventurerEntity.entropy = getEntropy(adventurerState.levelSeed);
+  adventurerEntity.owner = adventurerState.owner;
+  adventurerEntity.health = adventurer.health;
+  adventurerEntity.strength = stats.strength;
+  adventurerEntity.dexterity = stats.dexterity;
+  adventurerEntity.vitality = stats.vitality;
+  adventurerEntity.intelligence = stats.intelligence;
+  adventurerEntity.wisdom = stats.wisdom;
+  adventurerEntity.charisma = stats.charisma;
+  adventurerEntity.luck = stats.luck;
+  adventurerEntity.xp = adventurer.xp;
+  adventurerEntity.weapon = equipment.weapon.id;
+  adventurerEntity.chest = equipment.chest.id;
+  adventurerEntity.head = equipment.head.id;
+  adventurerEntity.waist = equipment.waist.id;
+  adventurerEntity.foot = equipment.foot.id;
+  adventurerEntity.hand = equipment.hand.id;
+  adventurerEntity.neck = equipment.neck.id;
+  adventurerEntity.ring = equipment.ring.id;
+  adventurerEntity.beastHealth = adventurer.beastHealth;
+  adventurerEntity.statUpgrades = adventurer.statUpgradesAvailable;
+  adventurerEntity.battleActionCount = adventurer.battleActionCount;
+  adventurerEntity.gold = adventurer.gold;
 
-  entity.timestamp = event.block.timestamp;
-  entity.save();
+  adventurerEntity.timestamp = event.block.timestamp;
+  adventurerEntity.save();
 
   // TODO: Update other things here...
 }
