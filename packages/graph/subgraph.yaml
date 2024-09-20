@@ -16,38 +16,11 @@ dataSources:
       apiVersion: 0.0.7
       language: wasm/assemblyscript
       entities:
-        - RewardDistribution
-        - RequestedLevelSeed
-        - ReceivedLevelSeed
-        - RequestedItemSpecialsSeed
-        - AdventurerUpgraded
-        - StartGame
-        - DiscoveredGold
-        - DiscoveredHealth
-        - DiscoveredLoot
-        - DodgedObstacle
-        - HitByObstacle
-        - DiscoveredBeast
-        - AttackedBeast
-        - AttackedByBeast
-        - AmbushedByBeast
-        - SlayedBeast
-        - FleeFailed
-        - FleeSucceeded
-        - EquipmentChanged
-        - EquippedItems
-        - DroppedItems
-        - ItemsLeveledUp
-# TODO: For some reason it's not in ABI
-#        - NewHighScore
-#        - AdventurerDied
-#        - ReceivedItemSpecialsSeed
-        - AdventurerLeveledUp
-        - UpgradesAvailable
-        - PurchasedItems
-        - PurchasedPotions
-        - SetAdventurerObituary
-        - UpdatedAdventurerName
+        - Adventurer
+        - Score
+        - Discovery
+        - Battle
+        - GlobalStats
       abis:
         - name: InterludeSurvivor
           file: ./abis/InterludeSurvivor.json
@@ -96,13 +69,12 @@ dataSources:
           handler: handleDroppedItems
         - event: ItemsLeveledUp((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),(uint8,uint8,uint8,bool,bool,(uint8,uint8,uint8))[])
           handler: handleItemsLeveledUp
-# TODO: For some reason it's not in ABI
-#        - event: NewHighScore(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),uint8])
-#          handler: handleNewHighScore
-#        - event: AdventurerDied(((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),bool)),(uint8,uint8,bool)])
-#          handler: handleAdventurerDied
-#        - event: ReceivedItemSpecialsSeed(uint256,address,uint256,uint64)
-#          handler: handleReceivedItemSpecialsSeed
+        - event: NewHighScore((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint8)
+          handler: handleNewHighScore
+        - event: AdventurerDied((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),(uint8,uint8,bool))
+          handler: handleAdventurerDied
+        - event: ReceivedItemSpecialsSeed(uint256,address,uint256,uint64)
+          handler: handleReceivedItemSpecialsSeed
         - event: AdventurerLeveledUp((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint8,uint8)
           handler: handleAdventurerLeveledUp
         - event: UpgradesAvailable((address,uint256,uint64,(uint16,uint16,uint16,uint16,uint8,(uint8,uint8,uint8,uint8,uint8,uint8,uint8),((uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16),(uint8,uint16)),uint8,bool,bool)),uint8[])

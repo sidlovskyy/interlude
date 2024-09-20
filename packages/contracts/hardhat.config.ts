@@ -4,6 +4,10 @@ import "@nomicfoundation/hardhat-foundry";
 import "hardhat-contract-sizer";
 import "hardhat-diamond-abi";
 
+import * as diamondUtils from './utils/diamond';
+
+const abiCache = new diamondUtils.AbiCache();
+
 const config: HardhatUserConfig = {
   solidity: {
     version: "0.8.24",
@@ -16,9 +20,21 @@ const config: HardhatUserConfig = {
     }
   },
   diamondAbi: {
-    name: "InterludeDiamond",
-    include: ["Facet"],
+    // This plugin will combine all ABIs from any Smart Contract with `Facet` in the name or path and output it as `InterludeSurvivor.json`
+    name: 'InterludeSurvivor',
+    include: ['Facet', 'LibAdventurerActions', 'LibBeastActions', 'LibCommonActions', 'LibItemsActions'],
+    // We explicitly set `strict` to `true` because we want to validate our facets don't accidentally provide overlapping functions
     strict: false,
+    // We use our diamond utils to filter some functions we ignore from the combined ABI
+    filter(abiElement: any, index: number, abi: unknown[], fullyQualifiedName: string) {
+      if (abiCache.has(abiElement)) {
+        return false;
+      }
+
+      abiCache.include(abiElement);
+      const signature = diamondUtils.toSignature(abiElement);
+      return diamondUtils.isIncluded(fullyQualifiedName, signature);
+    },
   },
   contractSizer: {
     alphaSort: true,

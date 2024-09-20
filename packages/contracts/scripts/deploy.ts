@@ -258,7 +258,7 @@ async function main() {
   console.log('Updated web with new diamond address');
 
   // Copy diamond ABI to web
-  const diamondArtifactPath = path.join(__dirname, '../artifacts/hardhat-diamond-abi/HardhatDiamondABI.sol/InterludeDiamond.json');
+  const diamondArtifactPath = path.join(__dirname, '../artifacts/hardhat-diamond-abi/HardhatDiamondABI.sol/InterludeSurvivor.json');
   const diamondWebAbiPath = path.join(__dirname, '../../web/src/abi/interlude-diamond.json');
   copyAbi(diamondArtifactPath, diamondWebAbiPath);
   console.log('Diamond ABI copied to web');
