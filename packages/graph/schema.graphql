@@ -30,13 +30,6 @@ type Adventurer @entity {
   timestamp: BigInt!
 }
 
-type Score @entity {
-  id: ID!
-  adventurerId: BigInt!
-  totalPayout: BigInt!
-  timestamp: BigInt!
-}
-
 type Discovery @entity {
   id: ID!
   adventurerId: BigInt!
@@ -101,6 +94,23 @@ type Beast @entity {
   tier: Int!
   createdTime: BigInt!
   slainOnTime: BigInt
+  timestamp: BigInt!
+}
+
+type Item @entity {
+  id: ID!
+  item: String!
+  adventurerId: BigInt!
+  equipped: Boolean
+  tier: Int!
+  slot: String!
+  type: String!
+  greatness: Int!
+  purchasedTime: BigInt!
+  special1: Int
+  special2: Int
+  special3: Int
+  xp: Int
   timestamp: BigInt!
 }
 
