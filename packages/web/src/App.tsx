@@ -8,6 +8,7 @@ import abi from './abi/interlude-diamond.json';
 import { Adventurer, decodeAdventurer, formatArgs } from './utils';
 import Header from './components/header/Header';
 import AdventurerInfo from './components/adventurer/AdventurerInfo';
+import GameManager from './components/game/GameManager';
 
 function App() {
   const [connected, setConnected] = useState(false);
@@ -34,12 +35,10 @@ function App() {
       const balance = await provider.getBalance(signer.address);
       setBalance(balance);
 
-      const numberOfGames = await contract.getGameCount();
-      setNumberOfGames(numberOfGames);
-      setAdventurerId(numberOfGames);
-
-      const updatedAdventurer = await contract.getAdventurer(numberOfGames);
-      setAdventurer(decodeAdventurer(updatedAdventurer));
+      const lastAdventurerId = await contract.getGameCount();
+      setNumberOfGames(lastAdventurerId);
+      setAdventurerId(lastAdventurerId);
+      setAdventurer(decodeAdventurer(await contract.getAdventurer(lastAdventurerId)));
 
       // Listen to all events
       await contract.on("*", (event) => {
@@ -67,7 +66,12 @@ function App() {
 
       console.log(`Transaction: ${tx.hash}`);
       await tx.wait();
-      setNumberOfGames(await diamond.getGameCount());
+
+      const lastAdventurerId = await diamond.getGameCount();
+      setNumberOfGames(lastAdventurerId);
+      setAdventurerId(lastAdventurerId);
+
+      setAdventurer(decodeAdventurer(await diamond.getAdventurer(lastAdventurerId)));
     } catch (error) {
       console.error("User denied account access or error occurred", error);
     }
@@ -84,8 +88,8 @@ function App() {
 
       console.log(`Transaction: ${tx.hash}`);
       await tx.wait();
-      const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
-      setAdventurer(decodeAdventurer(updatedAdventurer));
+
+      setAdventurer(decodeAdventurer(await diamond.getAdventurer(adventurerId)));
     } catch (error) {
       console.error("Attack error occurred", error);
     }
@@ -110,8 +114,8 @@ function App() {
 
       console.log(`Transaction: ${tx.hash}`);
       await tx.wait();
-      const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
-      setAdventurer(decodeAdventurer(updatedAdventurer));
+
+      setAdventurer(decodeAdventurer(await diamond.getAdventurer(adventurerId)));
     } catch (error) {
       console.error("Upgrade error occurred", error);
     }
@@ -128,11 +132,20 @@ function App() {
 
       console.log(`Transaction: ${tx.hash}`);
       await tx.wait();
-      const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
-      setAdventurer(decodeAdventurer(updatedAdventurer));
+
+      setAdventurer(decodeAdventurer(await diamond.getAdventurer(adventurerId)));
     } catch (error) {
       console.error("Explore error occurred", error);
     }
+  };
+
+  const onAdventurerIdChanged = async (id: bigint) => {
+    if (!diamond) {
+      return;
+    }
+
+    setAdventurerId(id);
+    setAdventurer(decodeAdventurer(await diamond.getAdventurer(id)));
   };
 
   return (
@@ -143,43 +156,33 @@ function App() {
         onAccountChanged={onAccountChange}
       />
       <div className="App-header">
-        {connected && (
+        {(connected && !!adventurer) && (
           <>
-            <AdventurerInfo adventurerId={adventurerId} adventurer={adventurer} />
-            <div>
-              <button onClick={createNewGame}>New Game</button>
-            </div>
-            <div>
-              Adventurer ID:
-              <input
-                type='text'
-                value={adventurerId?.toString()}
-                onChange={(e) => setAdventurerId(BigInt(e.target.value))}
-              />
-            </div>
+            <GameManager
+              adventurerId={adventurerId}
+              numberOfGames={numberOfGames}
+              onAdventurerIdChanged={onAdventurerIdChanged}
+              onCreateNewGameClicked={createNewGame}
+            />
+            <AdventurerInfo
+              adventurerId={adventurerId}
+              adventurer={adventurer}
+            />
             <div>
               <button onClick={attack}>Attack</button>
             </div>
-            <hr />
             <div>
               <button onClick={upgrade}>Upgrade</button>
             </div>
-            <hr />
             <div>
               <button onClick={explore}>Explore</button>
             </div>
-            <hr />
           </>
         )}
       </div>
       <div className="App-body">
         <div className="App-body-item">
-          {connected && (
-            <div>Number of games: {numberOfGames?.toString()}</div>
-          )}
-        </div>
-        <div className="App-body-item">
-          {connected && (
+          {(connected && !!adventurer) && (
             <>
               <div>Events:</div>
               <br />
