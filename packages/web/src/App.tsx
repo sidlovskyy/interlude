@@ -8,6 +8,8 @@ function App() {
   const [connected, setConnected] = useState(false);
   const [provider, setProvider] = useState<ethers.JsonRpcApiProvider | null>(null);
   const [signer, setSigner] = useState<ethers.JsonRpcSigner | null>(null);
+  const [adventurerId, setAdventurerId] = useState<bigint | null>(null);
+  const [adventurer, setAdventurer] = useState<any| null>(null);
   const [block, setBlock] = useState<number | null>(null);
   const [diamond, setDiamond] = useState<ethers.Contract | null>(null);
   const [balanceString, setBalanceString] = useState<string | null>(null);
@@ -27,11 +29,13 @@ function App() {
       const balance = await provider.getBalance(signer.address);
       setBalanceString(ethers.formatEther(balance.toString()));
 
-      try {
-        setNumberOfGames(await contract.getGameCount());
-      } catch (e) {
-        console.error("Error getting number of games", e);
-      }
+      const numberOfGames = await contract.getGameCount();
+      setNumberOfGames(numberOfGames);
+      setAdventurerId(numberOfGames);
+
+      const updatedAdventurer = await contract.getAdventurer(numberOfGames);
+      setAdventurer(updatedAdventurer);
+      console.log(updatedAdventurer);
 
       // Listen to all events
       await contract.on("*", (event) => {
@@ -65,6 +69,71 @@ function App() {
     }
   };
 
+  const attack = async () => {
+    if (!diamond || !signer) {
+      return;
+    }
+
+    try {
+      console.log(`Attacking ${adventurerId}`);
+      const tx = await diamond.attack(adventurerId, true);
+
+      console.log(`Transaction: ${tx.hash}`);
+      await tx.wait();
+      const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
+      setAdventurer(updatedAdventurer);
+      console.log(updatedAdventurer);
+    } catch (error) {
+      console.error("Attack error occurred", error);
+    }
+  };
+
+  const upgrade = async () => {
+    if (!diamond || !signer) {
+      return;
+    }
+
+    try {
+      console.log(`Upgrading ${adventurerId}`);
+      const tx = await diamond.upgrade(adventurerId, 0, {
+        strength: 0,
+        dexterity: 0,
+        vitality: 0,
+        intelligence: 0,
+        wisdom: 0,
+        charisma: 1,
+        luck: 0
+      }, []);
+
+      console.log(`Transaction: ${tx.hash}`);
+      await tx.wait();
+      const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
+      setAdventurer(updatedAdventurer);
+      console.log(updatedAdventurer);
+    } catch (error) {
+      console.error("Upgrade error occurred", error);
+    }
+  };
+
+  const explore = async () => {
+    if (!diamond || !signer) {
+      return;
+    }
+
+    try {
+      console.log(`Exploring ${adventurerId}`);
+      const tx = await diamond.explore(adventurerId, true);
+
+      console.log(`Transaction: ${tx.hash}`);
+      await tx.wait();
+      const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
+      setAdventurer(updatedAdventurer);
+      console.log(updatedAdventurer);
+    } catch (error) {
+      console.error("Explore error occurred", error);
+    }
+  };
+
   return (
     <div className="App">
       <div className="App-header">
@@ -75,6 +144,29 @@ function App() {
             <div>Balance: {balanceString} ETH</div>
             <div>
               <button onClick={createNewGame}>New Game</button>
+            </div>
+            <div>
+              Adventurer ID:
+              <input
+                type='text'
+                value={adventurerId?.toString()}
+                onChange={(e) => setAdventurerId(BigInt(e.target.value))}
+              />
+            </div>
+            <div>
+              <button onClick={attack}>Attack</button>
+            </div>
+            <hr />
+            <div>
+              <button onClick={upgrade}>Upgrade</button>
+            </div>
+            <hr />
+            <div>
+              <button onClick={explore}>Explore</button>
+            </div>
+            <hr />
+            <div>
+              Adventurer XP: {adventurer?.xp}
             </div>
           </>
         )}
