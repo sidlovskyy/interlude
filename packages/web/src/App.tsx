@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
 import { ethers } from 'ethers';
+
 import './App.css';
+
 import abi from './abi/interlude-diamond.json';
-import ConnectWallet from './ConnectWallet';
+
+import { decodeAdventurer, formatArgs } from './utils';
+import Header from './Header';
 
 function App() {
   const [connected, setConnected] = useState(false);
   const [provider, setProvider] = useState<ethers.JsonRpcApiProvider | null>(null);
   const [signer, setSigner] = useState<ethers.JsonRpcSigner | null>(null);
   const [adventurerId, setAdventurerId] = useState<bigint | null>(null);
-  const [adventurer, setAdventurer] = useState<any| null>(null);
+  const [adventurer, setAdventurer] = useState<any | null>(null);
   const [block, setBlock] = useState<number | null>(null);
   const [diamond, setDiamond] = useState<ethers.Contract | null>(null);
   const [balanceString, setBalanceString] = useState<string | null>(null);
@@ -35,7 +39,7 @@ function App() {
 
       const updatedAdventurer = await contract.getAdventurer(numberOfGames);
       setAdventurer(updatedAdventurer);
-      console.log(updatedAdventurer);
+      console.log(decodeAdventurer(updatedAdventurer));
 
       // Listen to all events
       await contract.on("*", (event) => {
@@ -82,7 +86,7 @@ function App() {
       await tx.wait();
       const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
       setAdventurer(updatedAdventurer);
-      console.log(updatedAdventurer);
+      console.log(decodeAdventurer(updatedAdventurer));
     } catch (error) {
       console.error("Attack error occurred", error);
     }
@@ -109,7 +113,7 @@ function App() {
       await tx.wait();
       const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
       setAdventurer(updatedAdventurer);
-      console.log(updatedAdventurer);
+      console.log(decodeAdventurer(updatedAdventurer));
     } catch (error) {
       console.error("Upgrade error occurred", error);
     }
@@ -128,7 +132,7 @@ function App() {
       await tx.wait();
       const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
       setAdventurer(updatedAdventurer);
-      console.log(updatedAdventurer);
+      console.log(decodeAdventurer(updatedAdventurer));
     } catch (error) {
       console.error("Explore error occurred", error);
     }
@@ -136,8 +140,8 @@ function App() {
 
   return (
     <div className="App">
+      <Header onAccountChanged={onAccountChange} />
       <div className="App-header">
-        <ConnectWallet onAccountChanged={onAccountChange} />
         {connected && (
           <>
             <div>Block: {block}</div>
@@ -196,25 +200,5 @@ function App() {
     </div>
   );
 }
-
-const formatArgs = (args: any[]) => {
-  return args.map(arg => {
-    if (ethers.isAddress(arg)) {
-      return ethers.getAddress(arg); // Format Ethereum address
-    } else if (typeof arg === 'bigint') {
-      return arg.toString(); // Convert to string
-    } else if (typeof arg === 'string') {
-      return arg; // Keep string as is
-    } else if (typeof arg === 'number') {
-      return arg; // Keep number as is
-    } else {
-      try {
-        return JSON.stringify(arg); // Fallback for other types
-      } catch (error) {
-        return arg.toString();
-      }
-    }
-  });
-};
 
 export default App;
