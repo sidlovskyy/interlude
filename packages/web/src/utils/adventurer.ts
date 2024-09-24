@@ -3,7 +3,7 @@ export type Adventurer = {
   xp: bigint;
   gold: bigint;
   beastHealth: bigint;
-  statUpgradesAvailable: bigint;
+  statUpgradesAvailable: boolean;
   stats: AdventurerStats;
   equipment: AdventurerEquipment;
   battleActionCount: bigint;

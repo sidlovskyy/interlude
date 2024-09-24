@@ -3,8 +3,8 @@ import { ethers } from 'ethers';
 
 import './Header.css';
 
-import { OnAccountChanged } from './types';
-import ConnectWallet from './ConnectWallet';
+import { OnAccountChanged } from '../../types';
+import ConnectWallet from '../connect/ConnectWallet';
 
 type Props = {
   block: number | null;

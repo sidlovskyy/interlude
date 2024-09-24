@@ -5,15 +5,16 @@ import './App.css';
 
 import abi from './abi/interlude-diamond.json';
 
-import { decodeAdventurer, formatArgs } from './utils';
-import Header from './Header';
+import { Adventurer, decodeAdventurer, formatArgs } from './utils';
+import Header from './components/header/Header';
+import AdventurerInfo from './components/adventurer/AdventurerInfo';
 
 function App() {
   const [connected, setConnected] = useState(false);
   const [provider, setProvider] = useState<ethers.JsonRpcApiProvider | null>(null);
   const [signer, setSigner] = useState<ethers.JsonRpcSigner | null>(null);
   const [adventurerId, setAdventurerId] = useState<bigint | null>(null);
-  const [adventurer, setAdventurer] = useState<any | null>(null);
+  const [adventurer, setAdventurer] = useState<Adventurer | null>(null);
   const [block, setBlock] = useState<number | null>(null);
   const [diamond, setDiamond] = useState<ethers.Contract | null>(null);
   const [balance, setBalance] = useState<bigint | null>(null);
@@ -38,8 +39,7 @@ function App() {
       setAdventurerId(numberOfGames);
 
       const updatedAdventurer = await contract.getAdventurer(numberOfGames);
-      setAdventurer(updatedAdventurer);
-      console.log(decodeAdventurer(updatedAdventurer));
+      setAdventurer(decodeAdventurer(updatedAdventurer));
 
       // Listen to all events
       await contract.on("*", (event) => {
@@ -85,8 +85,7 @@ function App() {
       console.log(`Transaction: ${tx.hash}`);
       await tx.wait();
       const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
-      setAdventurer(updatedAdventurer);
-      console.log(decodeAdventurer(updatedAdventurer));
+      setAdventurer(decodeAdventurer(updatedAdventurer));
     } catch (error) {
       console.error("Attack error occurred", error);
     }
@@ -112,8 +111,7 @@ function App() {
       console.log(`Transaction: ${tx.hash}`);
       await tx.wait();
       const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
-      setAdventurer(updatedAdventurer);
-      console.log(decodeAdventurer(updatedAdventurer));
+      setAdventurer(decodeAdventurer(updatedAdventurer));
     } catch (error) {
       console.error("Upgrade error occurred", error);
     }
@@ -131,8 +129,7 @@ function App() {
       console.log(`Transaction: ${tx.hash}`);
       await tx.wait();
       const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
-      setAdventurer(updatedAdventurer);
-      console.log(decodeAdventurer(updatedAdventurer));
+      setAdventurer(decodeAdventurer(updatedAdventurer));
     } catch (error) {
       console.error("Explore error occurred", error);
     }
@@ -148,6 +145,7 @@ function App() {
       <div className="App-header">
         {connected && (
           <>
+            <AdventurerInfo adventurerId={adventurerId} adventurer={adventurer} />
             <div>
               <button onClick={createNewGame}>New Game</button>
             </div>
@@ -171,9 +169,6 @@ function App() {
               <button onClick={explore}>Explore</button>
             </div>
             <hr />
-            <div>
-              Adventurer XP: {adventurer?.xp}
-            </div>
           </>
         )}
       </div>

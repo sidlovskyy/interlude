@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ethers } from 'ethers';
-import { OnAccountChanged } from './types';
+import { OnAccountChanged } from '../../types';
 
 type Props = {
   onAccountChanged: OnAccountChanged;

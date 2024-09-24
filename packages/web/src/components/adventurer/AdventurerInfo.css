@@ -1,0 +1,13 @@
+.adventurer-info {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    border-bottom: yellow 1px solid;
+    font-size: 1rem;
+}
+
+.stats-column {
+    min-width: 25%;
+}
