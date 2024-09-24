@@ -16,7 +16,7 @@ function App() {
   const [adventurer, setAdventurer] = useState<any | null>(null);
   const [block, setBlock] = useState<number | null>(null);
   const [diamond, setDiamond] = useState<ethers.Contract | null>(null);
-  const [balanceString, setBalanceString] = useState<string | null>(null);
+  const [balance, setBalance] = useState<bigint | null>(null);
   const [numberOfGames, setNumberOfGames] = useState<bigint | null>(null);
   const [events, setEvents] = useState<any[]>([]);
 
@@ -31,7 +31,7 @@ function App() {
       setBlock(await provider.getBlockNumber());
 
       const balance = await provider.getBalance(signer.address);
-      setBalanceString(ethers.formatEther(balance.toString()));
+      setBalance(balance);
 
       const numberOfGames = await contract.getGameCount();
       setNumberOfGames(numberOfGames);
@@ -140,12 +140,14 @@ function App() {
 
   return (
     <div className="App">
-      <Header onAccountChanged={onAccountChange} />
+      <Header
+        block={block}
+        balance={balance}
+        onAccountChanged={onAccountChange}
+      />
       <div className="App-header">
         {connected && (
           <>
-            <div>Block: {block}</div>
-            <div>Balance: {balanceString} ETH</div>
             <div>
               <button onClick={createNewGame}>New Game</button>
             </div>
