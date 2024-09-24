@@ -60,10 +60,17 @@ function loadAdventurer(adventurerId: string): Adventurer {
 }
 
 function loadBeast(adventurerId: BigInt, seed: BigInt): Beast {
-  const beastId = getBeastEntityId(adventurerId, seed);
-  const entity = Beast.load(beastId);
+  let beastId = getBeastEntityId(adventurerId, seed);
+  let entity = Beast.load(beastId);
   if (!entity) {
-    throw new Error("Beast not found: " + beastId);
+    // TODO: If beast is not found, try to load using alternative beast ID
+    //  This is the first beast found by the adventurer. This should be handled better
+    beastId = getAlternativeBeastEntityId(adventurerId);
+    entity = Beast.load(beastId);
+
+    if (!entity) {
+      throw new Error("Beast not found: " + beastId);
+    }
   }
   return entity;
 }
@@ -72,20 +79,21 @@ function getBeastEntityId(adventurerId: BigInt, seed: BigInt): string {
   return adventurerId.toString() + "-" + seed.toString();
 }
 
+function getAlternativeBeastEntityId(adventurerId: BigInt): string {
+  return adventurerId.toString() + "-" + adventurerId.toString();
+}
+
 function getEntropy(seed: BigInt): Bytes {
   return Bytes.fromByteArray(Bytes.fromBigInt(seed));
 }
 
-function loadItem(adventurerId: BigInt, itemId: i32): Item {
+function loadItem(adventurerId: BigInt, itemId: i32): Item | null {
   const itemEntityId = getItemEntityId(adventurerId, itemId);
-  const entity = Item.load(itemEntityId);
-  if (!entity) {
-    throw new Error("Item not found: " + itemEntityId);
-  }
-  return entity;
+  // TODO: Handle if item is not found, this could happen for initial items which is not tracked. To be fixed later.
+  return Item.load(itemEntityId);
 }
 
-function getItemEntityId(adventurerId: BigInt, itemId: i32):string {
+function getItemEntityId(adventurerId: BigInt, itemId: i32): string {
   return adventurerId.toString() + "-" + itemId.toString();
 }
 
@@ -516,10 +524,14 @@ export function handleItemsLeveledUp(event: ItemsLeveledUpEvent): void {
   for (let index = 0; index < event.params.items.length; index++) {
     const item = event.params.items[index];
     const itemEntity = loadItem(adventurerState.adventurerId, item.itemId);
-    itemEntity.special1 = item.specials.special1;
-    itemEntity.special2 = item.specials.special2;
-    itemEntity.special3 = item.specials.special3;
-    itemEntity.save();
+    if (itemEntity) {
+      itemEntity.special1 = item.specials.special1;
+      itemEntity.special2 = item.specials.special2;
+      itemEntity.special3 = item.specials.special3;
+      itemEntity.save();
+    } else {
+      log.warning("Item not found: {}-{}", [adventurerState.adventurerId.toString(), item.itemId.toString()]);
+    }
   }
 }
 
@@ -1073,15 +1085,23 @@ export function handleEquipmentChanged(event: EquipmentChangedEvent): void {
   for (let index = 0; index < event.params.equippedItems.length; index++) {
     const equippedItemId = event.params.equippedItems[index];
     const itemEntity = loadItem(adventurerState.adventurerId, equippedItemId);
-    itemEntity.equipped = true;
-    itemEntity.save();
+    if (itemEntity) {
+      itemEntity.equipped = true;
+      itemEntity.save();
+    } else {
+      log.warning("Item not found: {}-{}", [adventurerState.adventurerId.toString(), equippedItemId.toString()]);
+    }
   }
 
   for (let index = 0; index < event.params.baggedItems.length; index++) {
     const unequippedItemId = event.params.baggedItems[index];
     const itemEntity = loadItem(adventurerState.adventurerId, unequippedItemId);
-    itemEntity.equipped = false;
-    itemEntity.save();
+    if (itemEntity) {
+      itemEntity.equipped = false;
+      itemEntity.save();
+    } else {
+      log.warning("Item not found: {}-{}", [adventurerState.adventurerId.toString(), unequippedItemId.toString()]);
+    }
   }
 }
 
@@ -1261,8 +1281,7 @@ export function handleAdventurerDied(event: AdventurerDied): void {
 }
 
 export function handleReceivedItemSpecialsSeed(
-  event: ReceivedItemSpecialsSeed): void
-{}
+  event: ReceivedItemSpecialsSeed): void {}
 
 export function handleEquippedItems(event: EquippedItemsEvent): void {
   const adventurerState = event.params.adventurerStateWithBag.adventurerState;
@@ -1303,15 +1322,23 @@ export function handleEquippedItems(event: EquippedItemsEvent): void {
   for (let index = 0; index < event.params.equippedItems.length; index++) {
     const equippedItemId = event.params.equippedItems[index];
     const itemEntity = loadItem(adventurerState.adventurerId, equippedItemId);
-    itemEntity.equipped = true;
-    itemEntity.save();
+    if (itemEntity) {
+      itemEntity.equipped = true;
+      itemEntity.save();
+    } else {
+      log.warning("Item not found: {}-{}", [adventurerState.adventurerId.toString(), equippedItemId.toString()]);
+    }
   }
 
   for (let index = 0; index < event.params.unequippedItems.length; index++) {
     const unequippedItemId = event.params.unequippedItems[index];
     const itemEntity = loadItem(adventurerState.adventurerId, unequippedItemId);
-    itemEntity.equipped = false;
-    itemEntity.save();
+    if (itemEntity) {
+      itemEntity.equipped = false;
+      itemEntity.save();
+    } else {
+      log.warning("Item not found: {}-{}", [adventurerState.adventurerId.toString(), unequippedItemId.toString()]);
+    }
   }
 }
 
