@@ -51,7 +51,7 @@ export class GameContract {
 
   async getPastEvents(): Promise<any[]> {
     const pastEvents = await this.contract.queryFilter("*", 0, 'latest');
-    return pastEvents.reverse().map((event: any) => ({
+    return pastEvents.map((event: any) => ({
       name: event.eventName,
       args: formatArgs(event.args)
     }));

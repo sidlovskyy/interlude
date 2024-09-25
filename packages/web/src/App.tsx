@@ -3,12 +3,13 @@ import { ethers } from 'ethers';
 
 import './App.css';
 
-import { Adventurer, decodeAdventurer, formatArgs } from './utils';
+import { Adventurer, formatArgs } from './utils';
 import Header from './components/header/Header';
 import AdventurerInfo from './components/adventurer/AdventurerInfo';
 import GameManager from './components/game/GameManager';
 import Events from './components/events/Events';
 import { GameContract } from './contract';
+import GameActions from './components/game/GameActions';
 
 function App() {
   const [connected, setConnected] = useState(false);
@@ -44,11 +45,7 @@ function App() {
 
       // Listen to all events
       await contract.onEvent((event) => {
-        console.log(`Event: ${event.eventName}`, event);
-        setEvents((prevEvents) => [{
-          name: event.eventName,
-          args: formatArgs(event.args)
-        }, ...prevEvents].slice(0, 10));
+        setEvents((prevEvents) => [event, ...prevEvents].slice(0, 10));
       });
 
       setConnected(true);
@@ -131,41 +128,38 @@ function App() {
     }
 
     setAdventurerId(id);
-    setAdventurer(decodeAdventurer(await contract.getAdventurer(id)));
+    setAdventurer(await contract.getAdventurer(id));
   };
 
   return (
-    <div className="App">
+    <div className="app">
       <Header
         block={block}
         balance={balance}
         onAccountChanged={onAccountChange}
       />
       {(connected && !!adventurer) && (
-        <>
-          <div className="App-header">
-            <GameManager
-              adventurerId={adventurerId}
-              numberOfGames={numberOfGames}
-              onAdventurerIdChanged={onAdventurerIdChanged}
-              onCreateNewGameClicked={createNewGame}
-            />
-            <AdventurerInfo
-              adventurerId={adventurerId}
-              adventurer={adventurer}
-            />
-            <div>
-              <button onClick={attack}>Attack</button>
-            </div>
-            <div>
-              <button onClick={upgrade}>Upgrade</button>
-            </div>
-            <div>
-              <button onClick={explore}>Explore</button>
-            </div>
-          </div>
+        <div className="app-content">
+          <GameManager
+            adventurerId={adventurerId}
+            numberOfGames={numberOfGames}
+            onAdventurerIdChanged={onAdventurerIdChanged}
+            onCreateNewGameClicked={createNewGame}
+          />
+          <AdventurerInfo
+            adventurerId={adventurerId}
+            adventurer={adventurer}
+          />
+          <GameActions
+            adventurerId={adventurerId}
+            adventurer={adventurer}
+            onAttackClicked={attack}
+            onFleeClicked={() => {}}
+            onUpgradeClicked={upgrade}
+            onExploreClicked={explore}
+          />
           <Events events={events} />
-        </>
+        </div>
       )}
     </div>
   );
