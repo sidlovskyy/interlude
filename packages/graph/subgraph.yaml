@@ -8,7 +8,7 @@ dataSources:
     name: InterludeSurvivor
     network: local
     source:
-      address: "0xe040eb1ac7320aa689a97da4fb776b350e81f8e8"
+      address: "0xc232f41f30b4e783db25881f6ec7b94fa1d26f43"
       abi: InterludeSurvivor
       startBlock: 0
     mapping:

@@ -1,18 +1,25 @@
 import React, { useState } from 'react';
 import { ethers } from 'ethers';
+
 import './App.css';
-import abi from './abi/interlude-diamond.json';
-import ConnectWallet from './ConnectWallet';
+
+import { Adventurer, formatArgs } from './utils';
+import Header from './components/header/Header';
+import AdventurerInfo from './components/adventurer/AdventurerInfo';
+import GameManager from './components/game/GameManager';
+import Events from './components/events/Events';
+import { GameContract } from './contract';
+import GameActions from './components/game/GameActions';
 
 function App() {
   const [connected, setConnected] = useState(false);
   const [provider, setProvider] = useState<ethers.JsonRpcApiProvider | null>(null);
   const [signer, setSigner] = useState<ethers.JsonRpcSigner | null>(null);
   const [adventurerId, setAdventurerId] = useState<bigint | null>(null);
-  const [adventurer, setAdventurer] = useState<any| null>(null);
+  const [adventurer, setAdventurer] = useState<Adventurer | null>(null);
   const [block, setBlock] = useState<number | null>(null);
-  const [diamond, setDiamond] = useState<ethers.Contract | null>(null);
-  const [balanceString, setBalanceString] = useState<string | null>(null);
+  const [contract, setContract] = useState<GameContract | null>(null);
+  const [balance, setBalance] = useState<bigint | null>(null);
   const [numberOfGames, setNumberOfGames] = useState<bigint | null>(null);
   const [events, setEvents] = useState<any[]>([]);
 
@@ -21,29 +28,24 @@ function App() {
       setProvider(provider);
       setSigner(signer);
 
-      console.log(`Diamond address: ${process.env.REACT_APP_INTERLUDE_DIAMOND_ADDRESS}`);
-      const contract = new ethers.Contract(process.env.REACT_APP_INTERLUDE_DIAMOND_ADDRESS, abi, signer);
-      setDiamond(contract);
+      const contract = new GameContract(process.env.REACT_APP_INTERLUDE_DIAMOND_ADDRESS, signer);
+      setContract(contract);
       setBlock(await provider.getBlockNumber());
 
       const balance = await provider.getBalance(signer.address);
-      setBalanceString(ethers.formatEther(balance.toString()));
+      setBalance(balance);
 
-      const numberOfGames = await contract.getGameCount();
-      setNumberOfGames(numberOfGames);
-      setAdventurerId(numberOfGames);
+      const lastAdventurerId = await contract.getGameCount();
+      setNumberOfGames(lastAdventurerId);
+      setAdventurerId(lastAdventurerId);
+      setAdventurer(await contract.getAdventurer(lastAdventurerId));
 
-      const updatedAdventurer = await contract.getAdventurer(numberOfGames);
-      setAdventurer(updatedAdventurer);
-      console.log(updatedAdventurer);
+      const pastEvents = await contract.getPastEvents();
+      setEvents(pastEvents.reverse().slice(0, 10));
 
       // Listen to all events
-      await contract.on("*", (event) => {
-        console.log(`Event: ${event.eventName}`, event);
-        setEvents((prevEvents) => [{
-          name: event.eventName,
-          args: formatArgs(event.args)
-        }, ...prevEvents].slice(0, 10));
+      await contract.onEvent((event) => {
+        setEvents((prevEvents) => [event, ...prevEvents].slice(0, 10));
       });
 
       setConnected(true);
@@ -53,49 +55,44 @@ function App() {
   }
 
   const createNewGame = async () => {
-    if (!diamond || !signer) {
+    if (!contract || !signer) {
       return;
     }
 
     try {
-      console.log(`Creating new game for ${signer.address}`);
-      const tx = await diamond.newGame(signer.address, 16, "Player Two", true);
+      await contract.newGame(signer.address, 16, "Player Two", true);
 
-      console.log(`Transaction: ${tx.hash}`);
-      await tx.wait();
-      setNumberOfGames(await diamond.getGameCount());
+      const lastAdventurerId = await contract.getGameCount();
+      setNumberOfGames(lastAdventurerId);
+      setAdventurerId(lastAdventurerId);
+
+      setAdventurer(await contract.getAdventurer(lastAdventurerId));
     } catch (error) {
       console.error("User denied account access or error occurred", error);
     }
   };
 
   const attack = async () => {
-    if (!diamond || !signer) {
+    if (!adventurerId || !contract || !signer) {
       return;
     }
 
     try {
-      console.log(`Attacking ${adventurerId}`);
-      const tx = await diamond.attack(adventurerId, true);
+      await contract.attack(adventurerId, true);
 
-      console.log(`Transaction: ${tx.hash}`);
-      await tx.wait();
-      const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
-      setAdventurer(updatedAdventurer);
-      console.log(updatedAdventurer);
+      setAdventurer(await contract.getAdventurer(adventurerId));
     } catch (error) {
       console.error("Attack error occurred", error);
     }
   };
 
   const upgrade = async () => {
-    if (!diamond || !signer) {
+    if (!adventurerId || !contract || !signer) {
       return;
     }
 
     try {
-      console.log(`Upgrading ${adventurerId}`);
-      const tx = await diamond.upgrade(adventurerId, 0, {
+      await contract.upgrade(adventurerId, 0, {
         strength: 0,
         dexterity: 0,
         vitality: 0,
@@ -105,116 +102,67 @@ function App() {
         luck: 0
       }, []);
 
-      console.log(`Transaction: ${tx.hash}`);
-      await tx.wait();
-      const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
-      setAdventurer(updatedAdventurer);
-      console.log(updatedAdventurer);
+      setAdventurer(await contract.getAdventurer(adventurerId));
     } catch (error) {
       console.error("Upgrade error occurred", error);
     }
   };
 
   const explore = async () => {
-    if (!diamond || !signer) {
+    if (!adventurerId || !contract || !signer) {
       return;
     }
 
     try {
-      console.log(`Exploring ${adventurerId}`);
-      const tx = await diamond.explore(adventurerId, true);
+      await contract.explore(adventurerId, true);
 
-      console.log(`Transaction: ${tx.hash}`);
-      await tx.wait();
-      const updatedAdventurer = await diamond.getAdventurer(numberOfGames);
-      setAdventurer(updatedAdventurer);
-      console.log(updatedAdventurer);
+      setAdventurer(await contract.getAdventurer(adventurerId));
     } catch (error) {
       console.error("Explore error occurred", error);
     }
   };
 
+  const onAdventurerIdChanged = async (id: bigint) => {
+    if (!contract) {
+      return;
+    }
+
+    setAdventurerId(id);
+    setAdventurer(await contract.getAdventurer(id));
+  };
+
   return (
-    <div className="App">
-      <div className="App-header">
-        <ConnectWallet onAccountChanged={onAccountChange} />
-        {connected && (
-          <>
-            <div>Block: {block}</div>
-            <div>Balance: {balanceString} ETH</div>
-            <div>
-              <button onClick={createNewGame}>New Game</button>
-            </div>
-            <div>
-              Adventurer ID:
-              <input
-                type='text'
-                value={adventurerId?.toString()}
-                onChange={(e) => setAdventurerId(BigInt(e.target.value))}
-              />
-            </div>
-            <div>
-              <button onClick={attack}>Attack</button>
-            </div>
-            <hr />
-            <div>
-              <button onClick={upgrade}>Upgrade</button>
-            </div>
-            <hr />
-            <div>
-              <button onClick={explore}>Explore</button>
-            </div>
-            <hr />
-            <div>
-              Adventurer XP: {adventurer?.xp}
-            </div>
-          </>
-        )}
-      </div>
-      <div className="App-body">
-        <div className="App-body-item">
-          {connected && (
-            <div>Number of games: {numberOfGames?.toString()}</div>
-          )}
+    <div className="app">
+      <Header
+        block={block}
+        balance={balance}
+        onAccountChanged={onAccountChange}
+      />
+      {(connected && !!adventurer) && (
+        <div className="app-content">
+          <GameManager
+            adventurerId={adventurerId}
+            numberOfGames={numberOfGames}
+            onAdventurerIdChanged={onAdventurerIdChanged}
+            onCreateNewGameClicked={createNewGame}
+          />
+          <AdventurerInfo
+            adventurerId={adventurerId}
+            adventurer={adventurer}
+          />
+          <GameActions
+            adventurerId={adventurerId}
+            adventurer={adventurer}
+            onAttackClicked={attack}
+            onFleeClicked={() => {}}
+            onUpgradeClicked={upgrade}
+            onExploreClicked={explore}
+          />
+          <Events events={events} />
         </div>
-        <div className="App-body-item">
-          {connected && (
-            <>
-              <div>Events:</div>
-              <br />
-              {events.map((evt) => (
-                <div>
-                  <hr />
-                  Name: {evt.name}
-                  <div className="Args">Args: {JSON.stringify(evt.args, null, 2)}</div>
-                </div>
-              ))}
-            </>
-          )}
-        </div>
-      </div>
+      )}
     </div>
   );
 }
-
-const formatArgs = (args: any[]) => {
-  return args.map(arg => {
-    if (ethers.isAddress(arg)) {
-      return ethers.getAddress(arg); // Format Ethereum address
-    } else if (typeof arg === 'bigint') {
-      return arg.toString(); // Convert to string
-    } else if (typeof arg === 'string') {
-      return arg; // Keep string as is
-    } else if (typeof arg === 'number') {
-      return arg; // Keep number as is
-    } else {
-      try {
-        return JSON.stringify(arg); // Fallback for other types
-      } catch (error) {
-        return arg.toString();
-      }
-    }
-  });
-};
 
 export default App;

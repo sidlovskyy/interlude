@@ -1,14 +1,9 @@
 import React, { useState } from 'react';
 import { ethers } from 'ethers';
-
-declare global {
-  interface Window {
-    ethereum: any;
-  }
-}
+import { OnAccountChanged } from '../../types';
 
 type Props = {
-  onAccountChanged: (provider: ethers.JsonRpcApiProvider, signer: ethers.JsonRpcSigner) => void;
+  onAccountChanged: OnAccountChanged;
 }
 
 const ConnectWallet: React.FC<Props> = ({ onAccountChanged }: Props) => {

@@ -1,7 +1,7 @@
 import hre from 'hardhat';
 import path from 'path';
 import { FacetCutAction, getSelectors } from './utils/diamond';
-import { encodeFunctionData, keccak256, toBytes } from 'viem';
+import { encodeFunctionData } from 'viem';
 import { updateEnvFile } from 'contracts/scripts/utils/env';
 import { copyAbi } from 'contracts/scripts/utils/abi';
 
@@ -183,23 +183,42 @@ async function main() {
     RandomnessFacet: randomnessFacet.address,
     UpgradeFacet: upgradeFacet.address,
   };
-  const cut = [];
+
+  await erc721.write.transferOwnership([diamond.address]);
+  await delay(5000);
+
+  const diamondCut = await hre.viem.getContractAt("IDiamondCut", diamond.address);
 
   for (const [facetName, facetAddress] of Object.entries(facets)) {
     const facet = await hre.viem.getContractAt(facetName, facetAddress);
-    cut.push({
+    const cut = [{
       facetAddress: facet.address,
       action: FacetCutAction.Add,
       functionSelectors: getSelectors(facet)
+    }];
+
+    console.log(`Adding ${facetName} to diamond`);
+    const { request } = await publicClient.simulateContract({
+      address: diamond.address,
+      abi: diamondCut.abi,
+      functionName: "diamondCut",
+      args: [
+        cut,
+        '0x0000000000000000000000000000000000000000',
+        '',
+      ]
     });
+
+    // Execute cuts in batches
+    const tx = await owner.writeContract(request);
+    await publicClient.waitForTransactionReceipt({ hash: tx });
+    console.log(`Added ${facetName} to diamond`);
   }
 
-  await erc721.write.transferOwnership([diamond.address]);
-
+  console.log('Executing diamond init');
   const EMPTY_ADDRESS = '0x0000000000000000000000000000000000000000';
   const ONE_ADDRESS = '0x0000000000000000000000000000000000000001';
 
-  const diamondCut = await hre.viem.getContractAt("IDiamondCut", diamond.address);
   const initFunc = encodeFunctionData({
     abi: diamondInit.abi,
     functionName: "init",
@@ -223,7 +242,7 @@ async function main() {
     abi: diamondCut.abi,
     functionName: "diamondCut",
     args: [
-      cut,
+      [],
       diamondInit.address,
       initFunc
     ]
@@ -231,7 +250,7 @@ async function main() {
 
   const tx = await owner.writeContract(request);
   await publicClient.waitForTransactionReceipt({ hash: tx });
-
+  console.log('Executed diamond init');
 
   const infoContract = await hre.viem.getContractAt("InfoFacet", diamond.address);
   const lordsAddress = await infoContract.read.getLordsAddress();
@@ -265,5 +284,7 @@ async function main() {
 
   console.log('Done');
 }
+
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 main().catch(console.error);

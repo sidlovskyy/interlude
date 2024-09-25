@@ -49,6 +49,11 @@ const config: HardhatUserConfig = {
       url: 'http://localhost:8546',
       accounts: ['0x029a482f6f1b98b3a9f7379f983f53d9e19da35c69e8529836fd8170561d0526']
     },
+    blastTestnet: {
+      chainId: 168587773,
+      url: 'https://blast-sepolia.blockpi.network/v1/rpc/public',
+      accounts: ['0x029a482f6f1b98b3a9f7379f983f53d9e19da35c69e8529836fd8170561d0526']
+    },
   }
 };
 

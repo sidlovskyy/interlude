@@ -1,0 +1,30 @@
+.events {
+    width: 100%;
+}
+
+.event {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    border-bottom: yellow 1px solid;
+    font-size: 1rem;
+    padding: 1rem;
+    overflow: hidden;
+}
+
+.event-name {
+    min-width: 20rem;
+    text-align: left;
+}
+
+.event-args {
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+.event-arg {
+    text-align: left;
+    margin: 0.2rem;
+}
