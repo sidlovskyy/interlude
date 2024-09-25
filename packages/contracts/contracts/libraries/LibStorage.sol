@@ -7,21 +7,23 @@ import "./game/GameERC721.sol";
 
 struct GameStorage {
     mapping(uint256 => Types.Adventurer) adventurers;
+    mapping(uint256 => Types.Item[]) adventurerDroppedItems;
     mapping(uint256 => Types.AdventurerMetadata) adventurerMeta;
+    mapping(uint256 => address) adventurerMinter;
     mapping(uint256 => string) adventurerName;
     mapping(uint256 => string) adventurerObituary;
     mapping(uint256 => Types.Bag) bags;
-    address collectibleBeasts;
-    address dao;
+    address beastsAddress;
+    address daoAddress;
     address pgAddress;
     uint256 gameCount;
     uint64 genesisTimestamp;
     Types.Leaderboard leaderboard;
-    address lords;
+    address paymentToken;
     address ethAddress;
     uint128 costToPlay;
     uint64 terminalTimestamp;
-    address randomnessContractAddress;
+    address vrfProviderAddress;
     address oracleAddress;
     mapping(uint256 => uint128) playerVrfAllowance;
     IGameERC721 erc721;

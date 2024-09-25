@@ -30,7 +30,7 @@ library LibCommonActions {
         uint8 itemSpecials
     ) internal {
         // TODO: Implement oracle here
-//        address randomnessAddress = gs().randomnessContractAddress;
+//        address randomnessAddress = gs().vrfProviderAddress;
 //
 //
 //        // Request the randomness

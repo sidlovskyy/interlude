@@ -23,7 +23,7 @@ import {LibCommonActions} from "../libraries/LibCommonActions.sol";
 import {IGameErrors} from "../libraries/game/IGameErrors.sol";
 import {IGameEvents} from "../libraries/game/IGameEvents.sol";
 import {IGameERC721} from "../libraries/game/GameERC721.sol";
-import {GameConstants, Rewards, REWARD_DISTRIBUTION} from "../libraries/game/GameConstants.sol";
+import {GameConstants, REWARD_DISTRIBUTION} from "../libraries/game/GameConstants.sol";
 
 import {IGameFacet} from "./interfaces/IGameFacet.sol";
 
@@ -74,44 +74,39 @@ contract GameFacet is WithStorage, IGameFacet {
     // ------------ Internal Functions ---------- //
     // ------------------------------------------ //
 
-    function _lordsDispatcher() internal view returns (IERC20) {
-        return IERC20(gs().lords);
+    function _paymentTokenDispatcher() internal view returns (IERC20) {
+        return IERC20(gs().paymentToken);
     }
 
-    function _calculatePayout(uint256 bp, uint128 price) internal pure returns (uint256) {
-        return (bp * uint256(price)) / 1000;
+    function _calculatePayout(uint128 bp, uint128 price) internal pure returns (uint128) {
+        return (bp * price) / 1000;
     }
 
     /// Get Reward Distribution
     /// @notice Retrieves the reward distribution for the game and emits an event.
     /// @dev This function calculates the reward distribution based on the cost to play and the game count.
     /// @return Rewards The reward distribution for the game.
-    function _getRewardDistribution() internal view returns (Rewards memory) {
+    function _getRewardDistribution() internal view returns (Types.Rewards memory) {
         uint128 costToPlay = gs().costToPlay;
 
-        // Alternate contract reward between PG and Biblo for each game
-        // @dev this reduces total erc20 transfers per game
+        Types.Rewards memory rewards = Types.Rewards({
+            BIBLIO: _calculatePayout(REWARD_DISTRIBUTION.CREATOR_BP, costToPlay),
+            PG: 0,
+            CLIENT_PROVIDER: _calculatePayout(REWARD_DISTRIBUTION.CLIENT_PROVIDER_BP, costToPlay),
+            FIRST_PLACE: _calculatePayout(REWARD_DISTRIBUTION.FIRST_PLACE_BP, costToPlay),
+            SECOND_PLACE: _calculatePayout(REWARD_DISTRIBUTION.SECOND_PLACE_BP, costToPlay),
+            THIRD_PLACE: _calculatePayout(REWARD_DISTRIBUTION.THIRD_PLACE_BP, costToPlay)
+        });
+
+        // alternate contract rewards between pg and bibio
+        // @dev this is functional equivalent to splitting rewards but saves an erc20 transfer
         uint256 gameCount = gs().gameCount;
-        uint256 r = gameCount % 2;
-        if (r == 1) {
-            return Rewards({
-                BIBLIO: _calculatePayout(REWARD_DISTRIBUTION.CREATOR_BP, costToPlay),
-                PG: 0,
-                CLIENT_PROVIDER: _calculatePayout(REWARD_DISTRIBUTION.CLIENT_PROVIDER_BP, costToPlay),
-                FIRST_PLACE: _calculatePayout(REWARD_DISTRIBUTION.FIRST_PLACE_BP, costToPlay),
-                SECOND_PLACE: _calculatePayout(REWARD_DISTRIBUTION.SECOND_PLACE_BP, costToPlay),
-                THIRD_PLACE: _calculatePayout(REWARD_DISTRIBUTION.THIRD_PLACE_BP, costToPlay)
-            });
-        } else {
-            return Rewards({
-                BIBLIO: 0,
-                PG: _calculatePayout(REWARD_DISTRIBUTION.CREATOR_BP, costToPlay),
-                CLIENT_PROVIDER: _calculatePayout(REWARD_DISTRIBUTION.CLIENT_PROVIDER_BP, costToPlay),
-                FIRST_PLACE: _calculatePayout(REWARD_DISTRIBUTION.FIRST_PLACE_BP, costToPlay),
-                SECOND_PLACE: _calculatePayout(REWARD_DISTRIBUTION.SECOND_PLACE_BP, costToPlay),
-                THIRD_PLACE: _calculatePayout(REWARD_DISTRIBUTION.THIRD_PLACE_BP, costToPlay)
-            });
+        if (gameCount % 2 == 1) {
+            rewards.PG = rewards.BIBLIO;
+            rewards.BIBLIO = 0;
         }
+
+        return rewards;
     }
 
     /// Pay for VRF
@@ -130,64 +125,54 @@ contract GameFacet is WithStorage, IGameFacet {
     /// @dev This function is called when the payment is processed and the rewards are distributed.
     /// @param clientAddress A ContractAddress representing the address of the client.
     function _processPaymentAndDistributeRewards(address clientAddress) internal {
-        Rewards memory rewards = _getRewardDistribution();
-
         address caller = msg.sender;
-        address daoAddress = gs().dao;
-        address pgAddress = gs().pgAddress;
-        address firstPlaceAddress = LibGameUtils._getOwner(gs().leaderboard.first.adventurerId);
-        address secondPlaceAddress = LibGameUtils._getOwner(gs().leaderboard.second.adventurerId);
-        address thirdPlaceAddress = LibGameUtils._getOwner(gs().leaderboard.third.adventurerId);
+        Types.Leaderboard storage leaderboard = gs().leaderboard;
 
-        // wait until we have three decent scores before rewarding top scores
-        // this removes incentive to quickly play and die with bots
-        if (gs().leaderboard.third.xp < GameConstants.MINIMUM_SCORE_FOR_PAYOUTS) {
-            // pay out to the top scores on the game previous contract
-            firstPlaceAddress = gs().pgAddress;
-            secondPlaceAddress = gs().dao;
-            thirdPlaceAddress = gs().dao;
-            gs().leaderboard.first.adventurerId = 0;
-            gs().leaderboard.second.adventurerId = 0;
-            gs().leaderboard.third.adventurerId = 0;
-        }
-
-        if (rewards.BIBLIO != 0) {
-            _lordsDispatcher().safeTransferFrom(caller, daoAddress, rewards.BIBLIO);
+        // if the third place score is less than the minimum score for payouts
+        if (leaderboard.third.xp < GameConstants.MINIMUM_SCORE_FOR_PAYOUTS) {
+            // send tokens to PG address
+            // @dev this is expected to be a trivial amount and exists to remove incentive to play and die fast
+            _paymentTokenDispatcher().safeTransferFrom(caller, gs().pgAddress, gs().costToPlay);
         } else {
-            _lordsDispatcher().safeTransferFrom(caller, pgAddress, rewards.PG);
+            // if payouts are active, calculate rewards
+            Types.Rewards memory rewards = _getRewardDistribution();
+
+            address firstPlaceAddress = LibGameUtils._getOwner(gs().leaderboard.first.adventurerId);
+            address secondPlaceAddress = LibGameUtils._getOwner(gs().leaderboard.second.adventurerId);
+            address thirdPlaceAddress = LibGameUtils._getOwner(gs().leaderboard.third.adventurerId);
+
+            // if client provider is not zero, transfer rewards
+            if (rewards.CLIENT_PROVIDER != 0) {
+                _paymentTokenDispatcher().safeTransferFrom(caller, clientAddress, rewards.CLIENT_PROVIDER);
+            }
+
+            if (rewards.BIBLIO != 0) {
+                _paymentTokenDispatcher().safeTransferFrom(caller, gs().daoAddress, rewards.BIBLIO);
+            }
+
+            // if pg is not zero, transfer rewards
+            if (rewards.PG != 0) {
+                _paymentTokenDispatcher().safeTransferFrom(caller, gs().pgAddress, rewards.PG);
+            }
+
+            // if first place is not zero, transfer rewards
+            if (rewards.FIRST_PLACE != 0) {
+                _paymentTokenDispatcher().safeTransferFrom(caller, firstPlaceAddress, rewards.FIRST_PLACE);
+            }
+
+            // if second place is not zero, transfer rewards
+            if (rewards.SECOND_PLACE != 0) {
+                _paymentTokenDispatcher().safeTransferFrom(caller, secondPlaceAddress, rewards.SECOND_PLACE);
+            }
+
+            // if third place is not zero, transfer rewards
+            if (rewards.THIRD_PLACE != 0) {
+                _paymentTokenDispatcher().safeTransferFrom(caller, thirdPlaceAddress, rewards.THIRD_PLACE);
+            }
+
+            // emit event
+            LibGameEvents._eventRewardDistribution(rewards, leaderboard, clientAddress);
         }
-
-        _lordsDispatcher().safeTransferFrom(caller, clientAddress, rewards.CLIENT_PROVIDER);
-        _lordsDispatcher().safeTransferFrom(caller, firstPlaceAddress, rewards.FIRST_PLACE);
-        _lordsDispatcher().safeTransferFrom(caller, secondPlaceAddress, rewards.SECOND_PLACE);
-        _lordsDispatcher().safeTransferFrom(caller, thirdPlaceAddress, rewards.THIRD_PLACE);
-
-        LibGameEvents._eventRewardDistribution(
-            IGameEvents.PlayerReward({
-                adventurerId: gs().leaderboard.first.adventurerId,
-                rank: 1,
-                amount: rewards.FIRST_PLACE,
-                playerAddress: firstPlaceAddress
-            }),
-            IGameEvents.PlayerReward({
-                adventurerId: gs().leaderboard.second.adventurerId,
-                rank: 2,
-                amount: rewards.SECOND_PLACE,
-                playerAddress: secondPlaceAddress
-            }),
-            IGameEvents.PlayerReward({
-                adventurerId: gs().leaderboard.third.adventurerId,
-                rank: 3,
-                amount: rewards.THIRD_PLACE,
-                playerAddress: thirdPlaceAddress
-            }),
-            IGameEvents.ClientReward({
-                amount: rewards.CLIENT_PROVIDER,
-                clientAddress: clientAddress
-            }),
-            rewards.BIBLIO,
-            rewards.PG
-        );
     }
 
     /// Start Game
@@ -228,6 +213,10 @@ contract GameFacet is WithStorage, IGameFacet {
         // increment the adventurer id counter
         gs().gameCount = adventurerId;
 
+        // store the original minter of the adventurer
+        gs().adventurerMinter[adventurerId] = msg.sender;
+
+        // mint erc721 token to wrap the game
         gs().erc721.mint(msg.sender, adventurerId);
 
         // emit events

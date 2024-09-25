@@ -22,16 +22,23 @@ library LootLib {
     function getSpecialsSeed(uint8 itemId, uint16 entropy) internal pure returns (uint16) {
         uint16 itemEntropy;
 
-        // Safe addition or subtraction based on overflow check
-        if (entropy + itemId >= entropy) {
+        unchecked {
             itemEntropy = entropy + itemId;
-        } else {
-            itemEntropy = entropy - itemId;
+            // if adding the item_id to entropy overflows
+            if (itemEntropy < entropy) {
+                // we subtract to provide item specific entropy
+                itemEntropy = entropy - itemId;
+            }
         }
 
+        // scope rnd between 0 and NUM_ITEMS-1
         uint16 rnd = itemEntropy % LootSettings.NUM_ITEMS;
-        uint8 slotLength = getSlotLength(getSlot(itemId));
+        // get the item index
         uint8 itemIndex = getItemIndex(itemId);
+        // get the slot length
+        uint8 slotLength = getSlotLength(getSlot(itemId));
+
+        // return the item specific entropy
         return rnd * slotLength + itemIndex;
     }
 
@@ -82,10 +89,10 @@ library LootLib {
         } else {
             return
                 Types.SpecialPowers(
-                    getSuffix(id, seed),
-                    getPrefix1(id, seed),
-                    getPrefix2(id, seed)
-                );
+                getSuffix(id, seed),
+                getPrefix1(id, seed),
+                getPrefix2(id, seed)
+            );
         }
     }
 
@@ -480,8 +487,8 @@ library LootLib {
     // @return True if the item is a starting weapon.
     function isStartingWeapon(uint8 id) public pure returns (bool) {
         return (id == ItemId.Wand ||
-            id == ItemId.Book ||
-            id == ItemId.Club ||
+        id == ItemId.Book ||
+        id == ItemId.Club ||
             id == ItemId.ShortSword);
     }
 }

@@ -248,7 +248,7 @@ library LibItemsActions {
                 if (!adventurer.awaitingItemSpecials) {
                     adventurer.awaitingItemSpecials = true;
 
-                    LibGameEvents._eventRequestedItemSpecialsSeed(adventurerId, gs().randomnessContractAddress);
+                    LibGameEvents._eventRequestedItemSpecialsSeed(adventurerId, gs().vrfProviderAddress);
 
                     if (LibGameUtils._networkSupportsVRF()) {
                         LibCommonActions._requestRandomness(uint64(adventurerId), adventurerId, 1);

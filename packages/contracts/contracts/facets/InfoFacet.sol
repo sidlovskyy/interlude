@@ -9,11 +9,11 @@ import {IInfoFacet} from "./interfaces/IInfoFacet.sol";
 
 contract InfoFacet is WithStorage, IInfoFacet {
     function getDaoAddress() external override view returns (address) {
-        return gs().dao;
+        return gs().daoAddress;
     }
 
     function getLordsAddress() external override view returns (address) {
-        return gs().lords;
+        return gs().paymentToken;
     }
 
     function getPgAddress() external override view returns (address) {

@@ -19,21 +19,47 @@ library LibGameEvents {
     }
 
     function _eventRewardDistribution(
-        IGameEvents.PlayerReward memory firstPlace,
-        IGameEvents.PlayerReward memory secondPlace,
-        IGameEvents.PlayerReward memory thirdPlace,
-        IGameEvents.ClientReward memory client,
-        uint256 dao,
-        uint256 pg
+        Types.Rewards memory rewards,
+        Types.Leaderboard storage leaderboard,
+        address clientAddress
     ) internal {
-        emit IGameEvents.RewardDistribution(firstPlace, secondPlace, thirdPlace, client, dao, pg);
+        address firstPlaceAddress = LibGameUtils._getOwner(gs().leaderboard.first.adventurerId);
+        address secondPlaceAddress = LibGameUtils._getOwner(gs().leaderboard.second.adventurerId);
+        address thirdPlaceAddress = LibGameUtils._getOwner(gs().leaderboard.third.adventurerId);
+
+        emit IGameEvents.RewardDistribution(
+            IGameEvents.PlayerReward({
+                adventurerId: gs().leaderboard.first.adventurerId,
+                rank: 1,
+                amount: rewards.FIRST_PLACE,
+                playerAddress: firstPlaceAddress
+            }),
+            IGameEvents.PlayerReward({
+                adventurerId: gs().leaderboard.second.adventurerId,
+                rank: 2,
+                amount: rewards.SECOND_PLACE,
+                playerAddress: secondPlaceAddress
+            }),
+            IGameEvents.PlayerReward({
+                adventurerId: gs().leaderboard.third.adventurerId,
+                rank: 3,
+                amount: rewards.THIRD_PLACE,
+                playerAddress: thirdPlaceAddress
+            }),
+            IGameEvents.ClientReward({
+                amount: rewards.CLIENT_PROVIDER,
+                clientAddress: clientAddress
+            }),
+            rewards.BIBLIO,
+            rewards.PG
+        );
     }
 
     function _eventRequestedLevelSeed(
         uint256 adventurerId,
         uint64 seed
     ) internal {
-        emit IGameEvents.RequestedLevelSeed(adventurerId, gs().randomnessContractAddress, seed);
+        emit IGameEvents.RequestedLevelSeed(adventurerId, gs().vrfProviderAddress, seed);
     }
 
     function _eventReceivedLevelSeed(

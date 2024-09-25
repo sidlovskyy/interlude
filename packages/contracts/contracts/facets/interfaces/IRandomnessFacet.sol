@@ -17,5 +17,5 @@ interface IRandomnessFacet {
 
     function getRandomnessAddress() external view returns (address);
 
-    function getPlayerVrfAllowance(uint256 adventurerId) external view returns (uint128);
+    function getAdventurerVrfAllowance(uint256 adventurerId) external view returns (uint128);
 }

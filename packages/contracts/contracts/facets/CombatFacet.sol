@@ -427,18 +427,18 @@ contract CombatFacet is WithStorage, ICombatFacet {
     /// @param toAddress A ContractAddress representing the address to mint the beast to.
     function _mintBeast(Types.Beast memory beast, address toAddress) internal {
         // TODO: Implement this (minting of beasts)
-//        ILeetLoot collectibleBeastsContract = ILeetLoot(gs().collectibleBeasts);
+//        ILeetLoot beastsAddressContract = ILeetLoot(gs().beastsAddress);
 //
-//        bool isBeastMinted = collectibleBeastsContract.isMinted(
+//        bool isBeastMinted = beastsAddressContract.isMinted(
 //            beast.id,
 //            beast.combatSpec.specials.special2,
 //            beast.combatSpec.specials.special3
 //        );
 //
-//        address beastsMinter = collectibleBeastsContract.getMinter();
+//        address beastsMinter = beastsAddressContract.getMinter();
 //
 //        if (!isBeastMinted && beastsMinter == address(this)) {
-//            collectibleBeastsContract.mint(
+//            beastsAddressContract.mint(
 //                toAddress,
 //                beast.id,
 //                beast.combatSpec.specials.special2,

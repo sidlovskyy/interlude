@@ -203,4 +203,13 @@ library Types {
         Health,
         Loot
     }
+
+    struct Rewards {
+        uint128 BIBLIO;
+        uint128 PG;
+        uint128 CLIENT_PROVIDER;
+        uint128 FIRST_PLACE;
+        uint128 SECOND_PLACE;
+        uint128 THIRD_PLACE;
+    }
 }

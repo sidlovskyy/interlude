@@ -49,6 +49,6 @@ To execute tests run: `forge test --gas-report -vv --ffi`.
 
 Projects is based on:
 
-https://github.com/Provable-Games/loot-survivor/commit/06ffc9168d089f0368adbacaf237a3f9ac3e24f9
+https://github.com/Provable-Games/loot-survivor/commit/3d1027ccf437a6d822e77f7ce2e6dc7c44a5b52c
 
-commit.
+commit (some functionality is skipped).

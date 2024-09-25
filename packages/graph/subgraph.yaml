@@ -8,7 +8,7 @@ dataSources:
     name: InterludeSurvivor
     network: local
     source:
-      address: "0xc232f41f30b4e783db25881f6ec7b94fa1d26f43"
+      address: "0x202a6cf154c48cc1a89beb49e7b9c38d9557e0de"
       abi: InterludeSurvivor
       startBlock: 0
     mapping:
@@ -25,7 +25,7 @@ dataSources:
         - name: InterludeSurvivor
           file: ./abis/InterludeSurvivor.json
       eventHandlers:
-        - event: RewardDistribution((uint256,uint8,uint256,address),(uint256,uint8,uint256,address),(uint256,uint8,uint256,address),(uint256,address),uint256,uint256)
+        - event: RewardDistribution((uint256,uint8,uint128,address),(uint256,uint8,uint128,address),(uint256,uint8,uint128,address),(uint128,address),uint128,uint128)
           handler: handleRewardDistribution
         - event: RequestedLevelSeed(uint256,address,uint64)
           handler: handleRequestedLevelSeed
