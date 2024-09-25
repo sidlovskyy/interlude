@@ -160,30 +160,48 @@ contract ItemsFacet is WithStorage, IItemsFacet {
         Types.Bag memory bag,
         uint256 adventurerId,
         uint8[] memory items
-    ) internal view {
+    ) internal {
         // for each item
         for (uint256 index = 0; index < items.length; index++) {
-            // get and drop item
+            // init a blank item to use for dropped item storage
+            Types.Item memory item = ItemLib.newItem(0);
+
+            // get item id
             uint8 itemId = items[index];
 
+            // if item is equipped
             if (adventurer.equipment.isEquipped(itemId)) {
-                Types.Item memory item = adventurer.equipment.getItem(itemId);
+                // get it from adventurer equipment
+                item = adventurer.equipment.getItem(itemId);
 
-                // if the item was providing a stat boosts, remove it
+                // if the item was providing a stat boosts
                 if (item.getGreatness() >= LootSettings.SUFFIX_UNLOCK_GREATNESS) {
+                    // remove it
                     LibGameUtils._removeItemStatBoost(adventurer, adventurerId, item);
                 }
 
+                // drop the item
                 adventurer.equipment.drop(itemId);
+
+                // set adventurer to mutated
                 adventurer.mutated = true;
             } else {
+                // if item is not equipped, it must be in the bag
+                // but we double check and panic just in case
                 (bool itemInBag,) = bag.contains(itemId);
                 if (itemInBag) {
+                    // get item from the bag
+                    item = bag.getItem(itemId);
+
+                    // remove item from the bag (sets mutated to true)
                     bag.removeItem(itemId);
                 } else {
                     revert IGameErrors.ItemNotOwnedByAdventurerError();
                 }
             }
+
+            // add item to our adventurer dropped item storage
+            gs().adventurerDroppedItems[adventurerId].push(item);
         }
     }
 }

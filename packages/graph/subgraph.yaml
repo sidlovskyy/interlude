@@ -25,7 +25,7 @@ dataSources:
         - name: InterludeSurvivor
           file: ./abis/InterludeSurvivor.json
       eventHandlers:
-        - event: RewardDistribution((uint256,uint8,uint256,address),(uint256,uint8,uint256,address),(uint256,uint8,uint256,address),(uint256,address),uint256,uint256)
+        - event: RewardDistribution((uint256,uint8,uint128,address),(uint256,uint8,uint128,address),(uint256,uint8,uint128,address),(uint128,address),uint128,uint128)
           handler: handleRewardDistribution
         - event: RequestedLevelSeed(uint256,address,uint64)
           handler: handleRequestedLevelSeed

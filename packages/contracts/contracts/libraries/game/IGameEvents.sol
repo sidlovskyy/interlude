@@ -54,12 +54,12 @@ interface IGameEvents {
     struct PlayerReward {
         uint256 adventurerId;
         uint8 rank;
-        uint256 amount;
+        uint128 amount;
         address playerAddress;
     }
 
     struct ClientReward {
-        uint256 amount;
+        uint128 amount;
         address clientAddress;
     }
 
@@ -176,8 +176,8 @@ interface IGameEvents {
         PlayerReward secondPlace,
         PlayerReward thirdPlace,
         ClientReward client,
-        uint256 dao,
-        uint256 pg
+        uint128 dao,
+        uint128 pg
     );
 
     event PriceChangeEvent(

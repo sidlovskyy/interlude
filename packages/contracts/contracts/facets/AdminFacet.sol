@@ -25,7 +25,7 @@ contract AdminFacet is WithStorage, IAdminFacet {
         // target price is the target price in cents * 10^8 because pragma uses 8 decimals for LORDS price
         uint256 targetPrice = GameConstants.TARGET_PRICE_USD_CENTS * 1e8;
 
-        // new price is the target price (in cents) divided by the current lords price (in cents)
+        // new price is the target price (in cents) divided by the current paymentToken price (in cents)
         uint128 newPrice = uint128((targetPrice / (lordsPrice * 100)) * 1e18);
 
         gs().costToPlay = newPrice;

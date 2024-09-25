@@ -134,7 +134,7 @@ library BeastId {
     uint8 internal constant Troll = 71; // A creature from Norse mythology and Scandinavian folklore
     uint8 internal constant Bigfoot = 72; // A hairy, upright-walking, ape-like creature that dwells in the wilderness
     uint8 internal constant Ogre = 73; // Large, hideous monster beings featured in mythology and fairy tales
-    uint8 internal constant Orc = 74; // Corrupted humanoid creatures with foul appearances, known for their cruelty and viciousness, serving as minions of dark lords, skilled in combat, and dwelling in gloomy places.
+    uint8 internal constant Orc = 74; // Corrupted humanoid creatures with foul appearances, known for their cruelty and viciousness, serving as minions of dark paymentToken, skilled in combat, and dwelling in gloomy places.
     uint8 internal constant Skeleton = 75; // A mythical creature portrayed in Classical times with the head and tail of a bull and the body of a man
 
     // If you add beasts, make sure to update MAX_ID below

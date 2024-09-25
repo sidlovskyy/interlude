@@ -11,8 +11,8 @@ library CombatLib {
 
     /// @notice Calculates the damage dealt to a defender based on various combat specifications and statistics
     /// @dev This function computes elemental adjusted damage, strength bonus, critical hit bonus, and weapon special bonus to find out the total damage.
-    /// @param weapon The weapon Types.CombatSpec of the attacker
-    /// @param armor The armor Types.CombatSpec of the defender
+    /// @param weapon The weapon CombatSpec of the attacker
+    /// @param armor The armor CombatSpec of the defender
     /// @param minimumDamage The minimum damage the attacker can inflict
     /// @param attackerStrength The strength statistic of the attacker
     /// @param defenderStrength The strength statistic of the defender (Note: unused in this function, can potentially be removed if not needed elsewhere)
@@ -32,7 +32,7 @@ library CombatLib {
         uint16 baseAttack = getAttackHp(weapon);
         uint16 baseArmor = getArmorHp(armor);
 
-        // get damage adjusted for elemental
+        // adjust base damage for elemental effectiveness
         uint16 elementalAdjustedDamage = getElementalAdjustedDamage(
             baseAttack,
             weapon.itemType,
@@ -45,15 +45,14 @@ library CombatLib {
             attackerStrength
         );
 
-        // get critical hit bonus using strength adjusted elemental damage
+        // get critical hit bonus using elemental adjusted damage
         uint16 criticalHitBonus = getCriticalHitBonus(
             elementalAdjustedDamage,
             criticalHitChance,
             criticalHitRnd
         );
 
-        // get weapon special damage bonus using strength adjusted elemental damage
-        // @dev this is a name prefix match for Loot Survivor
+        // get weapon special bonus using elemental adjusted damage
         uint16 weaponSpecialBonus = getWeaponSpecialBonus(
             elementalAdjustedDamage,
             weapon.specials,

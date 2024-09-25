@@ -184,8 +184,11 @@ library LibAdventurerActions {
             playerRank = 3;
         }
 
-        // store rank at death so this can be used for future onchain fun
-        _recordAdventurerRankAtDeath(adventurerId, playerRank);
+        // if player xp is higher than minimum score for payouts
+        if (adventurer.xp >= GameConstants.MINIMUM_SCORE_FOR_PAYOUTS) {
+            // record rank at death for onchain fun
+            _recordAdventurerRankAtDeath(adventurerId, playerRank);
+        }
 
         // emit new high score event
         LibGameEvents._eventNewHighScore(adventurerId, adventurer, playerRank);

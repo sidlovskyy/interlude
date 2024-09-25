@@ -27,7 +27,7 @@ contract RandomnessFacet is WithStorage, IRandomnessFacet {
     ) external override {
         // TODO: Review this oracle method. It should be rewritten
         // verify caller is the vrf contract
-        if (msg.sender != gs().randomnessContractAddress) revert IGameErrors.CallerIsNotVRFContractError();
+        if (msg.sender != gs().vrfProviderAddress) revert IGameErrors.CallerIsNotVRFContractError();
 
         // Verify requestor on mainnet
         // TODO: Figure out how to make this work for test with mock randomness contract
@@ -82,10 +82,10 @@ contract RandomnessFacet is WithStorage, IRandomnessFacet {
     }
 
     function getRandomnessAddress() external override view returns (address) {
-        return gs().randomnessContractAddress;
+        return gs().vrfProviderAddress;
     }
 
-    function getPlayerVrfAllowance(uint256 adventurerId) external override view returns (uint128) {
+    function getAdventurerVrfAllowance(uint256 adventurerId) external override view returns (uint128) {
         return gs().playerVrfAllowance[adventurerId];
     }
 }

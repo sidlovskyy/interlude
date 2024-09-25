@@ -23,13 +23,13 @@ contract DiamondInit is WithStorage {
     using SafeERC20 for IERC20;
 
     struct InitArgs {
-        address lords;
+        address paymentToken;
         address ethAddress;
-        address dao;
+        address daoAddress;
         address pgAddress;
-        address collectibleBeasts;
+        address beastsAddress;
         uint64 terminalTimestamp;
-        address randomnessContractAddress;
+        address vrfProviderAddress;
         uint8 randomnessRotationInterval;
         address oracleAddress;
         address renderContract;
@@ -38,13 +38,13 @@ contract DiamondInit is WithStorage {
 
     // Initializer
     // @notice Initializes the contract
-    // @param lords The address of the LORDS contract
+    // @param paymentToken The address of the LORDS contract
     // @param ethAddress The address of the ETH contract
-    // @param dao The address of the DAO contract
+    // @param daoAddress The address of the DAO contract
     // @param pgAddress The address of the PG contract
-    // @param collectibleBeasts The address of the collectible beasts contract
+    // @param beastsAddress The address of the collectible beasts contract
     // @param terminalTimestamp The timestamp at which the game is terminal
-    // @param randomnessContractAddress The address of the randomness contract
+    // @param vrfProviderAddress The address of the randomness contract
     // @param randomnessRotationInterval The interval at which the randomness contract rotates
     // @param oracleAddress The address of the price oracle contract
     // @param previousFirstPlace The address of the previous first place
@@ -59,13 +59,13 @@ contract DiamondInit is WithStorage {
         ds.supportedInterfaces[type(IERC173).interfaceId] = true;
 
         // init storage
-        gs().lords = initArgs.lords;
+        gs().paymentToken = initArgs.paymentToken;
         gs().ethAddress = initArgs.ethAddress;
-        gs().dao = initArgs.dao;
+        gs().daoAddress = initArgs.daoAddress;
         gs().pgAddress = initArgs.pgAddress;
-        gs().collectibleBeasts = initArgs.collectibleBeasts;
+        gs().beastsAddress = initArgs.beastsAddress;
         gs().terminalTimestamp = initArgs.terminalTimestamp;
-        gs().randomnessContractAddress = initArgs.randomnessContractAddress;
+        gs().vrfProviderAddress = initArgs.vrfProviderAddress;
         gs().oracleAddress = initArgs.oracleAddress;
 
         // TODO: Setting offchain uri here for later use, however it is not used in the current implementation
@@ -86,7 +86,7 @@ contract DiamondInit is WithStorage {
         // give VRF provider approval for all ETH in the contract since the only
         // reason ETH will be in the contract is to cover VRF costs
         if (LibGameUtils._networkSupportsVRF()) {
-            IERC20(gs().ethAddress).approve(gs().randomnessContractAddress, type(uint256).max);
+            IERC20(gs().ethAddress).approve(gs().vrfProviderAddress, type(uint256).max);
         }
     }
 }
