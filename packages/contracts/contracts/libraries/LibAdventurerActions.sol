@@ -185,7 +185,7 @@ library LibAdventurerActions {
         }
 
         // if player xp is higher than minimum score for payouts
-        if (adventurer.xp >= GameConstants.MINIMUM_SCORE_FOR_PAYOUTS) {
+        if (adventurer.xp >= GameConstants.MINIMUM_SCORE_FOR_DEATH_RANK) {
             // record rank at death for onchain fun
             _recordAdventurerRankAtDeath(adventurerId, playerRank);
         }

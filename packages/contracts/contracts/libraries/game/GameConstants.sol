@@ -7,7 +7,8 @@ library GameConstants {
     uint256 internal constant MAINNET_CHAIN_ID = 0x534e5f4d41494e00000000000000000000000000000000000000000000000000;
     uint256 internal constant SEPOLIA_CHAIN_ID = 0x534e5f5345504f4c494100000000000000000000000000000000000000000000;
     uint256 internal constant KATANA_CHAIN_ID = 0x4b4154414e410000000000000000000000000000000000000000000000000000;
-    uint16 internal constant MINIMUM_SCORE_FOR_PAYOUTS = 100;
+    uint16 internal constant MINIMUM_SCORE_FOR_PAYOUTS = 64;
+    uint16 internal constant MINIMUM_SCORE_FOR_DEATH_RANK = 100;
     uint32 internal constant SECONDS_IN_DAY = 86400; // 24 hours * 60 minutes * 60 seconds
     uint16 internal constant TARGET_PRICE_USD_CENTS = 300; // $3.00
     uint32 internal constant VRF_COST_PER_GAME = 100000000; // $1.00 with 8 decimals
@@ -17,7 +18,7 @@ library GameConstants {
     uint8 internal constant PRAGMA_PUBLISH_DELAY = 0;
     uint8 internal constant PRAGMA_NUM_WORDS = 1;
     uint8 internal constant GAME_EXPIRY_DAYS = 10;
-    uint8 internal constant OBITUARY_EXPIRY_DAYS = 10;
+    uint8 internal constant OBITUARY_EXPIRY_DAYS = 1;
     uint64 internal constant MAX_U64 = 0xffffffffffffffff;
     uint16 internal constant STARTER_BEAST_ATTACK_DAMAGE = 10;
 }

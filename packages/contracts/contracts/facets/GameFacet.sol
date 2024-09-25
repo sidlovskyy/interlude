@@ -74,7 +74,7 @@ contract GameFacet is WithStorage, IGameFacet {
     // ------------ Internal Functions ---------- //
     // ------------------------------------------ //
 
-    function _lordsDispatcher() internal view returns (IERC20) {
+    function _paymentTokenDispatcher() internal view returns (IERC20) {
         return IERC20(gs().paymentToken);
     }
 
@@ -130,8 +130,9 @@ contract GameFacet is WithStorage, IGameFacet {
 
         // if the third place score is less than the minimum score for payouts
         if (leaderboard.third.xp < GameConstants.MINIMUM_SCORE_FOR_PAYOUTS) {
-            // burn the payment
-            _lordsDispatcher().safeTransferFrom(caller, address(0), gs().costToPlay);
+            // send tokens to PG address
+            // @dev this is expected to be a trivial amount and exists to remove incentive to play and die fast
+            _paymentTokenDispatcher().safeTransferFrom(caller, gs().pgAddress, gs().costToPlay);
         } else {
             // if payouts are active, calculate rewards
             Types.Rewards memory rewards = _getRewardDistribution();
@@ -142,31 +143,31 @@ contract GameFacet is WithStorage, IGameFacet {
 
             // if client provider is not zero, transfer rewards
             if (rewards.CLIENT_PROVIDER != 0) {
-                _lordsDispatcher().safeTransferFrom(caller, clientAddress, rewards.CLIENT_PROVIDER);
+                _paymentTokenDispatcher().safeTransferFrom(caller, clientAddress, rewards.CLIENT_PROVIDER);
             }
 
             if (rewards.BIBLIO != 0) {
-                _lordsDispatcher().safeTransferFrom(caller, gs().daoAddress, rewards.BIBLIO);
+                _paymentTokenDispatcher().safeTransferFrom(caller, gs().daoAddress, rewards.BIBLIO);
             }
 
             // if pg is not zero, transfer rewards
             if (rewards.PG != 0) {
-                _lordsDispatcher().safeTransferFrom(caller, gs().pgAddress, rewards.PG);
+                _paymentTokenDispatcher().safeTransferFrom(caller, gs().pgAddress, rewards.PG);
             }
 
             // if first place is not zero, transfer rewards
             if (rewards.FIRST_PLACE != 0) {
-                _lordsDispatcher().safeTransferFrom(caller, firstPlaceAddress, rewards.FIRST_PLACE);
+                _paymentTokenDispatcher().safeTransferFrom(caller, firstPlaceAddress, rewards.FIRST_PLACE);
             }
 
             // if second place is not zero, transfer rewards
             if (rewards.SECOND_PLACE != 0) {
-                _lordsDispatcher().safeTransferFrom(caller, secondPlaceAddress, rewards.SECOND_PLACE);
+                _paymentTokenDispatcher().safeTransferFrom(caller, secondPlaceAddress, rewards.SECOND_PLACE);
             }
 
             // if third place is not zero, transfer rewards
             if (rewards.THIRD_PLACE != 0) {
-                _lordsDispatcher().safeTransferFrom(caller, thirdPlaceAddress, rewards.THIRD_PLACE);
+                _paymentTokenDispatcher().safeTransferFrom(caller, thirdPlaceAddress, rewards.THIRD_PLACE);
             }
 
             // emit event
