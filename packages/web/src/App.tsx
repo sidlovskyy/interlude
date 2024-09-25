@@ -3,13 +3,12 @@ import { ethers } from 'ethers';
 
 import './App.css';
 
-import abi from './abi/interlude-diamond.json';
-
 import { Adventurer, decodeAdventurer, formatArgs } from './utils';
 import Header from './components/header/Header';
 import AdventurerInfo from './components/adventurer/AdventurerInfo';
 import GameManager from './components/game/GameManager';
 import Events from './components/events/Events';
+import { GameContract } from './contract';
 
 function App() {
   const [connected, setConnected] = useState(false);
@@ -18,7 +17,7 @@ function App() {
   const [adventurerId, setAdventurerId] = useState<bigint | null>(null);
   const [adventurer, setAdventurer] = useState<Adventurer | null>(null);
   const [block, setBlock] = useState<number | null>(null);
-  const [diamond, setDiamond] = useState<ethers.Contract | null>(null);
+  const [contract, setContract] = useState<GameContract | null>(null);
   const [balance, setBalance] = useState<bigint | null>(null);
   const [numberOfGames, setNumberOfGames] = useState<bigint | null>(null);
   const [events, setEvents] = useState<any[]>([]);
@@ -28,9 +27,8 @@ function App() {
       setProvider(provider);
       setSigner(signer);
 
-      console.log(`Diamond address: ${process.env.REACT_APP_INTERLUDE_DIAMOND_ADDRESS}`);
-      const contract = new ethers.Contract(process.env.REACT_APP_INTERLUDE_DIAMOND_ADDRESS, abi, signer);
-      setDiamond(contract);
+      const contract = new GameContract(process.env.REACT_APP_INTERLUDE_DIAMOND_ADDRESS, signer);
+      setContract(contract);
       setBlock(await provider.getBlockNumber());
 
       const balance = await provider.getBalance(signer.address);
@@ -39,16 +37,13 @@ function App() {
       const lastAdventurerId = await contract.getGameCount();
       setNumberOfGames(lastAdventurerId);
       setAdventurerId(lastAdventurerId);
-      setAdventurer(decodeAdventurer(await contract.getAdventurer(lastAdventurerId)));
+      setAdventurer(await contract.getAdventurer(lastAdventurerId));
 
-      const pastEvents = await contract.queryFilter("*", 0, 'latest');
-      setEvents(pastEvents.reverse().slice(0, 10).map((event: any) => ({
-        name: event.eventName,
-        args: formatArgs(event.args)
-      })));
+      const pastEvents = await contract.getPastEvents();
+      setEvents(pastEvents.reverse().slice(0, 10));
 
       // Listen to all events
-      await contract.on("*", (event) => {
+      await contract.onEvent((event) => {
         console.log(`Event: ${event.eventName}`, event);
         setEvents((prevEvents) => [{
           name: event.eventName,
@@ -63,53 +58,44 @@ function App() {
   }
 
   const createNewGame = async () => {
-    if (!diamond || !signer) {
+    if (!contract || !signer) {
       return;
     }
 
     try {
-      console.log(`Creating new game for ${signer.address}`);
-      const tx = await diamond.newGame(signer.address, 16, "Player Two", true);
+      await contract.newGame(signer.address, 16, "Player Two", true);
 
-      console.log(`Transaction: ${tx.hash}`);
-      await tx.wait();
-
-      const lastAdventurerId = await diamond.getGameCount();
+      const lastAdventurerId = await contract.getGameCount();
       setNumberOfGames(lastAdventurerId);
       setAdventurerId(lastAdventurerId);
 
-      setAdventurer(decodeAdventurer(await diamond.getAdventurer(lastAdventurerId)));
+      setAdventurer(await contract.getAdventurer(lastAdventurerId));
     } catch (error) {
       console.error("User denied account access or error occurred", error);
     }
   };
 
   const attack = async () => {
-    if (!diamond || !signer) {
+    if (!adventurerId || !contract || !signer) {
       return;
     }
 
     try {
-      console.log(`Attacking ${adventurerId}`);
-      const tx = await diamond.attack(adventurerId, true);
+      await contract.attack(adventurerId, true);
 
-      console.log(`Transaction: ${tx.hash}`);
-      await tx.wait();
-
-      setAdventurer(decodeAdventurer(await diamond.getAdventurer(adventurerId)));
+      setAdventurer(await contract.getAdventurer(adventurerId));
     } catch (error) {
       console.error("Attack error occurred", error);
     }
   };
 
   const upgrade = async () => {
-    if (!diamond || !signer) {
+    if (!adventurerId || !contract || !signer) {
       return;
     }
 
     try {
-      console.log(`Upgrading ${adventurerId}`);
-      const tx = await diamond.upgrade(adventurerId, 0, {
+      await contract.upgrade(adventurerId, 0, {
         strength: 0,
         dexterity: 0,
         vitality: 0,
@@ -119,40 +105,33 @@ function App() {
         luck: 0
       }, []);
 
-      console.log(`Transaction: ${tx.hash}`);
-      await tx.wait();
-
-      setAdventurer(decodeAdventurer(await diamond.getAdventurer(adventurerId)));
+      setAdventurer(await contract.getAdventurer(adventurerId));
     } catch (error) {
       console.error("Upgrade error occurred", error);
     }
   };
 
   const explore = async () => {
-    if (!diamond || !signer) {
+    if (!adventurerId || !contract || !signer) {
       return;
     }
 
     try {
-      console.log(`Exploring ${adventurerId}`);
-      const tx = await diamond.explore(adventurerId, true);
+      await contract.explore(adventurerId, true);
 
-      console.log(`Transaction: ${tx.hash}`);
-      await tx.wait();
-
-      setAdventurer(decodeAdventurer(await diamond.getAdventurer(adventurerId)));
+      setAdventurer(await contract.getAdventurer(adventurerId));
     } catch (error) {
       console.error("Explore error occurred", error);
     }
   };
 
   const onAdventurerIdChanged = async (id: bigint) => {
-    if (!diamond) {
+    if (!contract) {
       return;
     }
 
     setAdventurerId(id);
-    setAdventurer(decodeAdventurer(await diamond.getAdventurer(id)));
+    setAdventurer(decodeAdventurer(await contract.getAdventurer(id)));
   };
 
   return (

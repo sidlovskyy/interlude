@@ -18,7 +18,9 @@ const Events: React.FC<Props> = ({ events }: Props) => {
       {events.map((evt, index) => (
         <div key={index} className='event'>
           <div className="event-name">{evt.name}</div>
-          <div className="event-args">Args: {JSON.stringify(evt.args, null, 2)}</div>
+          <div className="event-args">Args: {evt.args.map((arg, idx) => (
+            <div className="event-arg" key={idx}>{idx}: {arg.toString()}</div>
+          ))}</div>
         </div>
       ))}
     </div>
