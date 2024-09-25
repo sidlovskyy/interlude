@@ -9,6 +9,7 @@ import { Adventurer, decodeAdventurer, formatArgs } from './utils';
 import Header from './components/header/Header';
 import AdventurerInfo from './components/adventurer/AdventurerInfo';
 import GameManager from './components/game/GameManager';
+import Events from './components/events/Events';
 
 function App() {
   const [connected, setConnected] = useState(false);
@@ -39,6 +40,12 @@ function App() {
       setNumberOfGames(lastAdventurerId);
       setAdventurerId(lastAdventurerId);
       setAdventurer(decodeAdventurer(await contract.getAdventurer(lastAdventurerId)));
+
+      const pastEvents = await contract.queryFilter("*", 0, 'latest');
+      setEvents(pastEvents.reverse().slice(0, 10).map((event: any) => ({
+        name: event.eventName,
+        args: formatArgs(event.args)
+      })));
 
       // Listen to all events
       await contract.on("*", (event) => {
@@ -155,9 +162,9 @@ function App() {
         balance={balance}
         onAccountChanged={onAccountChange}
       />
-      <div className="App-header">
-        {(connected && !!adventurer) && (
-          <>
+      {(connected && !!adventurer) && (
+        <>
+          <div className="App-header">
             <GameManager
               adventurerId={adventurerId}
               numberOfGames={numberOfGames}
@@ -177,26 +184,10 @@ function App() {
             <div>
               <button onClick={explore}>Explore</button>
             </div>
-          </>
-        )}
-      </div>
-      <div className="App-body">
-        <div className="App-body-item">
-          {(connected && !!adventurer) && (
-            <>
-              <div>Events:</div>
-              <br />
-              {events.map((evt) => (
-                <div>
-                  <hr />
-                  Name: {evt.name}
-                  <div className="Args">Args: {JSON.stringify(evt.args, null, 2)}</div>
-                </div>
-              ))}
-            </>
-          )}
-        </div>
-      </div>
+          </div>
+          <Events events={events} />
+        </>
+      )}
     </div>
   );
 }

@@ -9,7 +9,9 @@ type Props = {
   onCreateNewGameClicked: () => void;
 };
 
-const GameManager: React.FC<Props> = ({ adventurerId, onAdventurerIdChanged, onCreateNewGameClicked }: Props) => {
+const GameManager: React.FC<Props> = (props: Props) => {
+  const { adventurerId, numberOfGames, onAdventurerIdChanged, onCreateNewGameClicked } = props;
+
   const [id, setId] = useState<bigint | null>(adventurerId);
 
   useEffect(() => {
@@ -37,7 +39,7 @@ const GameManager: React.FC<Props> = ({ adventurerId, onAdventurerIdChanged, onC
           style={{ marginLeft: '1rem', width: '3rem' }}
         />
         <span style={{ marginLeft: '1rem' }}>
-          (out of {adventurerId.toString()} games)
+          (out of {numberOfGames?.toString()} games)
         </span>
         <button onClick={onChangeAdventurerClick} style={{ marginLeft: '1.5rem' }}>Reload</button>
       </div>

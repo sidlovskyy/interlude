@@ -13,33 +13,9 @@
 
 .App-header {
   width: 100%;
-  border: 1px solid white;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 30px;
-}
-
-.App-body {
-  width: 100%;
-  border: 1px solid white;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-around;
-}
-
-.App-body-item {
-  width: 100%;
-  border: 1px solid white;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-around;
-  padding: 30px;
-}
-
-.Args {
-  font-size: calc(8px);
+  padding: 2rem;
 }
