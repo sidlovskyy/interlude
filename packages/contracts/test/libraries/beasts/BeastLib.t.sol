@@ -9,15 +9,15 @@ import {BeastId, BeastSettings} from  "../../../contracts/libraries/beasts/Beast
 import {BeastLib} from  "../../../contracts/libraries/beasts/BeastLib.sol";
 
 contract BeastLibTest is Test {
-    function test_get_tier_unknown_id() public {
+    function test_get_tier_unknown_id() public pure {
         assertTrue(BeastLib.getTier(BeastId.MAX_ID + 1) == Types.Tier.T5, "unknown id gets T5");
     }
 
-    function test_get_tier_max_value() public {
+    function test_get_tier_max_value() public pure {
         assertTrue(BeastLib.getTier(255) == Types.Tier.T5, "should be unknown / T5");
     }
 
-    function test_get_tier() public {
+    function test_get_tier() public pure {
         Types.Tier warlock_tier = BeastLib.getTier(BeastId.Warlock);
         assertTrue(warlock_tier == Types.Tier.T1, "Warlock should be T1");
 
@@ -34,19 +34,19 @@ contract BeastLibTest is Test {
         assertTrue(bear_tier == Types.Tier.T5, "Bear should be T5");
     }
 
-    function test_get_type_invalid_id() public {
+    function test_get_type_invalid_id() public pure {
         assertTrue(BeastLib.getType(BeastId.MAX_ID + 1) == Types.ItemType.None, "unknown id is Type None");
     }
 
-    function test_get_type_zero() public {
+    function test_get_type_zero() public pure {
         assertTrue(BeastLib.getType(BeastId.MAX_ID + 1) == Types.ItemType.None, "zero is unknown / Type None");
     }
 
-    function test_get_type_max_value() public {
+    function test_get_type_max_value() public pure {
         assertTrue(BeastLib.getType(255) == Types.ItemType.None, "max is unknown / Type None");
     }
 
-    function test_get_type() public {
+    function test_get_type() public pure {
         Types.ItemType warlockType = BeastLib.getType(BeastId.Warlock);
         assertTrue(warlockType == Types.ItemType.Magic_or_Cloth, "Warlock is magical");
 
@@ -63,7 +63,7 @@ contract BeastLibTest is Test {
         assertTrue(bearType == Types.ItemType.Blade_or_Hide, "Bear is a hunter");
     }
 
-    function test_get_level() public {
+    function test_get_level() public pure {
         uint8 adventurerLevel = 1;
 
         // at level 1, we'll get a beast with level 1 or 2
@@ -91,7 +91,7 @@ contract BeastLibTest is Test {
         assertEq(BeastLib.getLevel(adventurerLevel, 12), 1, "beast lvl should be 1");
     }
 
-    function test_get_starting_health() public {
+    function test_get_starting_health() public pure {
         uint8 adventurerLevel = 1;
 
         // test level 1 adventurer
@@ -110,7 +110,7 @@ contract BeastLibTest is Test {
         assertEq(BeastLib.getStartingHealth(adventurerLevel, 1022), BeastSettings.MAXIMUM_HEALTH, "beast health should be max");
     }
 
-    function test_get_beast_id() public {
+    function test_get_beast_id() public pure {
         uint32 zeroCheck = 0;
         uint8 beastId = BeastLib.getBeastId(zeroCheck);
         assertTrue(beastId != 0, "beast should not be zero");
@@ -127,7 +127,7 @@ contract BeastLibTest is Test {
         assertTrue(beastId <= BeastId.MAX_ID, "beast higher than max beast id");
     }
 
-    function test_get_gold_reward() public {
+    function test_get_gold_reward() public pure {
         Types.Beast memory beast = Types.Beast({
             id: 1,
             startingHealth: 100,
@@ -158,7 +158,7 @@ contract BeastLibTest is Test {
         assertEq(goldReward, 50, "gold reward should be 50");
     }
 
-    function test_get_critical_hit_chance_no_ambush() public {
+    function test_get_critical_hit_chance_no_ambush() public pure {
         uint8 adventurerLevel = 10;
         bool isAmbush = false;
         uint8 chance = BeastLib.getCriticalHitChance(adventurerLevel, isAmbush);
@@ -166,7 +166,7 @@ contract BeastLibTest is Test {
         assertEq(chance, expectedChance, "crit hit chance no ambush");
     }
 
-    function test_get_critical_hit_chance_with_ambush() public {
+    function test_get_critical_hit_chance_with_ambush() public pure {
         uint8 adventurerLevel = 10;
         bool isAmbush = true;
         uint8 chance = BeastLib.getCriticalHitChance(adventurerLevel, isAmbush);
@@ -174,21 +174,21 @@ contract BeastLibTest is Test {
         assertEq(chance, expectedChance, "crit hit chance for ambush");
     }
 
-    function test_get_critical_hit_chance_cap() public {
+    function test_get_critical_hit_chance_cap() public pure {
         uint8 adventurerLevel = 105;
         bool isAmbush = true;
         uint8 chance = BeastLib.getCriticalHitChance(adventurerLevel, isAmbush);
         assertEq(chance, 100, "crit hit exceeded 100");
     }
 
-    function test_get_critical_hit_chance_no_ambush_cap() public {
+    function test_get_critical_hit_chance_no_ambush_cap() public pure {
         uint8 adventurerLevel = 105;
         bool isAmbush = false;
         uint8 chance = BeastLib.getCriticalHitChance(adventurerLevel, isAmbush);
         assertEq(chance, 100, "crit hit ambush exceeded 100");
     }
 
-    function test_get_critical_hit_chance_mul_overflow() public {
+    function test_get_critical_hit_chance_mul_overflow() public pure {
         uint8 adventurerLevel = 255;
         bool isAmbush = false;
         uint8 chance = BeastLib.getCriticalHitChance(adventurerLevel, isAmbush);
