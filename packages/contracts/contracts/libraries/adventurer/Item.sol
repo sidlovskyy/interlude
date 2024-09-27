@@ -2,6 +2,7 @@
 pragma solidity ^0.8.0;
 
 import "../Types.sol";
+import "../Math.sol";
 
 import "../loot/LootConstants.sol";
 
@@ -55,19 +56,8 @@ library ItemLib {
         if (item.xp == 0) {
             return 1;
         } else {
-            uint8 level = sqrt(item.xp);
+            uint8 level = uint8(Math.sqrt(item.xp));
             return level > MAX_GREATNESS ? MAX_GREATNESS : level;
         }
-    }
-
-    // TODO: Use SafeMath
-    function sqrt(uint16 x) internal pure returns (uint8) {
-        uint16 z = (x + 1) / 2;
-        uint16 y = x;
-        while (z < y) {
-            y = z;
-            z = uint16((x / z + z) / 2);
-        }
-        return uint8(y);
     }
 }
