@@ -790,4 +790,551 @@ contract LootLibTest is Test {
             // #27302->#27303: Got 'Offset overflow' error while moving [5]
         }
     }
+
+    function test_get_item_part1() public {
+        // Katana
+        uint8 katanaId = ItemId.Katana;
+        Types.Loot memory katanaItem = LootLib.getItem(katanaId);
+        assertTrue(katanaItem.tier == Types.Tier.T1, "katana is T1");
+        assertTrue(katanaItem.itemType == Types.ItemType.Blade_or_Hide, "katana is blade");
+        assertTrue(katanaItem.slot == Types.Slot.Weapon, "katana is weapon");
+
+        // Pendant
+        uint8 pendantId = ItemId.Pendant;
+        Types.Loot memory pendantItem = LootLib.getItem(pendantId);
+        assertTrue(pendantItem.tier == Types.Tier.T1, "pendant is T1");
+        assertTrue(pendantItem.itemType == Types.ItemType.Necklace, "pendant is necklace");
+        assertTrue(pendantItem.slot == Types.Slot.Neck, "pendant is neck slot");
+
+        // Necklace
+        uint8 necklaceId = ItemId.Necklace;
+        Types.Loot memory necklaceItem = LootLib.getItem(necklaceId);
+        assertTrue(necklaceItem.tier == Types.Tier.T1, "necklace is T1");
+        assertTrue(necklaceItem.itemType == Types.ItemType.Necklace, "necklace is necklace");
+        assertTrue(necklaceItem.slot == Types.Slot.Neck, "necklace is neck slot");
+
+        // Amulet
+        uint8 amuletId = ItemId.Amulet;
+        Types.Loot memory amuletItem = LootLib.getItem(amuletId);
+        assertTrue(amuletItem.tier == Types.Tier.T1, "amulet is T1");
+        assertTrue(amuletItem.itemType == Types.ItemType.Necklace, "amulet is necklace");
+        assertTrue(amuletItem.slot == Types.Slot.Neck, "amulet is neck slot");
+
+        // Silver Ring
+        uint8 silverRingId = ItemId.SilverRing;
+        Types.Loot memory silverRingItem = LootLib.getItem(silverRingId);
+        assertTrue(silverRingItem.tier == Types.Tier.T2, "silver ring is T2");
+        assertTrue(silverRingItem.itemType == Types.ItemType.Ring, "silver ring is a ring");
+        assertTrue(silverRingItem.slot == Types.Slot.Ring, "silver ring is ring slot");
+
+        // Bronze Ring
+        uint8 bronzeRingId = ItemId.BronzeRing;
+        Types.Loot memory bronzeRingItem = LootLib.getItem(bronzeRingId);
+        assertTrue(bronzeRingItem.tier == Types.Tier.T3, "bronze ring is T3");
+        assertTrue(bronzeRingItem.itemType == Types.ItemType.Ring, "bronze ring is ring");
+        assertTrue(bronzeRingItem.slot == Types.Slot.Ring, "bronze ring is ring slot");
+
+        // Platinum Ring
+        uint8 platinumRingId = ItemId.PlatinumRing;
+        Types.Loot memory platinumRingItem = LootLib.getItem(platinumRingId);
+        assertTrue(platinumRingItem.tier == Types.Tier.T1, "platinum ring is T1");
+        assertTrue(platinumRingItem.itemType == Types.ItemType.Ring, "platinum ring is ring");
+        assertTrue(platinumRingItem.slot == Types.Slot.Ring, "platinum ring is ring slot");
+
+        // Titanium Ring
+        uint8 titaniumRingId = ItemId.TitaniumRing;
+        Types.Loot memory titaniumRingItem = LootLib.getItem(titaniumRingId);
+        assertTrue(titaniumRingItem.tier == Types.Tier.T1, "titanium ring is T1");
+        assertTrue(titaniumRingItem.itemType == Types.ItemType.Ring, "titanium ring is ring");
+        assertTrue(titaniumRingItem.slot == Types.Slot.Ring, "titanium ring is ring slot");
+
+        // Gold Ring
+        uint8 goldRingId = ItemId.GoldRing;
+        Types.Loot memory goldRingItem = LootLib.getItem(goldRingId);
+        assertTrue(goldRingItem.tier == Types.Tier.T1, "gold ring is T1");
+        assertTrue(goldRingItem.itemType == Types.ItemType.Ring, "gold ring is ring");
+        assertTrue(goldRingItem.slot == Types.Slot.Ring, "gold ring is ring slot");
+
+        // Ghost Wand
+        uint8 ghostWandId = ItemId.GhostWand;
+        Types.Loot memory ghostWandItem = LootLib.getItem(ghostWandId);
+        assertTrue(ghostWandItem.tier == Types.Tier.T1, "ghost wand is T1");
+        assertTrue(ghostWandItem.itemType == Types.ItemType.Magic_or_Cloth, "ghost wand is magical");
+        assertTrue(ghostWandItem.slot == Types.Slot.Weapon, "ghost wand is weapon");
+
+        // Grave Wand
+        uint8 graveWandId = ItemId.GraveWand;
+        Types.Loot memory graveWandItem = LootLib.getItem(graveWandId);
+        assertTrue(graveWandItem.tier == Types.Tier.T2, "grave wand is T2");
+        assertTrue(graveWandItem.itemType == Types.ItemType.Magic_or_Cloth, "grave wand is magical");
+        assertTrue(graveWandItem.slot == Types.Slot.Weapon, "grave wand is weapon");
+
+        // Bone Wand
+        uint8 boneWandId = ItemId.BoneWand;
+        Types.Loot memory boneWandItem = LootLib.getItem(boneWandId);
+        assertTrue(boneWandItem.tier == Types.Tier.T3, "bone wand is T3");
+        assertTrue(boneWandItem.itemType == Types.ItemType.Magic_or_Cloth, "bone wand is magical");
+        assertTrue(boneWandItem.slot == Types.Slot.Weapon, "bone wand is weapon");
+
+        // Wand
+        uint8 wandId = ItemId.Wand;
+        Types.Loot memory wandItem = LootLib.getItem(wandId);
+        assertTrue(wandItem.tier == Types.Tier.T5, "wand is T5");
+        assertTrue(wandItem.itemType == Types.ItemType.Magic_or_Cloth, "wand is magical");
+        assertTrue(wandItem.slot == Types.Slot.Weapon, "wand is weapon");
+
+        // Grimoire
+        uint8 grimoireId = ItemId.Grimoire;
+        Types.Loot memory grimoireItem = LootLib.getItem(grimoireId);
+        assertTrue(grimoireItem.tier == Types.Tier.T1, "grimoire is T1");
+        assertTrue(grimoireItem.itemType == Types.ItemType.Magic_or_Cloth, "grimoire is magical");
+        assertTrue(grimoireItem.slot == Types.Slot.Weapon, "grimoire is weapon");
+
+        // Chronicle
+        uint8 chronicleId = ItemId.Chronicle;
+        Types.Loot memory chronicleItem = LootLib.getItem(chronicleId);
+        assertTrue(chronicleItem.tier == Types.Tier.T2, "chronicle is T2");
+        assertTrue(chronicleItem.itemType == Types.ItemType.Magic_or_Cloth, "chronicle is magical");
+        assertTrue(chronicleItem.slot == Types.Slot.Weapon, "chronicle is weapon");
+
+        // Tome
+        uint8 tomeId = ItemId.Tome;
+        Types.Loot memory tomeItem = LootLib.getItem(tomeId);
+        assertTrue(tomeItem.tier == Types.Tier.T3, "tome is T3");
+        assertTrue(tomeItem.itemType == Types.ItemType.Magic_or_Cloth, "tome is magical");
+        assertTrue(tomeItem.slot == Types.Slot.Weapon, "tome is weapon");
+
+        // Book
+        uint8 bookId = ItemId.Book;
+        Types.Loot memory bookItem = LootLib.getItem(bookId);
+        assertTrue(bookItem.tier == Types.Tier.T5, "book is T5");
+        assertTrue(bookItem.itemType == Types.ItemType.Magic_or_Cloth, "book is magical");
+        assertTrue(bookItem.slot == Types.Slot.Weapon, "book is weapon");
+
+        // Divine Robe
+        uint8 divineRobeId = ItemId.DivineRobe;
+        Types.Loot memory divineRobeItem = LootLib.getItem(divineRobeId);
+        assertTrue(divineRobeItem.tier == Types.Tier.T1, "divine robe is T1");
+        assertTrue(divineRobeItem.itemType == Types.ItemType.Magic_or_Cloth, "divine robe is cloth");
+        assertTrue(divineRobeItem.slot == Types.Slot.Chest, "divine robe is chest armor");
+
+        // Silk Robe
+        uint8 silkRobeId = ItemId.SilkRobe;
+        Types.Loot memory silkRobeItem = LootLib.getItem(silkRobeId);
+        assertTrue(silkRobeItem.tier == Types.Tier.T2, "silk robe is T2");
+        assertTrue(silkRobeItem.itemType == Types.ItemType.Magic_or_Cloth, "silk robe is cloth");
+        assertTrue(silkRobeItem.slot == Types.Slot.Chest, "silk robe is chest armor");
+
+        // Linen Robe
+        uint8 linenRobeId = ItemId.LinenRobe;
+        Types.Loot memory linenRobeItem = LootLib.getItem(linenRobeId);
+        assertTrue(linenRobeItem.tier == Types.Tier.T3, "linen robe is T3");
+        assertTrue(linenRobeItem.itemType == Types.ItemType.Magic_or_Cloth, "linen robe is cloth");
+        assertTrue(linenRobeItem.slot == Types.Slot.Chest, "linen robe is chest armor");
+
+        // Robe
+        uint8 robeId = ItemId.Robe;
+        Types.Loot memory robeItem = LootLib.getItem(robeId);
+        assertTrue(robeItem.tier == Types.Tier.T4, "robe is T4");
+        assertTrue(robeItem.itemType == Types.ItemType.Magic_or_Cloth, "robe is cloth");
+        assertTrue(robeItem.slot == Types.Slot.Chest, "robe is chest armor");
+
+        // Shirt
+        uint8 shirtId = ItemId.Shirt;
+        Types.Loot memory shirtItem = LootLib.getItem(shirtId);
+        assertTrue(shirtItem.tier == Types.Tier.T5, "shirt is T5");
+        assertTrue(shirtItem.itemType == Types.ItemType.Magic_or_Cloth, "shirt is cloth");
+        assertTrue(shirtItem.slot == Types.Slot.Chest, "shirt is chest armor");
+
+        // Crown
+        uint8 crownId = ItemId.Crown;
+        Types.Loot memory crownItem = LootLib.getItem(crownId);
+        assertTrue(crownItem.tier == Types.Tier.T1, "crown is T1");
+        assertTrue(crownItem.itemType == Types.ItemType.Magic_or_Cloth, "crown is cloth");
+        assertTrue(crownItem.slot == Types.Slot.Head, "crown is head armor");
+
+        // Divine Hood
+        uint8 divineHoodId = ItemId.DivineHood;
+        Types.Loot memory divineHoodItem = LootLib.getItem(divineHoodId);
+        assertTrue(divineHoodItem.tier == Types.Tier.T2, "divine hood is T2");
+        assertTrue(divineHoodItem.itemType == Types.ItemType.Magic_or_Cloth, "divine hood is cloth");
+        assertTrue(divineHoodItem.slot == Types.Slot.Head, "divine hood is head armor");
+    }
+
+    function test_get_item_part2() public {
+        // Silk Hood
+        uint8 silkHoodId = ItemId.SilkHood;
+        Types.Loot memory silkHoodItem = LootLib.getItem(silkHoodId);
+        assertTrue(silkHoodItem.tier == Types.Tier.T3, "silk hood is T3");
+        assertTrue(silkHoodItem.itemType == Types.ItemType.Magic_or_Cloth, "silk hood is cloth");
+        assertTrue(silkHoodItem.slot == Types.Slot.Head, "silk hood is head armor");
+
+        // Linen Hood
+        uint8 linenHoodId = ItemId.LinenHood;
+        Types.Loot memory linenHoodItem = LootLib.getItem(linenHoodId);
+        assertTrue(linenHoodItem.tier == Types.Tier.T4, "linen hood is T4");
+        assertTrue(linenHoodItem.itemType == Types.ItemType.Magic_or_Cloth, "linen hood is cloth");
+        assertTrue(linenHoodItem.slot == Types.Slot.Head, "linen hood is head armor");
+
+        // Hood
+        uint8 hoodId = ItemId.Hood;
+        Types.Loot memory hoodItem = LootLib.getItem(hoodId);
+        assertTrue(hoodItem.tier == Types.Tier.T5, "hood is T5");
+        assertTrue(hoodItem.itemType == Types.ItemType.Magic_or_Cloth, "hood is cloth");
+        assertTrue(hoodItem.slot == Types.Slot.Head, "hood is head armor");
+
+        // Brightsilk Sash
+        uint8 brightsilkSashId = ItemId.BrightsilkSash;
+        Types.Loot memory brightsilkSashItem = LootLib.getItem(brightsilkSashId);
+        assertTrue(brightsilkSashItem.tier == Types.Tier.T1, "brightsilk sash is T1");
+        assertTrue(brightsilkSashItem.itemType == Types.ItemType.Magic_or_Cloth, "brightsilk sash is cloth");
+        assertTrue(brightsilkSashItem.slot == Types.Slot.Waist, "brightsilk sash is waist armor");
+
+        // Silk Sash
+        uint8 silkSashId = ItemId.SilkSash;
+        Types.Loot memory silkSashItem = LootLib.getItem(silkSashId);
+        assertTrue(silkSashItem.tier == Types.Tier.T2, "silk sash is T2");
+        assertTrue(silkSashItem.itemType == Types.ItemType.Magic_or_Cloth, "silk sash is cloth");
+        assertTrue(silkSashItem.slot == Types.Slot.Waist, "silk sash is waist armor");
+
+        // Wool Sash
+        uint8 woolSashId = ItemId.WoolSash;
+        Types.Loot memory woolSashItem = LootLib.getItem(woolSashId);
+        assertTrue(woolSashItem.tier == Types.Tier.T3, "wool sash is T3");
+        assertTrue(woolSashItem.itemType == Types.ItemType.Magic_or_Cloth, "wool sash is cloth");
+        assertTrue(woolSashItem.slot == Types.Slot.Waist, "wool sash is waist armor");
+
+        // Linen Sash
+        uint8 linenSashId = ItemId.LinenSash;
+        Types.Loot memory linenSashItem = LootLib.getItem(linenSashId);
+        assertTrue(linenSashItem.tier == Types.Tier.T4, "linen sash is T4");
+        assertTrue(linenSashItem.itemType == Types.ItemType.Magic_or_Cloth, "linen sash is cloth");
+        assertTrue(linenSashItem.slot == Types.Slot.Waist, "linen sash is waist armor");
+
+        // Sash
+        uint8 sashId = ItemId.Sash;
+        Types.Loot memory sashItem = LootLib.getItem(sashId);
+        assertTrue(sashItem.tier == Types.Tier.T5, "sash is T5");
+        assertTrue(sashItem.itemType == Types.ItemType.Magic_or_Cloth, "sash is cloth");
+        assertTrue(sashItem.slot == Types.Slot.Waist, "sash is waist armor");
+
+        // Divine Slippers
+        uint8 divineSlippersId = ItemId.DivineSlippers;
+        Types.Loot memory divineSlippersItem = LootLib.getItem(divineSlippersId);
+        assertTrue(divineSlippersItem.tier == Types.Tier.T1, "divine slippers are T1");
+        assertTrue(divineSlippersItem.itemType == Types.ItemType.Magic_or_Cloth, "divine slippers are cloth");
+        assertTrue(divineSlippersItem.slot == Types.Slot.Foot, "divine slippers are foot armor");
+
+        // Silk Slippers
+        uint8 silkSlippersId = ItemId.SilkSlippers;
+        Types.Loot memory silkSlippersItem = LootLib.getItem(silkSlippersId);
+        assertTrue(silkSlippersItem.tier == Types.Tier.T2, "silk slippers are T2");
+        assertTrue(silkSlippersItem.itemType == Types.ItemType.Magic_or_Cloth, "silk slippers are cloth");
+        assertTrue(silkSlippersItem.slot == Types.Slot.Foot, "silk slippers are foot armor");
+
+        // Wool Shoes
+        uint8 woolShoesId = ItemId.WoolShoes;
+        Types.Loot memory woolShoesItem = LootLib.getItem(woolShoesId);
+        assertTrue(woolShoesItem.tier == Types.Tier.T3, "wool shoes are T3");
+        assertTrue(woolShoesItem.itemType == Types.ItemType.Magic_or_Cloth, "wool shoes are cloth");
+        assertTrue(woolShoesItem.slot == Types.Slot.Foot, "wool shoes are foot armor");
+
+        // Linen Shoes
+        uint8 linenShoesId = ItemId.LinenShoes;
+        Types.Loot memory linenShoesItem = LootLib.getItem(linenShoesId);
+        assertTrue(linenShoesItem.tier == Types.Tier.T4, "linen shoes are T4");
+        assertTrue(linenShoesItem.itemType == Types.ItemType.Magic_or_Cloth, "linen shoes are cloth");
+        assertTrue(linenShoesItem.slot == Types.Slot.Foot, "linen shoes are foot armor");
+
+        // Shoes
+        uint8 shoesId = ItemId.Shoes;
+        Types.Loot memory shoesItem = LootLib.getItem(shoesId);
+        assertTrue(shoesItem.tier == Types.Tier.T5, "shoes are T5");
+        assertTrue(shoesItem.itemType == Types.ItemType.Magic_or_Cloth, "shoes are cloth");
+        assertTrue(shoesItem.slot == Types.Slot.Foot, "shoes are foot armor");
+
+        // Divine Gloves
+        uint8 divineGlovesId = ItemId.DivineGloves;
+        Types.Loot memory divineGlovesItem = LootLib.getItem(divineGlovesId);
+        assertTrue(divineGlovesItem.tier == Types.Tier.T1, "divine gloves are T1");
+        assertTrue(divineGlovesItem.itemType == Types.ItemType.Magic_or_Cloth, "divine gloves are cloth");
+        assertTrue(divineGlovesItem.slot == Types.Slot.Hand, "divine gloves are hand armor");
+
+        // Silk Gloves
+        uint8 silkGlovesId = ItemId.SilkGloves;
+        Types.Loot memory silkGlovesItem = LootLib.getItem(silkGlovesId);
+        assertTrue(silkGlovesItem.tier == Types.Tier.T2, "silk gloves are T2");
+        assertTrue(silkGlovesItem.itemType == Types.ItemType.Magic_or_Cloth, "silk gloves are cloth");
+        assertTrue(silkGlovesItem.slot == Types.Slot.Hand, "silk gloves are hand armor");
+
+        // Wool Gloves
+        uint8 woolGlovesId = ItemId.WoolGloves;
+        Types.Loot memory woolGlovesItem = LootLib.getItem(woolGlovesId);
+        assertTrue(woolGlovesItem.tier == Types.Tier.T3, "wool gloves are T3");
+        assertTrue(woolGlovesItem.itemType == Types.ItemType.Magic_or_Cloth, "wool gloves are cloth");
+        assertTrue(woolGlovesItem.slot == Types.Slot.Hand, "wool gloves are hand armor");
+
+        // Linen Gloves
+        uint8 linenGlovesId = ItemId.LinenGloves;
+        Types.Loot memory linenGlovesItem = LootLib.getItem(linenGlovesId);
+        assertTrue(linenGlovesItem.tier == Types.Tier.T4, "linen gloves are T4");
+        assertTrue(linenGlovesItem.itemType == Types.ItemType.Magic_or_Cloth, "linen gloves are cloth");
+        assertTrue(linenGlovesItem.slot == Types.Slot.Hand, "linen gloves are hand armor");
+
+        // Gloves
+        uint8 glovesId = ItemId.Gloves;
+        Types.Loot memory glovesItem = LootLib.getItem(glovesId);
+        assertTrue(glovesItem.tier == Types.Tier.T5, "gloves are T5");
+        assertTrue(glovesItem.itemType == Types.ItemType.Magic_or_Cloth, "gloves are cloth");
+        assertTrue(glovesItem.slot == Types.Slot.Hand, "gloves are hand armor");
+
+        // Katana
+        uint8 katanaId = ItemId.Katana;
+        Types.Loot memory katanaItem = LootLib.getItem(katanaId);
+        assertTrue(katanaItem.tier == Types.Tier.T1, "katana is T1");
+        assertTrue(katanaItem.itemType == Types.ItemType.Blade_or_Hide, "katana is blade");
+        assertTrue(katanaItem.slot == Types.Slot.Weapon, "katana is weapon");
+
+        // Falchion
+        uint8 falchionId = ItemId.Falchion;
+        Types.Loot memory falchionItem = LootLib.getItem(falchionId);
+        assertTrue(falchionItem.tier == Types.Tier.T2, "falchion is T2");
+        assertTrue(falchionItem.itemType == Types.ItemType.Blade_or_Hide, "falchion is blade");
+        assertTrue(falchionItem.slot == Types.Slot.Weapon, "falchion is weapon");
+
+        // Scimitar
+        uint8 scimitarId = ItemId.Scimitar;
+        Types.Loot memory scimitarItem = LootLib.getItem(scimitarId);
+        assertTrue(scimitarItem.tier == Types.Tier.T3, "scimitar is T3");
+        assertTrue(scimitarItem.itemType == Types.ItemType.Blade_or_Hide, "scimitar is blade");
+        assertTrue(scimitarItem.slot == Types.Slot.Weapon, "scimitar is weapon");
+
+        // Long Sword
+        uint8 longSwordId = ItemId.LongSword;
+        Types.Loot memory longSwordItem = LootLib.getItem(longSwordId);
+        assertTrue(longSwordItem.tier == Types.Tier.T4, "long sword is T4");
+        assertTrue(longSwordItem.itemType == Types.ItemType.Blade_or_Hide, "long sword is blade");
+        assertTrue(longSwordItem.slot == Types.Slot.Weapon, "long sword is weapon");
+
+        // Short Sword
+        uint8 shortSwordId = ItemId.ShortSword;
+        Types.Loot memory shortSwordItem = LootLib.getItem(shortSwordId);
+        assertTrue(shortSwordItem.tier == Types.Tier.T5, "short sword is T5");
+        assertTrue(shortSwordItem.itemType == Types.ItemType.Blade_or_Hide, "short sword is blade");
+        assertTrue(shortSwordItem.slot == Types.Slot.Weapon, "short sword is weapon");
+
+        // Demon Husk
+        uint8 demonHuskId = ItemId.DemonHusk;
+        Types.Loot memory demonHuskItem = LootLib.getItem(demonHuskId);
+        assertTrue(demonHuskItem.tier == Types.Tier.T1, "demon husk is T1");
+        assertTrue(demonHuskItem.itemType == Types.ItemType.Blade_or_Hide, "demon husk is hide");
+        assertTrue(demonHuskItem.slot == Types.Slot.Chest, "demon husk is chest armor");
+
+        // Dragonskin Armor
+        uint8 dragonskinArmorId = ItemId.DragonskinArmor;
+        Types.Loot memory dragonskinArmorItem = LootLib.getItem(dragonskinArmorId);
+        assertTrue(dragonskinArmorItem.tier == Types.Tier.T2, "dragonskin armor is T2");
+        assertTrue(dragonskinArmorItem.itemType == Types.ItemType.Blade_or_Hide, "dragonskin armor is hide");
+        assertTrue(dragonskinArmorItem.slot == Types.Slot.Chest, "dragonskin armor is chest armor");
+    }
+
+    function test_get_item_part3() public {
+        // Studded Leather Armor
+        uint8 studdedLeatherArmorId = ItemId.StuddedLeatherArmor;
+        Types.Loot memory studdedLeatherArmorItem = LootLib.getItem(studdedLeatherArmorId);
+        assertTrue(studdedLeatherArmorItem.tier == Types.Tier.T3, "studded leather armor is T3");
+        assertTrue(studdedLeatherArmorItem.itemType == Types.ItemType.Blade_or_Hide, "studded leather armor is hide");
+        assertTrue(studdedLeatherArmorItem.slot == Types.Slot.Chest, "studded leather armor is chest");
+
+        // Hard Leather Armor
+        uint8 hardLeatherArmorId = ItemId.HardLeatherArmor;
+        Types.Loot memory hardLeatherArmorItem = LootLib.getItem(hardLeatherArmorId);
+        assertTrue(hardLeatherArmorItem.tier == Types.Tier.T4, "hard leather armor is T4");
+        assertTrue(hardLeatherArmorItem.itemType == Types.ItemType.Blade_or_Hide, "hard leather armor is hide");
+        assertTrue(hardLeatherArmorItem.slot == Types.Slot.Chest, "hard leather armor is chest");
+
+        // Leather Armor
+        uint8 leatherArmorId = ItemId.LeatherArmor;
+        Types.Loot memory leatherArmorItem = LootLib.getItem(leatherArmorId);
+        assertTrue(leatherArmorItem.tier == Types.Tier.T5, "leather armor is T5");
+        assertTrue(leatherArmorItem.itemType == Types.ItemType.Blade_or_Hide, "leather armor is hide");
+        assertTrue(leatherArmorItem.slot == Types.Slot.Chest, "leather armor is chest armor");
+
+        // Demon Crown
+        uint8 demonCrownId = ItemId.DemonCrown;
+        Types.Loot memory demonCrownItem = LootLib.getItem(demonCrownId);
+        assertTrue(demonCrownItem.tier == Types.Tier.T1, "demon crown is T1");
+        assertTrue(demonCrownItem.itemType == Types.ItemType.Blade_or_Hide, "demon crown is hide");
+        assertTrue(demonCrownItem.slot == Types.Slot.Head, "demon crown is head armor");
+
+        // Dragons Crown
+        uint8 dragonsCrownId = ItemId.DragonsCrown;
+        Types.Loot memory dragonsCrownItem = LootLib.getItem(dragonsCrownId);
+        assertTrue(dragonsCrownItem.tier == Types.Tier.T2, "dragons crown is T2");
+        assertTrue(dragonsCrownItem.itemType == Types.ItemType.Blade_or_Hide, "dragons crown is hide");
+        assertTrue(dragonsCrownItem.slot == Types.Slot.Head, "dragons crown is head armor");
+
+        // War Cap
+        uint8 warCapId = ItemId.WarCap;
+        Types.Loot memory warCapItem = LootLib.getItem(warCapId);
+        assertTrue(warCapItem.tier == Types.Tier.T3, "war cap is T3");
+        assertTrue(warCapItem.itemType == Types.ItemType.Blade_or_Hide, "war cap is hide");
+        assertTrue(warCapItem.slot == Types.Slot.Head, "war cap is head armor");
+
+        // Leather Cap
+        uint8 leatherCapId = ItemId.LeatherCap;
+        Types.Loot memory leatherCapItem = LootLib.getItem(leatherCapId);
+        assertTrue(leatherCapItem.tier == Types.Tier.T4, "leather cap is T4");
+        assertTrue(leatherCapItem.itemType == Types.ItemType.Blade_or_Hide, "leather cap is hide");
+        assertTrue(leatherCapItem.slot == Types.Slot.Head, "leather cap is head armor");
+
+        // Cap
+        uint8 capId = ItemId.Cap;
+        Types.Loot memory capItem = LootLib.getItem(capId);
+        assertTrue(capItem.tier == Types.Tier.T5, "cap is T5");
+        assertTrue(capItem.itemType == Types.ItemType.Blade_or_Hide, "cap is hide");
+        assertTrue(capItem.slot == Types.Slot.Head, "cap is head armor");
+
+        // Demonhide Belt
+        uint8 demonhideBeltId = ItemId.DemonhideBelt;
+        Types.Loot memory demonhideBeltItem = LootLib.getItem(demonhideBeltId);
+        assertTrue(demonhideBeltItem.tier == Types.Tier.T1, "demonhide belt is T1");
+        assertTrue(demonhideBeltItem.itemType == Types.ItemType.Blade_or_Hide, "demonhide belt is hide");
+        assertTrue(demonhideBeltItem.slot == Types.Slot.Waist, "demonhide belt is waist armor");
+
+        // Dragonskin Belt
+        uint8 dragonskinBeltId = ItemId.DragonskinBelt;
+        Types.Loot memory dragonskinBeltItem = LootLib.getItem(dragonskinBeltId);
+        assertTrue(dragonskinBeltItem.tier == Types.Tier.T2, "dragonskin belt is T2");
+        assertTrue(dragonskinBeltItem.itemType == Types.ItemType.Blade_or_Hide, "dragonskin belt is hide");
+        assertTrue(dragonskinBeltItem.slot == Types.Slot.Waist, "dragonskin belt is waist armor");
+
+        // Studded Leather Belt
+        uint8 studdedLeatherBeltId = ItemId.StuddedLeatherBelt;
+        Types.Loot memory studdedLeatherBeltItem = LootLib.getItem(studdedLeatherBeltId);
+        assertTrue(studdedLeatherBeltItem.tier == Types.Tier.T3, "studded leather belt is T3");
+        assertTrue(studdedLeatherBeltItem.itemType == Types.ItemType.Blade_or_Hide, "studded leather belt is hide");
+        assertTrue(studdedLeatherBeltItem.slot == Types.Slot.Waist, "studded leather belt is waist");
+
+        // Hard Leather Belt
+        uint8 hardLeatherBeltId = ItemId.HardLeatherBelt;
+        Types.Loot memory hardLeatherBeltItem = LootLib.getItem(hardLeatherBeltId);
+        assertTrue(hardLeatherBeltItem.tier == Types.Tier.T4, "hard leather belt is T4");
+        assertTrue(hardLeatherBeltItem.itemType == Types.ItemType.Blade_or_Hide, "hard leather belt is hide");
+        assertTrue(hardLeatherBeltItem.slot == Types.Slot.Waist, "hard leather belt is waist");
+
+        // Leather Belt
+        uint8 leatherBeltId = ItemId.LeatherBelt;
+        Types.Loot memory leatherBeltItem = LootLib.getItem(leatherBeltId);
+        assertTrue(leatherBeltItem.tier == Types.Tier.T5, "leather belt is T5");
+        assertTrue(leatherBeltItem.itemType == Types.ItemType.Blade_or_Hide, "leather belt is hide");
+        assertTrue(leatherBeltItem.slot == Types.Slot.Waist, "leather belt is waist armor");
+
+        // Demonhide Boots
+        uint8 demonhideBootsId = ItemId.DemonhideBoots;
+        Types.Loot memory demonhideBootsItem = LootLib.getItem(demonhideBootsId);
+        assertTrue(demonhideBootsItem.tier == Types.Tier.T1, "demonhide boots is T1");
+        assertTrue(demonhideBootsItem.itemType == Types.ItemType.Blade_or_Hide, "demonhide boots is hide");
+        assertTrue(demonhideBootsItem.slot == Types.Slot.Foot, "demonhide boots is foot armor");
+
+        // Dragonskin Boots
+        uint8 dragonskinBootsId = ItemId.DragonskinBoots;
+        Types.Loot memory dragonskinBootsItem = LootLib.getItem(dragonskinBootsId);
+        assertTrue(dragonskinBootsItem.tier == Types.Tier.T2, "dragonskin boots is T2");
+        assertTrue(dragonskinBootsItem.itemType == Types.ItemType.Blade_or_Hide, "dragonskin boots is hide");
+        assertTrue(dragonskinBootsItem.slot == Types.Slot.Foot, "dragonskin boots is foot armor");
+    }
+
+    function test_get_item_part4() public {
+        // Studded Leather Boots
+        uint8 studdedLeatherBootsId = ItemId.StuddedLeatherBoots;
+        Types.Loot memory studdedLeatherBootsItem = LootLib.getItem(studdedLeatherBootsId);
+        assertTrue(studdedLeatherBootsItem.tier == Types.Tier.T3, "studded leather boots is T3");
+        assertTrue(studdedLeatherBootsItem.itemType == Types.ItemType.Blade_or_Hide, "studded leather boots is hide");
+        assertTrue(studdedLeatherBootsItem.slot == Types.Slot.Foot, "studded leather boots is foot");
+
+        // Hard Leather Boots
+        uint8 hardLeatherBootsId = ItemId.HardLeatherBoots;
+        Types.Loot memory hardLeatherBootsItem = LootLib.getItem(hardLeatherBootsId);
+        assertTrue(hardLeatherBootsItem.tier == Types.Tier.T4, "hard leather boots is T4");
+        assertTrue(hardLeatherBootsItem.itemType == Types.ItemType.Blade_or_Hide, "hard leather boots is hide");
+        assertTrue(hardLeatherBootsItem.slot == Types.Slot.Foot, "hard leather boots is foot");
+
+        // Leather Boots
+        uint8 leatherBootsId = ItemId.LeatherBoots;
+        Types.Loot memory leatherBootsItem = LootLib.getItem(leatherBootsId);
+        assertTrue(leatherBootsItem.tier == Types.Tier.T5, "leather boots is T5");
+        assertTrue(leatherBootsItem.itemType == Types.ItemType.Blade_or_Hide, "leather boots is hide");
+        assertTrue(leatherBootsItem.slot == Types.Slot.Foot, "leather boots is foot armor");
+
+        // Demons Hands
+        uint8 demonsHandsId = ItemId.DemonsHands;
+        Types.Loot memory demonsHandsItem = LootLib.getItem(demonsHandsId);
+        assertTrue(demonsHandsItem.tier == Types.Tier.T1, "demons hands is T1");
+        assertTrue(demonsHandsItem.itemType == Types.ItemType.Blade_or_Hide, "demons hands is hide");
+        assertTrue(demonsHandsItem.slot == Types.Slot.Hand, "demons hands is hand armor");
+
+        // Dragonskin Gloves
+        uint8 dragonskinGlovesId = ItemId.DragonskinGloves;
+        Types.Loot memory dragonskinGlovesItem = LootLib.getItem(dragonskinGlovesId);
+        assertTrue(dragonskinGlovesItem.tier == Types.Tier.T2, "dragonskin gloves is T2");
+        assertTrue(dragonskinGlovesItem.itemType == Types.ItemType.Blade_or_Hide, "dragonskin gloves is hide");
+        assertTrue(dragonskinGlovesItem.slot == Types.Slot.Hand, "dragonskin gloves is hand armor");
+
+        // Studded Leather Gloves
+        uint8 studdedLeatherGlovesId = ItemId.StuddedLeatherGloves;
+        Types.Loot memory studdedLeatherGlovesItem = LootLib.getItem(studdedLeatherGlovesId);
+        assertTrue(studdedLeatherGlovesItem.tier == Types.Tier.T3, "studded leather gloves is T3");
+        assertTrue(studdedLeatherGlovesItem.itemType == Types.ItemType.Blade_or_Hide, "studded leather gloves is hide");
+        assertTrue(studdedLeatherGlovesItem.slot == Types.Slot.Hand, "studded leather gloves is hand");
+
+        // Hard Leather Gloves
+        uint8 hardLeatherGlovesId = ItemId.HardLeatherGloves;
+        Types.Loot memory hardLeatherGlovesItem = LootLib.getItem(hardLeatherGlovesId);
+        assertTrue(hardLeatherGlovesItem.tier == Types.Tier.T4, "hard leather gloves is T4");
+        assertTrue(hardLeatherGlovesItem.itemType == Types.ItemType.Blade_or_Hide, "hard leather gloves is hide");
+        assertTrue(hardLeatherGlovesItem.slot == Types.Slot.Hand, "hard leather gloves is hand");
+
+        // Leather Gloves
+        uint8 leatherGlovesId = ItemId.LeatherGloves;
+        Types.Loot memory leatherGlovesItem = LootLib.getItem(leatherGlovesId);
+        assertTrue(leatherGlovesItem.tier == Types.Tier.T5, "leather gloves is T5");
+        assertTrue(leatherGlovesItem.itemType == Types.ItemType.Blade_or_Hide, "leather gloves is hide");
+        assertTrue(leatherGlovesItem.slot == Types.Slot.Hand, "leather gloves is hand armor");
+
+        // Warhammer
+        uint8 warhammerId = ItemId.Warhammer;
+        Types.Loot memory warhammerItem = LootLib.getItem(warhammerId);
+        assertTrue(warhammerItem.tier == Types.Tier.T1, "warhammer is T1");
+        assertTrue(warhammerItem.itemType == Types.ItemType.Bludgeon_or_Metal, "warhammer is bludgeon");
+        assertTrue(warhammerItem.slot == Types.Slot.Weapon, "warhammer is weapon");
+
+        // Quarterstaff
+        uint8 quarterstaffId = ItemId.Quarterstaff;
+        Types.Loot memory quarterstaffItem = LootLib.getItem(quarterstaffId);
+        assertTrue(quarterstaffItem.tier == Types.Tier.T2, "quarterstaff is T2");
+        assertTrue(quarterstaffItem.itemType == Types.ItemType.Bludgeon_or_Metal, "quarterstaff is bludgeon");
+        assertTrue(quarterstaffItem.slot == Types.Slot.Weapon, "quarterstaff is weapon");
+
+        // Maul
+        uint8 maulId = ItemId.Maul;
+        Types.Loot memory maulItem = LootLib.getItem(maulId);
+        assertTrue(maulItem.tier == Types.Tier.T3, "maul is T3");
+        assertTrue(maulItem.itemType == Types.ItemType.Bludgeon_or_Metal, "maul is bludgeon");
+        assertTrue(maulItem.slot == Types.Slot.Weapon, "maul is weapon");
+
+        // Mace
+        uint8 maceId = ItemId.Mace;
+        Types.Loot memory maceItem = LootLib.getItem(maceId);
+        assertTrue(maceItem.tier == Types.Tier.T4, "mace is T4");
+        assertTrue(maceItem.itemType == Types.ItemType.Bludgeon_or_Metal, "mace is bludgeon");
+        assertTrue(maceItem.slot == Types.Slot.Weapon, "mace is weapon");
+
+        // Club
+        uint8 clubId = ItemId.Club;
+        Types.Loot memory clubItem = LootLib.getItem(clubId);
+        assertTrue(clubItem.tier == Types.Tier.T5, "club is T5");
+        assertTrue(clubItem.itemType == Types.ItemType.Bludgeon_or_Metal, "club is bludgeon");
+        assertTrue(clubItem.slot == Types.Slot.Weapon, "club is weapon");
+    }
 }
