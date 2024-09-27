@@ -220,7 +220,7 @@ library AdventurerLib {
         uint8 adventurerLevel,
         uint8 rnd
     ) internal pure returns (uint16) {
-        return ((rnd % adventurerLevel) + 1 * 2);
+        return ((rnd % adventurerLevel) + 1);
     }
 
     /// @notice Gets the health discovery

@@ -10,6 +10,8 @@ import {BeastId, BeastSettings} from  "../../../contracts/libraries/beasts/Beast
 import {ItemUtils} from  "../../../contracts/libraries/loot/utils/ItemUtils.sol";
 import {ItemId, ItemSuffix} from  "../../../contracts/libraries/loot/LootConstants.sol";
 import {AdventurerConstants} from  "../../../contracts/libraries/adventurer/constants/AdventurerConstants.sol";
+import {BagLib} from  "../../../contracts/libraries/adventurer/Bag.sol";
+import {ItemLib} from  "../../../contracts/libraries/adventurer/Item.sol";
 import {StatsLib} from  "../../../contracts/libraries/adventurer/Stats.sol";
 import {EquipmentLib} from  "../../../contracts/libraries/adventurer/Equipment.sol";
 import {AdventurerLib} from  "../../../contracts/libraries/adventurer/Adventurer.sol";
@@ -2470,6 +2472,53 @@ contract AdventurerMetaTest is Test {
         } else {
             revert("Should have found T1 loot");
         }
+    }
+
+    function test_calculate_luck() public {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        Types.Bag memory bag = BagLib.newBag();
+        assertEq(AdventurerLib.calculateLuck(adventurer.equipment, bag), 2, "Start with 2 luck");
+
+        // equip a greatness 1 necklace
+        Types.Item memory neck = Types.Item({id: ItemId.Amulet, xp: 1});
+        EquipmentLib.equipNecklace(adventurer.equipment, neck);
+        assertEq(AdventurerLib.calculateLuck(adventurer.equipment, bag), 2, "Still 2 luck");
+
+        // equip a greatness 1 ring
+        Types.Item memory ring = Types.Item({id: ItemId.GoldRing, xp: 1});
+        EquipmentLib.equipRing(adventurer.equipment, ring);
+        assertEq(AdventurerLib.calculateLuck(adventurer.equipment, bag), 2, "Still 2 luck");
+
+        // equip a greatness 19 silver ring
+        Types.Item memory silverRing = Types.Item({id: ItemId.SilverRing, xp: 399});
+        EquipmentLib.equipRing(adventurer.equipment, silverRing);
+        assertEq(AdventurerLib.calculateLuck(adventurer.equipment, bag), 39, "Should be 39 luck");
+
+        // increase silver ring to greatness 20 to unlock extra 20 luck
+        adventurer.equipment.ring.xp = 400;
+        assertEq(AdventurerLib.calculateLuck(adventurer.equipment, bag), 41, "Should be 41 luck");
+
+        // overflow case
+        adventurer.equipment.ring.xp = 65535;
+        adventurer.equipment.neck.xp = 65535;
+        uint256 luck = AdventurerLib.calculateLuck(adventurer.equipment, bag);
+        assertEq(
+            luck,
+            (AdventurerConstants.ITEM_MAX_GREATNESS * 2) + AdventurerConstants.SILVER_RING_G20_LUCK_BONUS,
+            "Should be 60 luck"
+        );
+    }
+
+    function test_in_battle() public {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        assertEq(AdventurerLib.inBattle(adventurer), true, "New adventurer starts in battle");
+
+        adventurer.beastHealth = 0;
+        assertEq(AdventurerLib.inBattle(adventurer), false, "Adventurer not in battle");
+
+        // overflow check
+        adventurer.beastHealth = 65535;
+        assertEq(AdventurerLib.inBattle(adventurer), true, "Adventurer in battle");
     }
 
 }
