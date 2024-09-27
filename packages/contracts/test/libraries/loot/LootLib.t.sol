@@ -5,12 +5,12 @@ import "forge-std/Test.sol";
 
 import "../../../contracts/libraries/Types.sol";
 
-import {LootSettings, ItemId, ItemNameSuffix} from  "../../../contracts/libraries/loot/LootConstants.sol";
+import {LootSettings, ItemId, ItemNameSuffix, ItemSlotLength} from  "../../../contracts/libraries/loot/LootConstants.sol";
 import {LootLib} from  "../../../contracts/libraries/loot/LootLib.sol";
 import {NameUtils} from  "../../../contracts/libraries/loot/utils/NameUtils.sol";
+import {ItemUtils} from  "../../../contracts/libraries/loot/utils/ItemUtils.sol";
 
 contract LootLibTest is Test {
-    // Test function
     function test_suffix_assignments() public pure {
         for (uint16 i = 0; i < LootLib.ItemSuffixLength; i++) {
             // Verify Warhammers are part of set1
@@ -87,7 +87,7 @@ contract LootLibTest is Test {
         }
     }
 
-    function test_prefix2_assignments() public {
+    function test_prefix2_assignments() public pure {
         for (uint16 i = 0; i < LootLib.ItemSuffixLength; i++) {
             //
             // Weapons
@@ -358,7 +358,7 @@ contract LootLibTest is Test {
         }
     }
 
-    function test_prefix1_assignment() public {
+    function test_prefix1_assignment() public pure {
         for (uint16 i = 0; i < LootLib.ItemSuffixLength; i++) {
             // Verify Warhammer uses set1
             assertTrue(
@@ -791,7 +791,7 @@ contract LootLibTest is Test {
         }
     }
 
-    function test_get_item_part1() public {
+    function test_get_item_part1() public pure {
         // Katana
         uint8 katanaId = ItemId.Katana;
         Types.Loot memory katanaItem = LootLib.getItem(katanaId);
@@ -961,7 +961,7 @@ contract LootLibTest is Test {
         assertTrue(divineHoodItem.slot == Types.Slot.Head, "divine hood is head armor");
     }
 
-    function test_get_item_part2() public {
+    function test_get_item_part2() public pure {
         // Silk Hood
         uint8 silkHoodId = ItemId.SilkHood;
         Types.Loot memory silkHoodItem = LootLib.getItem(silkHoodId);
@@ -1138,7 +1138,7 @@ contract LootLibTest is Test {
         assertTrue(dragonskinArmorItem.slot == Types.Slot.Chest, "dragonskin armor is chest armor");
     }
 
-    function test_get_item_part3() public {
+    function test_get_item_part3() public pure {
         // Studded Leather Armor
         uint8 studdedLeatherArmorId = ItemId.StuddedLeatherArmor;
         Types.Loot memory studdedLeatherArmorItem = LootLib.getItem(studdedLeatherArmorId);
@@ -1245,7 +1245,7 @@ contract LootLibTest is Test {
         assertTrue(dragonskinBootsItem.slot == Types.Slot.Foot, "dragonskin boots is foot armor");
     }
 
-    function test_get_item_part4() public {
+    function test_get_item_part4() public pure {
         // Studded Leather Boots
         uint8 studdedLeatherBootsId = ItemId.StuddedLeatherBoots;
         Types.Loot memory studdedLeatherBootsItem = LootLib.getItem(studdedLeatherBootsId);
@@ -1336,5 +1336,1132 @@ contract LootLibTest is Test {
         assertTrue(clubItem.tier == Types.Tier.T5, "club is T5");
         assertTrue(clubItem.itemType == Types.ItemType.Bludgeon_or_Metal, "club is bludgeon");
         assertTrue(clubItem.slot == Types.Slot.Weapon, "club is weapon");
+    }
+
+    function test_get_slot() public pure {
+        // Weapons
+        uint8 katana = ItemId.Katana;
+        Types.Slot katanaSlot = LootLib.getSlot(katana);
+        assertTrue(katanaSlot == Types.Slot.Weapon, "katana is weapon slot");
+
+        uint8 warhammer = ItemId.Warhammer;
+        Types.Slot warhammerSlot = LootLib.getSlot(warhammer);
+        assertTrue(warhammerSlot == Types.Slot.Weapon, "warhammer is weapon slot");
+
+        uint8 quarterstaff = ItemId.Quarterstaff;
+        Types.Slot quarterstaffSlot = LootLib.getSlot(quarterstaff);
+        assertTrue(quarterstaffSlot == Types.Slot.Weapon, "quarterstaff is weapon slot");
+
+        uint8 maul = ItemId.Maul;
+        Types.Slot maulSlot = LootLib.getSlot(maul);
+        assertTrue(maulSlot == Types.Slot.Weapon, "maul is weapon slot");
+
+        uint8 mace = ItemId.Mace;
+        Types.Slot maceSlot = LootLib.getSlot(mace);
+        assertTrue(maceSlot == Types.Slot.Weapon, "mace is weapon slot");
+
+        uint8 club = ItemId.Club;
+        Types.Slot clubSlot = LootLib.getSlot(club);
+        assertTrue(clubSlot == Types.Slot.Weapon, "club is weapon slot");
+
+        uint8 falchion = ItemId.Falchion;
+        Types.Slot falchionSlot = LootLib.getSlot(falchion);
+        assertTrue(falchionSlot == Types.Slot.Weapon, "falchion is weapon slot");
+
+        uint8 scimitar = ItemId.Scimitar;
+        Types.Slot scimitarSlot = LootLib.getSlot(scimitar);
+        assertTrue(scimitarSlot == Types.Slot.Weapon, "scimitar is weapon slot");
+
+        uint8 longSword = ItemId.LongSword;
+        Types.Slot longSwordSlot = LootLib.getSlot(longSword);
+        assertTrue(longSwordSlot == Types.Slot.Weapon, "long sword is weapon slot");
+
+        uint8 shortSword = ItemId.ShortSword;
+        Types.Slot shortSwordSlot = LootLib.getSlot(shortSword);
+        assertTrue(shortSwordSlot == Types.Slot.Weapon, "short sword is weapon slot");
+
+        uint8 ghostWand = ItemId.GhostWand;
+        Types.Slot ghostWandSlot = LootLib.getSlot(ghostWand);
+        assertTrue(ghostWandSlot == Types.Slot.Weapon, "ghost wand is weapon slot");
+
+        uint8 graveWand = ItemId.GraveWand;
+        Types.Slot graveWandSlot = LootLib.getSlot(graveWand);
+        assertTrue(graveWandSlot == Types.Slot.Weapon, "grave wand is weapon slot");
+
+        uint8 boneWand = ItemId.BoneWand;
+        Types.Slot boneWandSlot = LootLib.getSlot(boneWand);
+        assertTrue(boneWandSlot == Types.Slot.Weapon, "bone wand is weapon slot");
+
+        uint8 wand = ItemId.Wand;
+        Types.Slot wandSlot = LootLib.getSlot(wand);
+        assertTrue(wandSlot == Types.Slot.Weapon, "wand is weapon slot");
+
+        uint8 grimoire = ItemId.Grimoire;
+        Types.Slot grimoireSlot = LootLib.getSlot(grimoire);
+        assertTrue(grimoireSlot == Types.Slot.Weapon, "grimoire is weapon slot");
+
+        uint8 chronicle = ItemId.Chronicle;
+        Types.Slot chronicleSlot = LootLib.getSlot(chronicle);
+        assertTrue(chronicleSlot == Types.Slot.Weapon, "chronicle is weapon slot");
+
+        uint8 tome = ItemId.Tome;
+        Types.Slot tomeSlot = LootLib.getSlot(tome);
+        assertTrue(tomeSlot == Types.Slot.Weapon, "tome is weapon slot");
+
+        uint8 book = ItemId.Book;
+        Types.Slot bookSlot = LootLib.getSlot(book);
+        assertTrue(bookSlot == Types.Slot.Weapon, "book is weapon slot");
+
+        // Chest items
+        uint8[] memory chestItems = new uint8[](15);
+        chestItems[0] = ItemId.DivineRobe;
+        chestItems[1] = ItemId.SilkRobe;
+        chestItems[2] = ItemId.LinenRobe;
+        chestItems[3] = ItemId.Robe;
+        chestItems[4] = ItemId.Shirt;
+        chestItems[5] = ItemId.DemonHusk;
+        chestItems[6] = ItemId.DragonskinArmor;
+        chestItems[7] = ItemId.StuddedLeatherArmor;
+        chestItems[8] = ItemId.HardLeatherArmor;
+        chestItems[9] = ItemId.LeatherArmor;
+        chestItems[10] = ItemId.HolyChestplate;
+        chestItems[11] = ItemId.OrnateChestplate;
+        chestItems[12] = ItemId.PlateMail;
+        chestItems[13] = ItemId.ChainMail;
+        chestItems[14] = ItemId.RingMail;
+
+        for (uint i = 0; i < chestItems.length; i++) {
+            Types.Slot slot = LootLib.getSlot(chestItems[i]);
+            assertTrue(slot == Types.Slot.Chest, "Chest item has incorrect slot");
+        }
+
+        // Head items
+        uint8[] memory headItems = new uint8[](15);
+        headItems[0] = ItemId.AncientHelm;
+        headItems[1] = ItemId.OrnateHelm;
+        headItems[2] = ItemId.GreatHelm;
+        headItems[3] = ItemId.FullHelm;
+        headItems[4] = ItemId.Helm;
+        headItems[5] = ItemId.DemonCrown;
+        headItems[6] = ItemId.DragonsCrown;
+        headItems[7] = ItemId.WarCap;
+        headItems[8] = ItemId.LeatherCap;
+        headItems[9] = ItemId.Cap;
+        headItems[10] = ItemId.Crown;
+        headItems[11] = ItemId.DivineHood;
+        headItems[12] = ItemId.SilkHood;
+        headItems[13] = ItemId.LinenHood;
+        headItems[14] = ItemId.Hood;
+
+        for (uint i = 0; i < headItems.length; i++) {
+            Types.Slot slot = LootLib.getSlot(headItems[i]);
+            assertTrue(slot == Types.Slot.Head, "Head item has incorrect slot");
+        }
+
+        // Waist items
+        uint8[] memory waistItems = new uint8[](15);
+        waistItems[0] = ItemId.OrnateBelt;
+        waistItems[1] = ItemId.WarBelt;
+        waistItems[2] = ItemId.PlatedBelt;
+        waistItems[3] = ItemId.MeshBelt;
+        waistItems[4] = ItemId.HeavyBelt;
+        waistItems[5] = ItemId.DemonhideBelt;
+        waistItems[6] = ItemId.DragonskinBelt;
+        waistItems[7] = ItemId.StuddedLeatherBelt;
+        waistItems[8] = ItemId.HardLeatherBelt;
+        waistItems[9] = ItemId.LeatherBelt;
+        waistItems[10] = ItemId.BrightsilkSash;
+        waistItems[11] = ItemId.SilkSash;
+        waistItems[12] = ItemId.WoolSash;
+        waistItems[13] = ItemId.LinenSash;
+        waistItems[14] = ItemId.Sash;
+
+        for (uint i = 0; i < waistItems.length; i++) {
+            Types.Slot slot = LootLib.getSlot(waistItems[i]);
+            assertTrue(slot == Types.Slot.Waist, "Waist item has incorrect slot");
+        }
+
+        // Foot items
+        uint8[] memory footItems = new uint8[](15);
+        footItems[0] = ItemId.HolyGreaves;
+        footItems[1] = ItemId.OrnateGreaves;
+        footItems[2] = ItemId.Greaves;
+        footItems[3] = ItemId.ChainBoots;
+        footItems[4] = ItemId.HeavyBoots;
+        footItems[5] = ItemId.DemonhideBoots;
+        footItems[6] = ItemId.DragonskinBoots;
+        footItems[7] = ItemId.StuddedLeatherBoots;
+        footItems[8] = ItemId.HardLeatherBoots;
+        footItems[9] = ItemId.LeatherBoots;
+        footItems[10] = ItemId.DivineSlippers;
+        footItems[11] = ItemId.SilkSlippers;
+        footItems[12] = ItemId.WoolShoes;
+        footItems[13] = ItemId.LinenShoes;
+        footItems[14] = ItemId.Shoes;
+
+        for (uint i = 0; i < footItems.length; i++) {
+            Types.Slot slot = LootLib.getSlot(footItems[i]);
+            assertTrue(slot == Types.Slot.Foot, "Foot item has incorrect slot");
+        }
+
+        // Hand items
+        uint8[] memory handItems = new uint8[](15);
+        handItems[0] = ItemId.HolyGauntlets;
+        handItems[1] = ItemId.OrnateGauntlets;
+        handItems[2] = ItemId.Gauntlets;
+        handItems[3] = ItemId.ChainGloves;
+        handItems[4] = ItemId.HeavyGloves;
+        handItems[5] = ItemId.DemonsHands;
+        handItems[6] = ItemId.DragonskinGloves;
+        handItems[7] = ItemId.StuddedLeatherGloves;
+        handItems[8] = ItemId.HardLeatherGloves;
+        handItems[9] = ItemId.LeatherGloves;
+        handItems[10] = ItemId.DivineGloves;
+        handItems[11] = ItemId.SilkGloves;
+        handItems[12] = ItemId.WoolGloves;
+        handItems[13] = ItemId.LinenGloves;
+        handItems[14] = ItemId.Gloves;
+
+        for (uint i = 0; i < handItems.length; i++) {
+            Types.Slot slot = LootLib.getSlot(handItems[i]);
+            assertTrue(slot == Types.Slot.Hand, "Hand item has incorrect slot");
+        }
+
+        // Neck items
+        uint8[] memory neckItems = new uint8[](3);
+        neckItems[0] = ItemId.Necklace;
+        neckItems[1] = ItemId.Amulet;
+        neckItems[2] = ItemId.Pendant;
+
+        for (uint i = 0; i < neckItems.length; i++) {
+            Types.Slot slot = LootLib.getSlot(neckItems[i]);
+            assertTrue(slot == Types.Slot.Neck, "Neck item has incorrect slot");
+        }
+
+        // Ring items
+        uint8[] memory ringItems = new uint8[](5);
+        ringItems[0] = ItemId.GoldRing;
+        ringItems[1] = ItemId.SilverRing;
+        ringItems[2] = ItemId.BronzeRing;
+        ringItems[3] = ItemId.PlatinumRing;
+        ringItems[4] = ItemId.TitaniumRing;
+
+        for (uint i = 0; i < ringItems.length; i++) {
+            Types.Slot slot = LootLib.getSlot(ringItems[i]);
+            assertTrue(slot == Types.Slot.Ring, "Ring item has incorrect slot");
+        }
+    }
+
+    function test_get_tier() public pure {
+        // Pendant
+        uint8 pendant = ItemId.Pendant;
+        Types.Tier pendantTier = LootLib.getTier(pendant);
+        assertTrue(pendantTier == Types.Tier.T1, "pendant is T1");
+
+        // Necklace
+        uint8 necklace = ItemId.Necklace;
+        Types.Tier necklaceTier = LootLib.getTier(necklace);
+        assertTrue(necklaceTier == Types.Tier.T1, "necklace is T1");
+
+        // Amulet
+        uint8 amulet = ItemId.Amulet;
+        Types.Tier amuletTier = LootLib.getTier(amulet);
+        assertTrue(amuletTier == Types.Tier.T1, "amulet is T1");
+
+        // Silver Ring
+        uint8 silverRing = ItemId.SilverRing;
+        Types.Tier silverRingTier = LootLib.getTier(silverRing);
+        assertTrue(silverRingTier == Types.Tier.T2, "silver ring is T2");
+
+        // Bronze Ring
+        uint8 bronzeRing = ItemId.BronzeRing;
+        Types.Tier bronzeRingTier = LootLib.getTier(bronzeRing);
+        assertTrue(bronzeRingTier == Types.Tier.T3, "bronze ring is T3");
+
+        // Platinum Ring
+        uint8 platinumRing = ItemId.PlatinumRing;
+        Types.Tier platinumRingTier = LootLib.getTier(platinumRing);
+        assertTrue(platinumRingTier == Types.Tier.T1, "platinum ring is T1");
+
+        // Titanium Ring
+        uint8 titaniumRing = ItemId.TitaniumRing;
+        Types.Tier titaniumRingTier = LootLib.getTier(titaniumRing);
+        assertTrue(titaniumRingTier == Types.Tier.T1, "titanium ring is T1");
+
+        // Gold Ring
+        uint8 goldRing = ItemId.GoldRing;
+        Types.Tier goldRingTier = LootLib.getTier(goldRing);
+        assertTrue(goldRingTier == Types.Tier.T1, "gold ring is T1");
+
+        // Ghost Wand
+        uint8 ghostWand = ItemId.GhostWand;
+        Types.Tier ghostWandTier = LootLib.getTier(ghostWand);
+        assertTrue(ghostWandTier == Types.Tier.T1, "ghost wand is T1");
+
+        // Grave Wand
+        uint8 graveWand = ItemId.GraveWand;
+        Types.Tier graveWandTier = LootLib.getTier(graveWand);
+        assertTrue(graveWandTier == Types.Tier.T2, "grave wand is T2");
+
+        // Bone Wand
+        uint8 boneWand = ItemId.BoneWand;
+        Types.Tier boneWandTier = LootLib.getTier(boneWand);
+        assertTrue(boneWandTier == Types.Tier.T3, "bone wand is T3");
+
+        // Wand
+        uint8 wand = ItemId.Wand;
+        Types.Tier wandTier = LootLib.getTier(wand);
+        assertTrue(wandTier == Types.Tier.T5, "wand is T5");
+
+        // Grimoire
+        uint8 grimoire = ItemId.Grimoire;
+        Types.Tier grimoireTier = LootLib.getTier(grimoire);
+        assertTrue(grimoireTier == Types.Tier.T1, "grimoire is T1");
+
+        // Chronicle
+        uint8 chronicle = ItemId.Chronicle;
+        Types.Tier chronicleTier = LootLib.getTier(chronicle);
+        assertTrue(chronicleTier == Types.Tier.T2, "chronicle is T2");
+
+        // Tome
+        uint8 tome = ItemId.Tome;
+        Types.Tier tomeTier = LootLib.getTier(tome);
+        assertTrue(tomeTier == Types.Tier.T3, "tome is T3");
+
+        // Book
+        uint8 book = ItemId.Book;
+        Types.Tier bookTier = LootLib.getTier(book);
+        assertTrue(bookTier == Types.Tier.T5, "book is T5");
+
+        // Divine Robe
+        uint8 divineRobe = ItemId.DivineRobe;
+        Types.Tier divineRobeTier = LootLib.getTier(divineRobe);
+        assertTrue(divineRobeTier == Types.Tier.T1, "divine robe is T1");
+
+        // Silk Robe
+        uint8 silkRobe = ItemId.SilkRobe;
+        Types.Tier silkRobeTier = LootLib.getTier(silkRobe);
+        assertTrue(silkRobeTier == Types.Tier.T2, "silk robe is T2");
+
+        // Linen Robe
+        uint8 linenRobe = ItemId.LinenRobe;
+        Types.Tier linenRobeTier = LootLib.getTier(linenRobe);
+        assertTrue(linenRobeTier == Types.Tier.T3, "linen robe is T3");
+
+        // Robe
+        uint8 robe = ItemId.Robe;
+        Types.Tier robeTier = LootLib.getTier(robe);
+        assertTrue(robeTier == Types.Tier.T4, "robe is T4");
+
+        // Shirt
+        uint8 shirt = ItemId.Shirt;
+        Types.Tier shirtTier = LootLib.getTier(shirt);
+        assertTrue(shirtTier == Types.Tier.T5, "shirt is T5");
+
+        // Undefined uint8 (casting 255 to ItemId)
+        Types. Tier undefinedTier = LootLib.getTier(255);
+        assertTrue(undefinedTier == Types.Tier.None, "undefined is None");
+    }
+
+    function test_get_type() public pure {
+        // Warhammer
+        uint8 warhammer = ItemId.Warhammer;
+        Types.ItemType warhammerType = LootLib.getType(warhammer);
+        assertTrue(warhammerType == Types.ItemType.Bludgeon_or_Metal, "warhammer is blunt");
+
+        // Quarterstaff
+        uint8 quarterstaff = ItemId.Quarterstaff;
+        Types.ItemType quarterstaffType = LootLib.getType(quarterstaff);
+        assertTrue(quarterstaffType == Types.ItemType.Bludgeon_or_Metal, "quarterstaff is blunt");
+
+        // Maul
+        uint8 maul = ItemId.Maul;
+        Types.ItemType maulType = LootLib.getType(maul);
+        assertTrue(maulType == Types.ItemType.Bludgeon_or_Metal, "maul is blunt");
+
+        // Mace
+        uint8 mace = ItemId.Mace;
+        Types.ItemType maceType = LootLib.getType(mace);
+        assertTrue(maceType == Types.ItemType.Bludgeon_or_Metal, "mace is blunt");
+
+        // Club
+        uint8 club = ItemId.Club;
+        Types.ItemType clubType = LootLib.getType(club);
+        assertTrue(clubType == Types.ItemType.Bludgeon_or_Metal, "club is blunt");
+
+        // Katana
+        uint8 katana = ItemId.Katana;
+        Types.ItemType katanaType = LootLib.getType(katana);
+        assertTrue(katanaType == Types.ItemType.Blade_or_Hide, "katana is blade");
+
+        // Falchion
+        uint8 falchion = ItemId.Falchion;
+        Types.ItemType falchionType = LootLib.getType(falchion);
+        assertTrue(falchionType == Types.ItemType.Blade_or_Hide, "falchion is blade");
+
+        // Scimitar
+        uint8 scimitar = ItemId.Scimitar;
+        Types.ItemType scimitarType = LootLib.getType(scimitar);
+        assertTrue(scimitarType == Types.ItemType.Blade_or_Hide, "scimitar is blade");
+
+        // Long Sword
+        uint8 longSword = ItemId.LongSword;
+        Types.ItemType longSwordType = LootLib.getType(longSword);
+        assertTrue(longSwordType == Types.ItemType.Blade_or_Hide, "long sword is blade");
+
+        // Short Sword
+        uint8 shortSword = ItemId.ShortSword;
+        Types.ItemType shortSwordType = LootLib.getType(shortSword);
+        assertTrue(shortSwordType == Types.ItemType.Blade_or_Hide, "short sword is blade");
+
+        // Ghost Wand
+        uint8 ghostWand = ItemId.GhostWand;
+        Types.ItemType ghostWandType = LootLib.getType(ghostWand);
+        assertTrue(ghostWandType == Types.ItemType.Magic_or_Cloth, "ghost wand is magic");
+
+        // Grave Wand
+        uint8 graveWand = ItemId.GraveWand;
+        Types.ItemType graveWandType = LootLib.getType(graveWand);
+        assertTrue(graveWandType == Types.ItemType.Magic_or_Cloth, "grave wand is magic");
+
+        // Bone Wand
+        uint8 boneWand = ItemId.BoneWand;
+        Types.ItemType boneWandType = LootLib.getType(boneWand);
+        assertTrue(boneWandType == Types.ItemType.Magic_or_Cloth, "bone wand is magic");
+
+        // Wand
+        uint8 wand = ItemId.Wand;
+        Types.ItemType wandType = LootLib.getType(wand);
+        assertTrue(wandType == Types.ItemType.Magic_or_Cloth, "wand is magic");
+
+        // Grimoire
+        uint8 grimoire = ItemId.Grimoire;
+        Types.ItemType grimoireType = LootLib.getType(grimoire);
+        assertTrue(grimoireType == Types.ItemType.Magic_or_Cloth, "grimoire is magic");
+
+        // Chronicle
+        uint8 chronicle = ItemId.Chronicle;
+        Types.ItemType chronicleType = LootLib.getType(chronicle);
+        assertTrue(chronicleType == Types.ItemType.Magic_or_Cloth, "chronicle is magic");
+
+        // Tome
+        uint8 tome = ItemId.Tome;
+        Types.ItemType tomeType = LootLib.getType(tome);
+        assertTrue(tomeType == Types.ItemType.Magic_or_Cloth, "tome is magic");
+
+        // Book
+        uint8 book = ItemId.Book;
+        Types.ItemType bookType = LootLib.getType(book);
+        assertTrue(bookType == Types.ItemType.Magic_or_Cloth, "book is magic");
+
+        // Divine Robe
+        uint8 divineRobe = ItemId.DivineRobe;
+        Types.ItemType divineRobeType = LootLib.getType(divineRobe);
+        assertTrue(divineRobeType == Types.ItemType.Magic_or_Cloth, "divine robe is cloth");
+
+        // Silk Robe
+        uint8 silkRobe = ItemId.SilkRobe;
+        Types.ItemType silkRobeType = LootLib.getType(silkRobe);
+        assertTrue(silkRobeType == Types.ItemType.Magic_or_Cloth, "silk robe is cloth");
+
+        // Linen Robe
+        uint8 linenRobe = ItemId.LinenRobe;
+        Types.ItemType linenRobeType = LootLib.getType(linenRobe);
+        assertTrue(linenRobeType == Types.ItemType.Magic_or_Cloth, "linen robe is cloth");
+
+        // Robe
+        uint8 robe = ItemId.Robe;
+        Types.ItemType robeType = LootLib.getType(robe);
+        assertTrue(robeType == Types.ItemType.Magic_or_Cloth, "robe is cloth");
+
+        // Shirt
+        uint8 shirt = ItemId.Shirt;
+        Types.ItemType shirtType = LootLib.getType(shirt);
+        assertTrue(shirtType == Types.ItemType.Magic_or_Cloth, "shirt is cloth");
+
+        // Demon Husk
+        uint8 demonHusk = ItemId.DemonHusk;
+        Types.ItemType demonHuskType = LootLib.getType(demonHusk);
+        assertTrue(demonHuskType == Types.ItemType.Blade_or_Hide, "demon husk is hide");
+
+        // Dragonskin Armor
+        uint8 dragonskinArmor = ItemId.DragonskinArmor;
+        Types.ItemType dragonskinArmorType = LootLib.getType(dragonskinArmor);
+        assertTrue(dragonskinArmorType == Types.ItemType.Blade_or_Hide, "dragonskin armor is hide");
+
+        // Studded Leather Armor
+        uint8 studdedLeatherArmor = ItemId.StuddedLeatherArmor;
+        Types.ItemType studdedLeatherArmorType = LootLib.getType(studdedLeatherArmor);
+        assertTrue(studdedLeatherArmorType == Types.ItemType.Blade_or_Hide, "studded leather armor is hide");
+
+        // Hard Leather Armor
+        uint8 hardLeatherArmor = ItemId.HardLeatherArmor;
+        Types.ItemType hardLeatherArmorType = LootLib.getType(hardLeatherArmor);
+        assertTrue(hardLeatherArmorType == Types.ItemType.Blade_or_Hide, "hard leather armor is hide");
+
+        // Leather Armor
+        uint8 leatherArmor = ItemId.LeatherArmor;
+        Types.ItemType leatherArmorType = LootLib.getType(leatherArmor);
+        assertTrue(leatherArmorType == Types.ItemType.Blade_or_Hide, "leather armor is hide");
+
+        // Holy Chestplate
+        uint8 holyChestplate = ItemId.HolyChestplate;
+        Types.ItemType holyChestplateType = LootLib.getType(holyChestplate);
+        assertTrue(holyChestplateType == Types.ItemType.Bludgeon_or_Metal, "holy chestplate is metal");
+
+        // Ornate Chestplate
+        uint8 ornateChestplate = ItemId.OrnateChestplate;
+        Types.ItemType ornateChestplateType = LootLib.getType(ornateChestplate);
+        assertTrue(ornateChestplateType == Types.ItemType.Bludgeon_or_Metal, "ornate chestplate is metal");
+
+        // Plate Mail
+        uint8 plateMail = ItemId.PlateMail;
+        Types.ItemType plateMailType = LootLib.getType(plateMail);
+        assertTrue(plateMailType == Types.ItemType.Bludgeon_or_Metal, "plate mail is metal");
+
+        // Chain Mail
+        uint8 chainMail = ItemId.ChainMail;
+        Types.ItemType chainMailType = LootLib.getType(chainMail);
+        assertTrue(chainMailType == Types.ItemType.Bludgeon_or_Metal, "chain mail is metal");
+
+        // Ring Mail
+        uint8 ringMail = ItemId.RingMail;
+        Types.ItemType ringMailType = LootLib.getType(ringMail);
+        assertTrue(ringMailType == Types.ItemType.Bludgeon_or_Metal, "ring mail is metal");
+
+        // Ancient Helm
+        uint8 ancientHelm = ItemId.AncientHelm;
+        Types.ItemType ancientHelmType = LootLib.getType(ancientHelm);
+        assertTrue(ancientHelmType == Types.ItemType.Bludgeon_or_Metal, "ancient helm is metal");
+
+        // Ornate Helm
+        uint8 ornateHelm = ItemId.OrnateHelm;
+        Types.ItemType ornateHelmType = LootLib.getType(ornateHelm);
+        assertTrue(ornateHelmType == Types.ItemType.Bludgeon_or_Metal, "ornate helm is metal");
+
+        // Great Helm
+        uint8 greatHelm = ItemId.GreatHelm;
+        Types.ItemType greatHelmType = LootLib.getType(greatHelm);
+        assertTrue(greatHelmType == Types.ItemType.Bludgeon_or_Metal, "great helm is metal");
+
+        // Full Helm
+        uint8 fullHelm = ItemId.FullHelm;
+        Types.ItemType fullHelmType = LootLib.getType(fullHelm);
+        assertTrue(fullHelmType == Types.ItemType.Bludgeon_or_Metal, "full helm is metal");
+
+        // Helm
+        uint8 helm = ItemId.Helm;
+        Types.ItemType helmType = LootLib.getType(helm);
+        assertTrue(helmType == Types.ItemType.Bludgeon_or_Metal, "helm is metal");
+
+        // Demon Crown
+        uint8 demonCrown = ItemId.DemonCrown;
+        Types.ItemType demonCrownType = LootLib.getType(demonCrown);
+        assertTrue(demonCrownType == Types.ItemType.Blade_or_Hide, "demon crown is hide");
+
+        // Dragons Crown
+        uint8 dragonsCrown = ItemId.DragonsCrown;
+        Types.ItemType dragonsCrownType = LootLib.getType(dragonsCrown);
+        assertTrue(dragonsCrownType == Types.ItemType.Blade_or_Hide, "dragons crown is hide");
+
+        // War Cap
+        uint8 warCap = ItemId.WarCap;
+        Types.ItemType warCapType = LootLib.getType(warCap);
+        assertTrue(warCapType == Types.ItemType.Blade_or_Hide, "war cap is hide");
+
+        // Leather Cap
+        uint8 leatherCap = ItemId.LeatherCap;
+        Types.ItemType leatherCapType = LootLib.getType(leatherCap);
+        assertTrue(leatherCapType == Types.ItemType.Blade_or_Hide, "leather cap is hide");
+
+        // Cap
+        uint8 cap = ItemId.Cap;
+        Types.ItemType capType = LootLib.getType(cap);
+        assertTrue(capType == Types.ItemType.Blade_or_Hide, "cap is hide");
+
+        // Crown
+        uint8 crown = ItemId.Crown;
+        Types.ItemType crownType = LootLib.getType(crown);
+        assertTrue(crownType == Types.ItemType.Magic_or_Cloth, "crown is cloth");
+
+        // Divine Hood
+        uint8 divineHood = ItemId.DivineHood;
+        Types.ItemType divineHoodType = LootLib.getType(divineHood);
+        assertTrue(divineHoodType == Types.ItemType.Magic_or_Cloth, "divine hood is cloth");
+
+        // Silk Hood
+        uint8 silkHood = ItemId.SilkHood;
+        Types.ItemType silkHoodType = LootLib.getType(silkHood);
+        assertTrue(silkHoodType == Types.ItemType.Magic_or_Cloth, "silk hood is cloth");
+
+        // Linen Hood
+        uint8 linenHood = ItemId.LinenHood;
+        Types.ItemType linenHoodType = LootLib.getType(linenHood);
+        assertTrue(linenHoodType == Types.ItemType.Magic_or_Cloth, "linen hood is cloth");
+
+        // Hood
+        uint8 hood = ItemId.Hood;
+        Types.ItemType hoodType = LootLib.getType(hood);
+        assertTrue(hoodType == Types.ItemType.Magic_or_Cloth, "hood is cloth");
+
+        // Ornate Belt
+        uint8 ornateBelt = ItemId.OrnateBelt;
+        Types.ItemType ornateBeltType = LootLib.getType(ornateBelt);
+        assertTrue(ornateBeltType == Types.ItemType.Bludgeon_or_Metal, "ornate belt is metal");
+
+        // War Belt
+        uint8 warBelt = ItemId.WarBelt;
+        Types.ItemType warBeltType = LootLib.getType(warBelt);
+        assertTrue(warBeltType == Types.ItemType.Bludgeon_or_Metal, "war belt is metal");
+
+        // Plated Belt
+        uint8 platedBelt = ItemId.PlatedBelt;
+        Types.ItemType platedBeltType = LootLib.getType(platedBelt);
+        assertTrue(platedBeltType == Types.ItemType.Bludgeon_or_Metal, "plated belt is metal");
+
+        // Mesh Belt
+        uint8 meshBelt = ItemId.MeshBelt;
+        Types.ItemType meshBeltType = LootLib.getType(meshBelt);
+        assertTrue(meshBeltType == Types.ItemType.Bludgeon_or_Metal, "mesh belt is metal");
+
+        // Heavy Belt
+        uint8 heavyBelt = ItemId.HeavyBelt;
+        Types.ItemType heavyBeltType = LootLib.getType(heavyBelt);
+        assertTrue(heavyBeltType == Types.ItemType.Bludgeon_or_Metal, "heavy belt is metal");
+
+        // Demonhide Belt
+        uint8 demonhideBelt = ItemId.DemonhideBelt;
+        Types.ItemType demonhideBeltType = LootLib.getType(demonhideBelt);
+        assertTrue(demonhideBeltType == Types.ItemType.Blade_or_Hide, "demonhide belt is hide");
+
+        // Dragonskin Belt
+        uint8 dragonskinBelt = ItemId.DragonskinBelt;
+        Types.ItemType dragonskinBeltType = LootLib.getType(dragonskinBelt);
+        assertTrue(dragonskinBeltType == Types.ItemType.Blade_or_Hide, "dragonskin belt is hide");
+
+        // Studded Leather Belt
+        uint8 studdedLeatherBelt = ItemId.StuddedLeatherBelt;
+        Types.ItemType studdedLeatherBeltType = LootLib.getType(studdedLeatherBelt);
+        assertTrue(studdedLeatherBeltType == Types.ItemType.Blade_or_Hide, "studded leather belt is hide");
+
+        // Hard Leather Belt
+        uint8 hardLeatherBelt = ItemId.HardLeatherBelt;
+        Types.ItemType hardLeatherBeltType = LootLib.getType(hardLeatherBelt);
+        assertTrue(hardLeatherBeltType == Types.ItemType.Blade_or_Hide, "hard leather belt is hide");
+
+        // Leather Belt
+        uint8 leatherBelt = ItemId.LeatherBelt;
+        Types.ItemType leatherBeltType = LootLib.getType(leatherBelt);
+        assertTrue(leatherBeltType == Types.ItemType.Blade_or_Hide, "leather belt is hide");
+
+        // Brightsilk Sash
+        uint8 brightsilkSash = ItemId.BrightsilkSash;
+        Types.ItemType brightsilkSashType = LootLib.getType(brightsilkSash);
+        assertTrue(brightsilkSashType == Types.ItemType.Magic_or_Cloth, "brightsilk sash is cloth");
+
+        // Silk Sash
+        uint8 silkSash = ItemId.SilkSash;
+        Types.ItemType silkSashType = LootLib.getType(silkSash);
+        assertTrue(silkSashType == Types.ItemType.Magic_or_Cloth, "silk sash is cloth");
+
+        // Wool Sash
+        uint8 woolSash = ItemId.WoolSash;
+        Types.ItemType woolSashType = LootLib.getType(woolSash);
+        assertTrue(woolSashType == Types.ItemType.Magic_or_Cloth, "wool sash is cloth");
+
+        // Linen Sash
+        uint8 linenSash = ItemId.LinenSash;
+        Types.ItemType linenSashType = LootLib.getType(linenSash);
+        assertTrue(linenSashType == Types.ItemType.Magic_or_Cloth, "linen sash is cloth");
+
+        // Sash
+        uint8 sash = ItemId.Sash;
+        Types.ItemType sashType = LootLib.getType(sash);
+        assertTrue(sashType == Types.ItemType.Magic_or_Cloth, "sash is cloth");
+
+        // Holy Greaves
+        uint8 holyGreaves = ItemId.HolyGreaves;
+        Types.ItemType holyGreavesType = LootLib.getType(holyGreaves);
+        assertTrue(holyGreavesType == Types.ItemType.Bludgeon_or_Metal, "holy greaves is metal");
+
+        // Ornate Greaves
+        uint8 ornateGreaves = ItemId.OrnateGreaves;
+        Types.ItemType ornateGreavesType = LootLib.getType(ornateGreaves);
+        assertTrue(ornateGreavesType == Types.ItemType.Bludgeon_or_Metal, "ornate greaves is metal");
+
+        // Greaves
+        uint8 greaves = ItemId.Greaves;
+        Types.ItemType greavesType = LootLib.getType(greaves);
+        assertTrue(greavesType == Types.ItemType.Bludgeon_or_Metal, "greaves is metal");
+
+        // Chain Boots
+        uint8 chainBoots = ItemId.ChainBoots;
+        Types.ItemType chainBootsType = LootLib.getType(chainBoots);
+        assertTrue(chainBootsType == Types.ItemType.Bludgeon_or_Metal, "chain boots is metal");
+
+        // Heavy Boots
+        uint8 heavyBoots = ItemId.HeavyBoots;
+        Types.ItemType heavyBootsType = LootLib.getType(heavyBoots);
+        assertTrue(heavyBootsType == Types.ItemType.Bludgeon_or_Metal, "heavy boots is metal");
+
+        // Demonhide Boots
+        uint8 demonhideBoots = ItemId.DemonhideBoots;
+        Types.ItemType demonhideBootsType = LootLib.getType(demonhideBoots);
+        assertTrue(demonhideBootsType == Types.ItemType.Blade_or_Hide, "demonhide boots is hide");
+
+        // Dragonskin Boots
+        uint8 dragonskinBoots = ItemId.DragonskinBoots;
+        Types.ItemType dragonskinBootsType = LootLib.getType(dragonskinBoots);
+        assertTrue(dragonskinBootsType == Types.ItemType.Blade_or_Hide, "dragonskin boots is hide");
+
+        // Studded Leather Boots
+        uint8 studdedLeatherBoots = ItemId.StuddedLeatherBoots;
+        Types.ItemType studdedLeatherBootsType = LootLib.getType(studdedLeatherBoots);
+        assertTrue(studdedLeatherBootsType == Types.ItemType.Blade_or_Hide, "studded leather boots is hide");
+
+        // Hard Leather Boots
+        uint8 hardLeatherBoots = ItemId.HardLeatherBoots;
+        Types.ItemType hardLeatherBootsType = LootLib.getType(hardLeatherBoots);
+        assertTrue(hardLeatherBootsType == Types.ItemType.Blade_or_Hide, "hard leather boots is hide");
+
+        // Leather Boots
+        uint8 leatherBoots = ItemId.LeatherBoots;
+        Types.ItemType leatherBootsType = LootLib.getType(leatherBoots);
+        assertTrue(leatherBootsType == Types.ItemType.Blade_or_Hide, "leather boots is hide");
+
+        // Divine Slippers
+        uint8 divineSlippers = ItemId.DivineSlippers;
+        Types.ItemType divineSlippersType = LootLib.getType(divineSlippers);
+        assertTrue(divineSlippersType == Types.ItemType.Magic_or_Cloth, "divine slippers is cloth");
+
+        // Silk Slippers
+        uint8 silkSlippers = ItemId.SilkSlippers;
+        Types.ItemType silkSlippersType = LootLib.getType(silkSlippers);
+        assertTrue(silkSlippersType == Types.ItemType.Magic_or_Cloth, "silk slippers is cloth");
+
+        // Wool Shoes
+        uint8 woolShoes = ItemId.WoolShoes;
+        Types.ItemType woolShoesType = LootLib.getType(woolShoes);
+        assertTrue(woolShoesType == Types.ItemType.Magic_or_Cloth, "wool shoes is cloth");
+
+        // Linen Shoes
+        uint8 linenShoes = ItemId.LinenShoes;
+        Types.ItemType linenShoesType = LootLib.getType(linenShoes);
+        assertTrue(linenShoesType == Types.ItemType.Magic_or_Cloth, "linen shoes is cloth");
+
+        // Shoes
+        uint8 shoes = ItemId.Shoes;
+        Types.ItemType shoesType = LootLib.getType(shoes);
+        assertTrue(shoesType == Types.ItemType.Magic_or_Cloth, "shoes is cloth");
+
+        // Holy Gauntlets
+        uint8 holyGauntlets = ItemId.HolyGauntlets;
+        Types.ItemType holyGauntletsType = LootLib.getType(holyGauntlets);
+        assertTrue(holyGauntletsType == Types.ItemType.Bludgeon_or_Metal, "holy gauntlets is metal");
+
+        // Ornate Gauntlets
+        uint8 ornateGauntlets = ItemId.OrnateGauntlets;
+        Types.ItemType ornateGauntletsType = LootLib.getType(ornateGauntlets);
+        assertTrue(ornateGauntletsType == Types.ItemType.Bludgeon_or_Metal, "ornate gauntlets is metal");
+
+        // Gauntlets
+        uint8 gauntlets = ItemId.Gauntlets;
+        Types.ItemType gauntletsType = LootLib.getType(gauntlets);
+        assertTrue(gauntletsType == Types.ItemType.Bludgeon_or_Metal, "gauntlets is metal");
+
+        // Chain Gloves
+        uint8 chainGloves = ItemId.ChainGloves;
+        Types.ItemType chainGlovesType = LootLib.getType(chainGloves);
+        assertTrue(chainGlovesType == Types.ItemType.Bludgeon_or_Metal, "chain gloves is metal");
+
+        // Heavy Gloves
+        uint8 heavyGloves = ItemId.HeavyGloves;
+        Types.ItemType heavyGlovesType = LootLib.getType(heavyGloves);
+        assertTrue(heavyGlovesType == Types.ItemType.Bludgeon_or_Metal, "heavy gloves is metal");
+
+        // Demons Hands
+        uint8 demonsHands = ItemId.DemonsHands;
+        Types.ItemType demonsHandsType = LootLib.getType(demonsHands);
+        assertTrue(demonsHandsType == Types.ItemType.Blade_or_Hide, "demons hands is hide");
+
+        // Dragonskin Gloves
+        uint8 dragonskinGloves = ItemId.DragonskinGloves;
+        Types.ItemType dragonskinGlovesType = LootLib.getType(dragonskinGloves);
+        assertTrue(dragonskinGlovesType == Types.ItemType.Blade_or_Hide, "dragonskin gloves is hide");
+
+        // Studded Leather Gloves
+        uint8 studdedLeatherGloves = ItemId.StuddedLeatherGloves;
+        Types.ItemType studdedLeatherGlovesType = LootLib.getType(studdedLeatherGloves);
+        assertTrue(studdedLeatherGlovesType == Types.ItemType.Blade_or_Hide, "studded leather gloves is hide");
+
+        // Hard Leather Gloves
+        uint8 hardLeatherGloves = ItemId.HardLeatherGloves;
+        Types.ItemType hardLeatherGlovesType = LootLib.getType(hardLeatherGloves);
+        assertTrue(hardLeatherGlovesType == Types.ItemType.Blade_or_Hide, "hard leather gloves is hide");
+
+        // Leather Gloves
+        uint8 leatherGloves = ItemId.LeatherGloves;
+        Types.ItemType leatherGlovesType = LootLib.getType(leatherGloves);
+        assertTrue(leatherGlovesType == Types.ItemType.Blade_or_Hide, "leather gloves is hide");
+
+        // Necklace
+        uint8 necklace = ItemId.Necklace;
+        Types.ItemType necklaceType = LootLib.getType(necklace);
+        assertTrue(necklaceType == Types.ItemType.Necklace, "necklace is necklace");
+
+        // Amulet
+        uint8 amulet = ItemId.Amulet;
+        Types.ItemType amuletType = LootLib.getType(amulet);
+        assertTrue(amuletType == Types.ItemType.Necklace, "amulet is necklace");
+
+        // Pendant
+        uint8 pendant = ItemId.Pendant;
+        Types.ItemType pendantType = LootLib.getType(pendant);
+        assertTrue(pendantType == Types.ItemType.Necklace, "pendant is necklace");
+
+        // Gold Ring
+        uint8 goldRing = ItemId.GoldRing;
+        Types.ItemType goldRingType = LootLib.getType(goldRing);
+        assertTrue(goldRingType == Types.ItemType.Ring, "gold ring is ring");
+
+        // Silver Ring
+        uint8 silverRing = ItemId.SilverRing;
+        Types.ItemType silverRingType = LootLib.getType(silverRing);
+        assertTrue(silverRingType == Types.ItemType.Ring, "silver ring is ring");
+
+        // Bronze Ring
+        uint8 bronzeRing = ItemId.BronzeRing;
+        Types.ItemType bronzeRingType = LootLib.getType(bronzeRing);
+        assertTrue(bronzeRingType == Types.ItemType.Ring, "bronze ring is ring");
+
+        // Platinum Ring
+        uint8 platinumRing = ItemId.PlatinumRing;
+        Types.ItemType platinumRingType = LootLib.getType(platinumRing);
+        assertTrue(platinumRingType == Types.ItemType.Ring, "platinum ring is ring");
+
+        // Titanium Ring
+        uint8 titaniumRing = ItemId.TitaniumRing;
+        Types.ItemType titaniumRingType = LootLib.getType(titaniumRing);
+        assertTrue(titaniumRingType == Types.ItemType.Ring, "titanium ring is ring");
+    }
+
+    function test_get_item_verify_tier() public pure {
+        uint8[] memory t1Items = ItemUtils.getT1Items();
+        for (uint256 i = 0; i < t1Items.length; i++) {
+            Types.Loot memory item = LootLib.getItem(t1Items[i]);
+            assertTrue(item.tier == Types.Tier.T1, "item is not tier 1");
+        }
+
+        uint8[] memory t2Items = ItemUtils.getT2Items();
+        for (uint256 i = 0; i < t2Items.length; i++) {
+            Types.Loot memory item = LootLib.getItem(t2Items[i]);
+            assertTrue(item.tier == Types.Tier.T2, "item is not tier 2");
+        }
+
+        uint8[] memory t3Items = ItemUtils.getT3Items();
+        for (uint256 i = 0; i < t3Items.length; i++) {
+            Types.Loot memory item = LootLib.getItem(t3Items[i]);
+            assertTrue(item.tier == Types.Tier.T3, "item is not tier 3");
+        }
+
+        uint8[] memory t4Items = ItemUtils.getT4Items();
+        for (uint256 i = 0; i < t4Items.length; i++) {
+            Types.Loot memory item = LootLib.getItem(t4Items[i]);
+            assertTrue(item.tier == Types.Tier.T4, "item is not tier 4");
+        }
+
+        uint8[] memory t5Items = ItemUtils.getT5Items();
+        for (uint256 i = 0; i < t5Items.length; i++) {
+            Types.Loot memory item = LootLib.getItem(t5Items[i]);
+            assertTrue(item.tier == Types.Tier.T5, "item is not tier 5");
+        }
+    }
+
+    function test_get_item_verify_type() public pure {
+        uint8[33] memory magic = [
+                        ItemId.GhostWand,
+                        ItemId.GraveWand,
+                        ItemId.BoneWand,
+                        ItemId.Wand,
+                        ItemId.Grimoire,
+                        ItemId.Chronicle,
+                        ItemId.Tome,
+                        ItemId.Book,
+                        ItemId.DivineRobe,
+                        ItemId.SilkRobe,
+                        ItemId.LinenRobe,
+                        ItemId.Robe,
+                        ItemId.Shirt,
+                        ItemId.Crown,
+                        ItemId.DivineHood,
+                        ItemId.SilkHood,
+                        ItemId.LinenHood,
+                        ItemId.Hood,
+                        ItemId.BrightsilkSash,
+                        ItemId.SilkSash,
+                        ItemId.WoolSash,
+                        ItemId.LinenSash,
+                        ItemId.Sash,
+                        ItemId.DivineSlippers,
+                        ItemId.SilkSlippers,
+                        ItemId.WoolShoes,
+                        ItemId.LinenShoes,
+                        ItemId.Shoes,
+                        ItemId.DivineGloves,
+                        ItemId.SilkGloves,
+                        ItemId.WoolGloves,
+                        ItemId.LinenGloves,
+                        ItemId.Gloves
+            ];
+
+        for (uint256 i = 0; i < magic.length; i++) {
+            Types.Loot memory item = LootLib.getItem(magic[i]);
+            assertTrue(item.itemType == Types.ItemType.Magic_or_Cloth, "item is magic or cloth");
+        }
+
+        uint8[30] memory bladesAndHide = [
+                        ItemId.Katana,
+                        ItemId.Falchion,
+                        ItemId.Scimitar,
+                        ItemId.LongSword,
+                        ItemId.ShortSword,
+                        ItemId.DemonHusk,
+                        ItemId.DragonskinArmor,
+                        ItemId.StuddedLeatherArmor,
+                        ItemId.HardLeatherArmor,
+                        ItemId.LeatherArmor,
+                        ItemId.DemonCrown,
+                        ItemId.DragonsCrown,
+                        ItemId.WarCap,
+                        ItemId.LeatherCap,
+                        ItemId.Cap,
+                        ItemId.DemonhideBelt,
+                        ItemId.DragonskinBelt,
+                        ItemId.StuddedLeatherBelt,
+                        ItemId.HardLeatherBelt,
+                        ItemId.LeatherBelt,
+                        ItemId.DemonhideBoots,
+                        ItemId.DragonskinBoots,
+                        ItemId.StuddedLeatherBoots,
+                        ItemId.HardLeatherBoots,
+                        ItemId.LeatherBoots,
+                        ItemId.DemonsHands,
+                        ItemId.DragonskinGloves,
+                        ItemId.StuddedLeatherGloves,
+                        ItemId.HardLeatherGloves,
+                        ItemId.LeatherGloves
+            ];
+
+        for (uint256 i = 0; i < bladesAndHide.length; i++) {
+            Types.Loot memory item = LootLib.getItem(bladesAndHide[i]);
+            assertTrue(item.itemType == Types.ItemType.Blade_or_Hide, "item is blade or hide");
+        }
+
+        uint8[25] memory bludgeonAndMetal = [
+                        ItemId.Warhammer,
+                        ItemId.Quarterstaff,
+                        ItemId.Maul,
+                        ItemId.Mace,
+                        ItemId.Club,
+                        ItemId.HolyChestplate,
+                        ItemId.OrnateChestplate,
+                        ItemId.PlateMail,
+                        ItemId.ChainMail,
+                        ItemId.RingMail,
+                        ItemId.AncientHelm,
+                        ItemId.OrnateHelm,
+                        ItemId.GreatHelm,
+                        ItemId.FullHelm,
+                        ItemId.Helm,
+                        ItemId.HolyGreaves,
+                        ItemId.OrnateGreaves,
+                        ItemId.Greaves,
+                        ItemId.ChainBoots,
+                        ItemId.HeavyBoots,
+                        ItemId.HolyGauntlets,
+                        ItemId.OrnateGauntlets,
+                        ItemId.Gauntlets,
+                        ItemId.ChainGloves,
+                        ItemId.HeavyGloves
+            ];
+
+        for (uint256 i = 0; i < bludgeonAndMetal.length; i++) {
+            Types.Loot memory item = LootLib.getItem(bludgeonAndMetal[i]);
+            assertTrue(item.itemType == Types.ItemType.Bludgeon_or_Metal, "item is bludgeon or metal");
+        }
+    }
+
+    function test_get_item_verify_slot() public pure {
+        uint8[14] memory weapons = [
+                        ItemId.GhostWand,
+                        ItemId.GraveWand,
+                        ItemId.BoneWand,
+                        ItemId.Wand,
+                        ItemId.Katana,
+                        ItemId.Falchion,
+                        ItemId.Scimitar,
+                        ItemId.LongSword,
+                        ItemId.ShortSword,
+                        ItemId.Warhammer,
+                        ItemId.Quarterstaff,
+                        ItemId.Maul,
+                        ItemId.Mace,
+                        ItemId.Club
+            ];
+
+        for (uint256 i = 0; i < weapons.length; i++) {
+            Types.Loot memory item = LootLib.getItem(weapons[i]);
+            assertTrue(item.slot == Types.Slot.Weapon, "item is a weapon");
+        }
+
+        uint8[15] memory chestArmor = [
+                        ItemId.DivineRobe,
+                        ItemId.SilkRobe,
+                        ItemId.LinenRobe,
+                        ItemId.Robe,
+                        ItemId.Shirt,
+                        ItemId.DemonHusk,
+                        ItemId.DragonskinArmor,
+                        ItemId.StuddedLeatherArmor,
+                        ItemId.HardLeatherArmor,
+                        ItemId.LeatherArmor,
+                        ItemId.HolyChestplate,
+                        ItemId.OrnateChestplate,
+                        ItemId.PlateMail,
+                        ItemId.ChainMail,
+                        ItemId.RingMail
+            ];
+
+        for (uint256 i = 0; i < chestArmor.length; i++) {
+            Types.Loot memory item = LootLib.getItem(chestArmor[i]);
+            assertTrue(item.slot == Types.Slot.Chest, "item is chest armor");
+        }
+
+        uint8[15] memory headArmor = [
+                        ItemId.Crown,
+                        ItemId.DivineHood,
+                        ItemId.SilkHood,
+                        ItemId.LinenHood,
+                        ItemId.Hood,
+                        ItemId.DemonCrown,
+                        ItemId.DragonsCrown,
+                        ItemId.WarCap,
+                        ItemId.LeatherCap,
+                        ItemId.Cap,
+                        ItemId.AncientHelm,
+                        ItemId.OrnateHelm,
+                        ItemId.GreatHelm,
+                        ItemId.FullHelm,
+                        ItemId.Helm
+            ];
+
+        for (uint256 i = 0; i < headArmor.length; i++) {
+            Types.Loot memory item = LootLib.getItem(headArmor[i]);
+            assertTrue(item.slot == Types.Slot.Head, "item is head armor");
+        }
+
+        uint8[15] memory waistArmor = [
+                        ItemId.BrightsilkSash,
+                        ItemId.SilkSash,
+                        ItemId.WoolSash,
+                        ItemId.LinenSash,
+                        ItemId.Sash,
+                        ItemId.DemonhideBelt,
+                        ItemId.DragonskinBelt,
+                        ItemId.StuddedLeatherBelt,
+                        ItemId.HardLeatherBelt,
+                        ItemId.LeatherBelt,
+                        ItemId.OrnateBelt,
+                        ItemId.WarBelt,
+                        ItemId.PlatedBelt,
+                        ItemId.MeshBelt,
+                        ItemId.HeavyBelt
+            ];
+
+        for (uint256 i = 0; i < waistArmor.length; i++) {
+            Types.Loot memory item = LootLib.getItem(waistArmor[i]);
+            assertTrue(item.slot == Types.Slot.Waist, "item is waist armor");
+        }
+
+        uint8[15] memory handArmor = [
+                        ItemId.DivineGloves,
+                        ItemId.SilkGloves,
+                        ItemId.WoolGloves,
+                        ItemId.LinenGloves,
+                        ItemId.Gloves,
+                        ItemId.DemonsHands,
+                        ItemId.DragonskinGloves,
+                        ItemId.StuddedLeatherGloves,
+                        ItemId.HardLeatherGloves,
+                        ItemId.LeatherGloves,
+                        ItemId.HolyGauntlets,
+                        ItemId.OrnateGauntlets,
+                        ItemId.Gauntlets,
+                        ItemId.ChainGloves,
+                        ItemId.HeavyGloves
+            ];
+
+        for (uint256 i = 0; i < handArmor.length; i++) {
+            Types.Loot memory item = LootLib.getItem(handArmor[i]);
+            assertTrue(item.slot == Types.Slot.Hand, "item is hand armor");
+        }
+
+        uint8[15] memory footArmor = [
+                        ItemId.DivineSlippers,
+                        ItemId.SilkSlippers,
+                        ItemId.WoolShoes,
+                        ItemId.LinenShoes,
+                        ItemId.Shoes,
+                        ItemId.DemonhideBoots,
+                        ItemId.DragonskinBoots,
+                        ItemId.StuddedLeatherBoots,
+                        ItemId.HardLeatherBoots,
+                        ItemId.LeatherBoots,
+                        ItemId.HolyGreaves,
+                        ItemId.OrnateGreaves,
+                        ItemId.Greaves,
+                        ItemId.ChainBoots,
+                        ItemId.HeavyBoots
+            ];
+
+        for (uint256 i = 0; i < footArmor.length; i++) {
+            Types.Loot memory item = LootLib.getItem(footArmor[i]);
+            assertTrue(item.slot == Types.Slot.Foot, "item is foot armor");
+        }
+    }
+
+    function test_get_item_range_check() public pure {
+        for (uint8 itemIndex = 1; itemIndex <= 101; itemIndex++) {
+            Types.Loot memory item = LootLib.getItem(itemIndex);
+            assertTrue(item.id != 0, "item should exist");
+        }
+    }
+
+    function test_get_item_zero() public pure {
+        Types.Loot memory item = LootLib.getItem(0);
+        assertTrue(item.id == 0, "item id is 0");
+        assertTrue(item.tier == Types.Tier.None, "item is tier none");
+        assertTrue(item.slot == Types.Slot.None, "item is slot none");
+        assertTrue(item.itemType == Types.ItemType.None, "item is type none");
+    }
+
+    function test_get_item_out_of_bounds() public pure {
+        Types.Loot memory item = LootLib.getItem(102);
+        assertTrue(item.id == 0, "item id is 0");
+        assertTrue(item.tier == Types.Tier.None, "item is tier none");
+        assertTrue(item.slot == Types.Slot.None, "item is slot none");
+        assertTrue(item.itemType == Types.ItemType.None, "item is type none");
+    }
+
+    function test_get_slot_length() public pure {
+        assertEq(LootLib.getSlotLength(Types.Slot.None), 0, "None slot should return 0");
+        assertEq(LootLib.getSlotLength(Types.Slot.Weapon), ItemSlotLength.SlotItemsLengthWeapon, "Incorrect weapon slot length");
+        assertEq(LootLib.getSlotLength(Types.Slot.Chest), ItemSlotLength.SlotItemsLengthChest, "Incorrect chest slot length");
+        assertEq(LootLib.getSlotLength(Types.Slot.Head), ItemSlotLength.SlotItemsLengthHead, "Incorrect head slot length");
+        assertEq(LootLib.getSlotLength(Types.Slot.Waist), ItemSlotLength.SlotItemsLengthWaist, "Incorrect waist slot length");
+        assertEq(LootLib.getSlotLength(Types.Slot.Foot), ItemSlotLength.SlotItemsLengthFoot, "Incorrect foot slot length");
+        assertEq(LootLib.getSlotLength(Types.Slot.Hand), ItemSlotLength.SlotItemsLengthHand, "Incorrect hand slot length");
+        assertEq(LootLib.getSlotLength(Types.Slot.Neck), ItemSlotLength.SlotItemsLengthNeck, "Incorrect neck slot length");
+        assertEq(LootLib.getSlotLength(Types.Slot.Ring), ItemSlotLength.SlotItemsLengthRing, "Incorrect ring slot length");
     }
 }
