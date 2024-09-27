@@ -9,7 +9,7 @@ import {ItemId} from  "../../../../contracts/libraries/loot/LootConstants.sol";
 import {ItemUtils} from  "../../../../contracts/libraries/loot/utils/ItemUtils.sol";
 
 contract ItemUtilsTest is Test {
-    function test_is_necklace() public {
+    function test_is_necklace() public pure {
         uint8[] memory necklace = new uint8[](3);
         necklace[0] = ItemId.Pendant;
         necklace[1] = ItemId.Necklace;
@@ -28,7 +28,7 @@ contract ItemUtilsTest is Test {
         }
     }
 
-    function test_is_ring() public {
+    function test_is_ring() public pure {
         uint8[] memory rings = new uint8[](5);
         rings[0] = ItemId.SilverRing;
         rings[1] = ItemId.BronzeRing;
@@ -49,7 +49,7 @@ contract ItemUtilsTest is Test {
         }
     }
 
-    function test_is_weapon() public {
+    function test_is_weapon() public pure {
         uint8[] memory weapons = new uint8[](14);
         weapons[0] = ItemId.GhostWand;
         weapons[1] = ItemId.GraveWand;
@@ -79,7 +79,7 @@ contract ItemUtilsTest is Test {
         }
     }
 
-    function test_is_chest_armor() public {
+    function test_is_chest_armor() public pure {
         uint8[] memory chestArmor = new uint8[](15);
         chestArmor[0] = ItemId.DivineRobe;
         chestArmor[1] = ItemId.SilkRobe;
@@ -110,7 +110,7 @@ contract ItemUtilsTest is Test {
         }
     }
 
-    function test_is_head_armor() public {
+    function test_is_head_armor() public pure {
         uint8[] memory headArmor = new uint8[](15);
         headArmor[0] = ItemId.Crown;
         headArmor[1] = ItemId.DivineHood;
@@ -141,7 +141,7 @@ contract ItemUtilsTest is Test {
         }
     }
 
-    function test_is_waist_armor() public {
+    function test_is_waist_armor() public pure {
         uint8[] memory waistArmorItems = new uint8[](15);
         waistArmorItems[0] = ItemId.BrightsilkSash;
         waistArmorItems[1] = ItemId.SilkSash;
@@ -172,7 +172,7 @@ contract ItemUtilsTest is Test {
         }
     }
 
-    function test_is_hand_armor() public {
+    function test_is_hand_armor() public pure {
         uint8[] memory handArmorItems = new uint8[](15);
         handArmorItems[0] = ItemId.DivineGloves;
         handArmorItems[1] = ItemId.SilkGloves;
@@ -203,7 +203,7 @@ contract ItemUtilsTest is Test {
         }
     }
 
-    function test_is_foot_armor() public {
+    function test_is_foot_armor() public pure {
         uint8[] memory footArmorItems = new uint8[](15);
         footArmorItems[0] = ItemId.DivineSlippers;
         footArmorItems[1] = ItemId.SilkSlippers;
