@@ -17,11 +17,11 @@ contract EquipmentTest is Test {
         Types.Item memory item = Types.Item({id: ItemId.DemonCrown, xp: 1});
 
         // This should fail because the Demon Crown is not a weapon
-        vm.expectRevert(abi.encodeWithSelector(EquipmentLib.ItemIsNotWeaponError.selector));
-        adventurer.equipment.equipWeapon(item);
+        vm.expectRevert(EquipmentLib.ItemIsNotWeaponError.selector);
+        EquipmentWrapperLib.equipWeapon(adventurer, item);
     }
 
-    function test_equip_valid_weapon() public {
+    function test_equip_valid_weapon() public pure {
         Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
         Types.Item memory item = Types.Item({id: ItemId.Katana, xp: 1});
 
@@ -35,11 +35,11 @@ contract EquipmentTest is Test {
         Types.Item memory item = Types.Item({id: ItemId.DemonCrown, xp: 1});
 
         // This should fail because the Demon Crown is not a chest armor
-        vm.expectRevert(abi.encodeWithSelector(EquipmentLib.ItemIsNotChestArmorError.selector));
-        adventurer.equipment.equipChestArmor(item);
+        vm.expectRevert(EquipmentLib.ItemIsNotChestArmorError.selector);
+        EquipmentWrapperLib.equipChestArmor(adventurer, item);
     }
 
-    function test_equip_valid_chest() public {
+    function test_equip_valid_chest() public pure {
         Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
         Types.Item memory item = Types.Item({id: ItemId.DivineRobe, xp: 1});
 
@@ -53,11 +53,11 @@ contract EquipmentTest is Test {
         Types.Item memory item = Types.Item({id: ItemId.Katana, xp: 1});
 
         // This should fail because the Katana is not head armor
-        vm.expectRevert(abi.encodeWithSelector(EquipmentLib.ItemIsNotHeadArmorError.selector));
-        adventurer.equipment.equipHeadArmor(item);
+        vm.expectRevert(EquipmentLib.ItemIsNotHeadArmorError.selector);
+        EquipmentWrapperLib.equipHeadArmor(adventurer, item);
     }
 
-    function test_equip_valid_head() public {
+    function test_equip_valid_head() public pure {
         Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
         Types.Item memory item = Types.Item({id: ItemId.Crown, xp: 1});
 
@@ -71,11 +71,11 @@ contract EquipmentTest is Test {
         Types.Item memory item = Types.Item({id: ItemId.DemonCrown, xp: 1});
 
         // This should fail because the Demon Crown is not waist armor
-        vm.expectRevert(abi.encodeWithSelector(EquipmentLib.ItemIsNotWaistArmorError.selector));
-        adventurer.equipment.equipWaistArmor(item);
+        vm.expectRevert(EquipmentLib.ItemIsNotWaistArmorError.selector);
+        EquipmentWrapperLib.equipWaistArmor(adventurer, item);
     }
 
-    function test_equip_valid_waist() public {
+    function test_equip_valid_waist() public pure {
         Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
         Types.Item memory item = Types.Item({id: ItemId.WoolSash, xp: 1});
 
@@ -89,11 +89,11 @@ contract EquipmentTest is Test {
         Types.Item memory item = Types.Item({id: ItemId.DemonCrown, xp: 1});
 
         // This should fail because the Demon Crown is not foot armor
-        vm.expectRevert(abi.encodeWithSelector(EquipmentLib.ItemIsNotFootArmorError.selector));
-        adventurer.equipment.equipFootArmor(item);
+        vm.expectRevert(EquipmentLib.ItemIsNotFootArmorError.selector);
+        EquipmentWrapperLib.equipFootArmor(adventurer, item);
     }
 
-    function test_equip_valid_foot() public {
+    function test_equip_valid_foot() public pure {
         Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
         Types.Item memory item = Types.Item({id: ItemId.SilkSlippers, xp: 1});
 
@@ -107,11 +107,11 @@ contract EquipmentTest is Test {
         Types.Item memory item = Types.Item({id: ItemId.DemonCrown, xp: 1});
 
         // This should fail because the Demon Crown is not hand armor
-        vm.expectRevert(abi.encodeWithSelector(EquipmentLib.ItemIsNotHandArmorError.selector));
-        adventurer.equipment.equipHandArmor(item);
+        vm.expectRevert(EquipmentLib.ItemIsNotHandArmorError.selector);
+        EquipmentWrapperLib.equipHandArmor(adventurer, item);
     }
 
-    function test_equip_valid_hand() public {
+    function test_equip_valid_hand() public pure {
         Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
         Types.Item memory item = Types.Item({id: ItemId.DivineGloves, xp: 1});
 
@@ -125,11 +125,11 @@ contract EquipmentTest is Test {
         Types.Item memory item = Types.Item({id: ItemId.DemonCrown, xp: 1});
 
         // This should fail because the Demon Crown is not a necklace
-        vm.expectRevert(abi.encodeWithSelector(EquipmentLib.ItemIsNotNecklaceError.selector));
-        adventurer.equipment.equipNecklace(item);
+        vm.expectRevert(EquipmentLib.ItemIsNotNecklaceError.selector);
+        EquipmentWrapperLib.equipNecklace(adventurer, item);
     }
 
-    function test_equip_valid_neck() public {
+    function test_equip_valid_neck() public pure {
         Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
         Types.Item memory item = Types.Item({id: ItemId.Pendant, xp: 1});
 
@@ -143,16 +143,54 @@ contract EquipmentTest is Test {
         Types.Item memory item = Types.Item({id: ItemId.DemonCrown, xp: 1});
 
         // This should fail because the Demon Crown is not a ring
-        vm.expectRevert(abi.encodeWithSelector(EquipmentLib.ItemIsNotRingError.selector));
-        adventurer.equipment.equipRing(item);
+        vm.expectRevert(EquipmentLib.ItemIsNotRingError.selector);
+        EquipmentWrapperLib.equipRing(adventurer, item);
     }
 
-    function test_equip_valid_ring() public {
+    function test_equip_valid_ring() public pure {
         Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
         Types.Item memory item = Types.Item({id: ItemId.PlatinumRing, xp: 1});
 
         adventurer.equipment.equipRing(item);
         assertEq(adventurer.equipment.ring.id, ItemId.PlatinumRing, "Did not equip ring");
         assertEq(adventurer.equipment.ring.xp, 1, "Ring xp is not 1");
+    }
+}
+
+// This wrapper is needed because the EquipmentLib functions are internal and call other library functions
+// because of this, vm.expectRevert will not work as expected
+library EquipmentWrapperLib {
+    using EquipmentLib for Types.Equipment;
+
+    function equipChestArmor(Types.Adventurer memory adventurer, Types.Item memory item) external {
+        adventurer.equipment.equipChestArmor(item);
+    }
+
+    function equipHeadArmor(Types.Adventurer memory adventurer, Types.Item memory item) external {
+        adventurer.equipment.equipHeadArmor(item);
+    }
+
+    function equipWaistArmor(Types.Adventurer memory adventurer, Types.Item memory item) external {
+        adventurer.equipment.equipWaistArmor(item);
+    }
+
+    function equipFootArmor(Types.Adventurer memory adventurer, Types.Item memory item) external {
+        adventurer.equipment.equipFootArmor(item);
+    }
+
+    function equipHandArmor(Types.Adventurer memory adventurer, Types.Item memory item) external {
+        adventurer.equipment.equipHandArmor(item);
+    }
+
+    function equipNecklace(Types.Adventurer memory adventurer, Types.Item memory item) external {
+        adventurer.equipment.equipNecklace(item);
+    }
+
+    function equipRing(Types.Adventurer memory adventurer, Types.Item memory item) external {
+        adventurer.equipment.equipRing(item);
+    }
+
+    function equipWeapon(Types.Adventurer memory adventurer, Types.Item memory item) external {
+        adventurer.equipment.equipWeapon(item);
     }
 }

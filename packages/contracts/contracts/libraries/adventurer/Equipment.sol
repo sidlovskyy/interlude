@@ -158,7 +158,7 @@ library EquipmentLib {
         Types.Equipment memory self,
         Types.Item memory item
     ) internal pure {
-        if (LootLib.getSlot(item.id) == Types.Slot.Ring)
+        if (LootLib.getSlot(item.id) != Types.Slot.Ring)
             revert ItemIsNotRingError();
         self.ring = item;
     }
