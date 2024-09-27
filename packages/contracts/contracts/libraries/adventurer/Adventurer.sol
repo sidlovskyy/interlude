@@ -69,7 +69,7 @@ library AdventurerLib {
     function charismaItemDiscount(
         Types.Stats memory stats
     ) internal pure returns (uint16) {
-        return AdventurerConstants.CHARISMA_POTION_DISCOUNT * stats.charisma;
+        return AdventurerConstants.CHARISMA_ITEM_DISCOUNT * stats.charisma;
     }
 
     /// @notice Gets the item cost for the adventurer after applying any charisma discounts.
