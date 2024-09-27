@@ -205,7 +205,7 @@ library EquipmentLib {
         Types.Equipment memory self,
         Types.Slot slot,
         uint16 amount
-    ) external pure returns (uint8, uint8) {
+    ) internal pure returns (uint8, uint8) {
         Types.Item memory item;
         if (slot == Types.Slot.Weapon) {
             item = self.weapon;
