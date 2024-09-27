@@ -7,13 +7,15 @@ import "forge-std/console.sol";
 import "../../../contracts/libraries/Types.sol";
 
 import {BeastId, BeastSettings} from  "../../../contracts/libraries/beasts/BeastConstants.sol";
-import {ItemId} from  "../../../contracts/libraries/loot/LootConstants.sol";
+import {ItemUtils} from  "../../../contracts/libraries/loot/utils/ItemUtils.sol";
+import {ItemId, ItemSuffix} from  "../../../contracts/libraries/loot/LootConstants.sol";
 import {AdventurerConstants} from  "../../../contracts/libraries/adventurer/constants/AdventurerConstants.sol";
 import {StatsLib} from  "../../../contracts/libraries/adventurer/Stats.sol";
 import {EquipmentLib} from  "../../../contracts/libraries/adventurer/Equipment.sol";
 import {AdventurerLib} from  "../../../contracts/libraries/adventurer/Adventurer.sol";
 
 contract AdventurerMetaTest is Test {
+    using StatsLib for Types.Stats;
     using EquipmentLib for Types.Equipment;
     using AdventurerLib for Types.Adventurer;
 
@@ -1638,5 +1640,836 @@ contract AdventurerMetaTest is Test {
         );
     }
 
+    function test_get_level() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        assertEq(AdventurerLib.getLevel(adventurer), 1, "Level should be 1");
+
+        adventurer.xp = 4;
+        assertEq(AdventurerLib.getLevel(adventurer), 2, "Level should be 2");
+
+        adventurer.xp = 9;
+        assertEq(AdventurerLib.getLevel(adventurer), 3, "Level should be 3");
+
+        adventurer.xp = 16;
+        assertEq(AdventurerLib.getLevel(adventurer), 4, "Level should be 4");
+
+        // Max XP available for packing (2^13 - 1)
+        adventurer.xp = 8191;
+        assertEq(AdventurerLib.getLevel(adventurer), 90, "Level should be 90");
+
+        // Max u16 value
+        adventurer.xp = 65535;
+        assertEq(AdventurerLib.getLevel(adventurer), 255, "Level should be 255");
+    }
+
+    function test_charisma_health_discount_overflow() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+
+        // Max charisma
+        adventurer.stats.charisma = 255;
+        uint16 discount = AdventurerLib.charismaAdjustedPotionPrice(adventurer);
+        assertEq(discount, AdventurerConstants.MINIMUM_POTION_PRICE, "Discount should be minimum price");
+
+        // Set charisma to 0
+        adventurer.stats.charisma = 0;
+        discount = AdventurerLib.charismaAdjustedPotionPrice(adventurer);
+        assertEq(
+            discount,
+            uint16(AdventurerConstants.MINIMUM_POTION_PRICE) * AdventurerLib.getLevel(adventurer),
+            "No charisma potion price"
+        );
+    }
+
+    function test_charisma_item_discount_overflow() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        uint16 itemPrice = 15;
+
+        // No charisma case
+        adventurer.stats.charisma = 0;
+        assertEq(
+            AdventurerLib.charismaAdjustedItemPrice(adventurer.stats, itemPrice),
+            15,
+            "Should be no discount"
+        );
+
+        // Small discount case
+        adventurer.stats.charisma = 1;
+        assertEq(
+            AdventurerLib.charismaAdjustedItemPrice(adventurer.stats, itemPrice),
+            itemPrice - AdventurerConstants.CHARISMA_ITEM_DISCOUNT,
+            "Wrong discounted price"
+        );
+
+        // Underflow case
+        adventurer.stats.charisma = 255;
+        assertEq(
+            AdventurerLib.charismaAdjustedItemPrice(adventurer.stats, itemPrice),
+            AdventurerConstants.MINIMUM_ITEM_PRICE,
+            "Item should be minimum price"
+        );
+    }
+
+    function test_increase_xp() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+
+        // Increase adventurer XP by 4, should level up to 2
+        AdventurerLib.increaseAdventurerXp(adventurer, 4);
+        assertEq(AdventurerLib.getLevel(adventurer), 2, "Adventurer should be level 2");
+
+        // Double level up without spending previous stat point
+        AdventurerLib.increaseAdventurerXp(adventurer, 12);
+        assertEq(AdventurerLib.getLevel(adventurer), 4, "Adventurer should be level 4");
+    }
+
+    function test_apply_suffix_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+
+        // Apply suffix boost for 'of Power'
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Power);
+        assertEq(adventurer.stats.strength, 3, "Strength should be 3");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+
+        // Apply suffix boost for 'of Giant'
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Giant);
+        assertEq(adventurer.stats.strength, 3, "Strength should be 3");
+        assertEq(adventurer.stats.vitality, 3, "Vitality should be 3");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+
+        // Apply suffix boost for 'of Perfection'
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Perfection);
+        assertEq(adventurer.stats.strength, 4, "Strength should be 4");
+        assertEq(adventurer.stats.vitality, 4, "Vitality should be 4");
+        assertEq(adventurer.stats.dexterity, 1, "Dexterity should be 1");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+
+        // Apply suffix boost for 'of Rage'
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Rage);
+        assertEq(adventurer.stats.strength, 5, "Strength should be 5");
+        assertEq(adventurer.stats.vitality, 4, "Vitality should be 4");
+        assertEq(adventurer.stats.dexterity, 1, "Dexterity should be 1");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 1, "Wisdom should be 1");
+        assertEq(adventurer.stats.charisma, 1, "Charisma should be 1");
+
+        // Apply suffix boost for 'of Fury'
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Fury);
+        assertEq(adventurer.stats.strength, 5, "Strength should be 5");
+        assertEq(adventurer.stats.vitality, 5, "Vitality should be 5");
+        assertEq(adventurer.stats.dexterity, 1, "Dexterity should be 1");
+        assertEq(adventurer.stats.intelligence, 1, "Intelligence should be 1");
+        assertEq(adventurer.stats.wisdom, 1, "Wisdom should be 1");
+        assertEq(adventurer.stats.charisma, 2, "Charisma should be 2");
+    }
+
+    function test_remove_suffix_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.strength = 4;
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Power);
+        assertEq(adventurer.stats.strength, 1, "Strength should be 1");
+    }
+
+    function test_apply_power_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Power);
+        assertEq(adventurer.stats.strength, 3, "Strength should be 3");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_giant_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Giant);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 3, "Vitality should be 3");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_skill_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Skill);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 3, "Dexterity should be 3");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_perfection_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Perfection);
+        assertEq(adventurer.stats.strength, 1, "Strength should be 1");
+        assertEq(adventurer.stats.vitality, 1, "Vitality should be 1");
+        assertEq(adventurer.stats.dexterity, 1, "Dexterity should be 1");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_brilliance_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Brilliance);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 3, "Intelligence should be 3");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_enlightenment_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Enlightenment);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 3, "Wisdom should be 3");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_protection_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Protection);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 2, "Vitality should be 2");
+        assertEq(adventurer.stats.dexterity, 1, "Dexterity should be 1");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_anger_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Anger);
+        assertEq(adventurer.stats.strength, 2, "Strength should be 2");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 1, "Dexterity should be 1");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_rage_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Rage);
+        assertEq(adventurer.stats.strength, 1, "Strength should be 1");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 1, "Wisdom should be 1");
+        assertEq(adventurer.stats.charisma, 1, "Charisma should be 1");
+    }
+
+    function test_apply_fury_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Fury);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 1, "Vitality should be 1");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 1, "Intelligence should be 1");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 1, "Charisma should be 1");
+    }
+
+    function test_apply_vitriol_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Vitriol);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 2, "Intelligence should be 2");
+        assertEq(adventurer.stats.wisdom, 1, "Wisdom should be 1");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_fox_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_the_Fox);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 2, "Dexterity should be 2");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 1, "Charisma should be 1");
+    }
+
+    function test_apply_detection_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Detection);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 1, "Dexterity should be 1");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 2, "Wisdom should be 2");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_reflection_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Reflection);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 1, "Intelligence should be 1");
+        assertEq(adventurer.stats.wisdom, 2, "Wisdom should be 2");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_twins_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_the_Twins);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 3, "Charisma should be 3");
+    }
+
+    function test_apply_and_remove_power_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Power);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Power);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_giant_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Giant);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Giant);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_titans_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Titans);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Titans);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_skill_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Skill);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Skill);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_perfection_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Perfection);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Perfection);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_brilliance_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Brilliance);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Brilliance);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_enlightenment_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Enlightenment);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Enlightenment);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_protection_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Protection);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Protection);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_anger_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Anger);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Anger);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_rage_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Rage);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Rage);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_fury_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Fury);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Fury);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_vitriol_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Vitriol);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Vitriol);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_fox_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_the_Fox);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_the_Fox);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_detection_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Detection);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Detection);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_reflection_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_Reflection);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_Reflection);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_and_remove_twins_boost() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        adventurer.stats.applySuffixBoost(ItemSuffix.of_the_Twins);
+        adventurer.stats.removeSuffixBoost(ItemSuffix.of_the_Twins);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_get_and_apply_stats() public pure {
+        Types.Adventurer memory adventurer = Types.Adventurer({
+            health: 100,
+            xp: 1,
+            stats: Types.Stats({
+            strength: 0,
+            dexterity: 0,
+            vitality: 0,
+            intelligence: 0,
+            wisdom: 0,
+            charisma: 0,
+            luck: 0
+        }),
+            gold: 40,
+            equipment: Types.Equipment({
+            weapon: Types.Item({id: ItemId.Wand, xp: 225}),
+            chest: Types.Item({id: ItemId.DivineRobe, xp: 65535}),
+            head: Types.Item({id: ItemId.DivineHood, xp: 225}),
+            waist: Types.Item({id: ItemId.BrightsilkSash, xp: 225}),
+            foot: Types.Item({id: ItemId.DivineSlippers, xp: 1000}),
+            hand: Types.Item({id: ItemId.DivineGloves, xp: 224}),
+            neck: Types.Item({id: ItemId.Amulet, xp: 1}),
+            ring: Types.Item({id: ItemId.GoldRing, xp: 1})
+        }),
+            beastHealth: 20,
+            statUpgradesAvailable: 0,
+            battleActionCount: 0,
+            mutated: false,
+            awaitingItemSpecials: false
+        });
+
+        Types.Stats memory statBoosts = adventurer.equipment.getStatBoosts(1);
+        assertEq(statBoosts.strength, 1, "Wrong strength");
+        assertEq(statBoosts.vitality, 2, "Wrong vitality");
+        assertEq(statBoosts.dexterity, 4, "Wrong dexterity");
+        assertEq(statBoosts.intelligence, 2, "Wrong intelligence");
+        assertEq(statBoosts.wisdom, 5, "Wrong wisdom");
+        assertEq(statBoosts.charisma, 1, "Wrong charisma");
+        assertEq(statBoosts.luck, 0, "Wrong luck");
+    }
+
+    function test_apply_stats() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+
+        Types.Stats memory boostStats = Types.Stats({
+            strength: 5, dexterity: 1, vitality: 5, intelligence: 1, wisdom: 1, charisma: 2, luck: 1
+        });
+
+        adventurer.stats.applyStats(boostStats);
+        assertEq(adventurer.stats.strength, 5, "Strength should be 5");
+        assertEq(adventurer.stats.dexterity, 1, "Dexterity should be 1");
+        assertEq(adventurer.stats.vitality, 5, "Vitality should be 5");
+        assertEq(adventurer.stats.intelligence, 1, "Intelligence should be 1");
+        assertEq(adventurer.stats.wisdom, 1, "Wisdom should be 1");
+        assertEq(adventurer.stats.charisma, 2, "Charisma should be 2");
+    }
+
+    function test_apply_stats_zero() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+
+        Types.Stats memory boostStats = Types.Stats({
+            strength: 0, dexterity: 0, vitality: 0, intelligence: 0, wisdom: 0, charisma: 0, luck: 0
+        });
+
+        adventurer.stats.applyStats(boostStats);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_apply_stats_max() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+
+        Types.Stats memory boostStats = Types.Stats({
+            strength: 255, dexterity: 255, vitality: 255, intelligence: 255, wisdom: 255, charisma: 255, luck: 255
+        });
+
+        adventurer.stats.applyStats(boostStats);
+        assertEq(adventurer.stats.strength, 255, "Strength should be max");
+        assertEq(adventurer.stats.dexterity, 255, "Dexterity should be max");
+        assertEq(adventurer.stats.vitality, 255, "Vitality should be max");
+        assertEq(adventurer.stats.intelligence, 255, "Intelligence should be max");
+        assertEq(adventurer.stats.wisdom, 255, "Wisdom should be max");
+        assertEq(adventurer.stats.charisma, 255, "Charisma should be max");
+    }
+
+    function test_remove_stats() public pure {
+        Types.Adventurer memory adventurer = Types.Adventurer({
+            health: 100,
+            xp: 1,
+            stats: Types.Stats({
+            strength: 5,
+            dexterity: 4,
+            vitality: 3,
+            intelligence: 2,
+            wisdom: 1,
+            charisma: 0,
+            luck: 0
+        }),
+            gold: 40,
+            equipment: Types.Equipment({
+            weapon: Types.Item({id: 1, xp: 225}),
+            chest: Types.Item({id: 2, xp: 65535}),
+            head: Types.Item({id: 3, xp: 225}),
+            waist: Types.Item({id: 4, xp: 225}),
+            foot: Types.Item({id: 5, xp: 1000}),
+            hand: Types.Item({id: 6, xp: 224}),
+            neck: Types.Item({id: 7, xp: 1}),
+            ring: Types.Item({id: 8, xp: 1})
+        }),
+            beastHealth: 20,
+            statUpgradesAvailable: 0,
+            battleActionCount: 0,
+            mutated: false,
+            awaitingItemSpecials: false
+        });
+
+        Types.Stats memory boostStats = Types.Stats({
+            strength: 5, dexterity: 4, vitality: 3, intelligence: 2, wisdom: 1, charisma: 0, luck: 1
+        });
+
+        adventurer.stats.removeStats(boostStats);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_remove_stats_zero() public pure {
+        Types.Adventurer memory adventurer = Types.Adventurer({
+            health: 100,
+            xp: 1,
+            stats: Types.Stats({
+            strength: 5,
+            dexterity: 4,
+            vitality: 3,
+            intelligence: 2,
+            wisdom: 1,
+            charisma: 0,
+            luck: 0
+        }),
+            gold: 40,
+            equipment: Types.Equipment({
+            weapon: Types.Item({id: 1, xp: 225}),
+            chest: Types.Item({id: 2, xp: 65535}),
+            head: Types.Item({id: 3, xp: 225}),
+            waist: Types.Item({id: 4, xp: 225}),
+            foot: Types.Item({id: 5, xp: 1000}),
+            hand: Types.Item({id: 6, xp: 224}),
+            neck: Types.Item({id: 7, xp: 1}),
+            ring: Types.Item({id: 8, xp: 1})
+        }),
+            beastHealth: 20,
+            statUpgradesAvailable: 0,
+            battleActionCount: 0,
+            mutated: false,
+            awaitingItemSpecials: false
+        });
+
+        Types.Stats memory boostStats = Types.Stats({
+            strength: 0, dexterity: 0, vitality: 0, intelligence: 0, wisdom: 0, charisma: 0, luck: 0
+        });
+
+        adventurer.stats.removeStats(boostStats);
+        assertEq(adventurer.stats.strength, 5, "Strength should be 5");
+        assertEq(adventurer.stats.dexterity, 4, "Dexterity should be 4");
+        assertEq(adventurer.stats.vitality, 3, "Vitality should be 3");
+        assertEq(adventurer.stats.intelligence, 2, "Intelligence should be 2");
+        assertEq(adventurer.stats.wisdom, 1, "Wisdom should be 1");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_remove_stats_max() public pure {
+        Types.Adventurer memory adventurer = Types.Adventurer({
+            health: 100,
+            xp: 1,
+            stats: Types.Stats({
+            strength: 255,
+            dexterity: 255,
+            vitality: 255,
+            intelligence: 255,
+            wisdom: 255,
+            charisma: 255,
+            luck: 0
+        }),
+            gold: 40,
+            equipment: Types.Equipment({
+            weapon: Types.Item({id: 1, xp: 225}),
+            chest: Types.Item({id: 2, xp: 65535}),
+            head: Types.Item({id: 3, xp: 225}),
+            waist: Types.Item({id: 4, xp: 225}),
+            foot: Types.Item({id: 5, xp: 1000}),
+            hand: Types.Item({id: 6, xp: 224}),
+            neck: Types.Item({id: 7, xp: 1}),
+            ring: Types.Item({id: 8, xp: 1})
+        }),
+            beastHealth: 20,
+            statUpgradesAvailable: 0,
+            battleActionCount: 0,
+            mutated: false,
+            awaitingItemSpecials: false
+        });
+
+        Types.Stats memory boostStats = Types.Stats({
+            strength: 255, dexterity: 255, vitality: 255, intelligence: 255, wisdom: 255, charisma: 255, luck: 255
+        });
+
+        adventurer.stats.removeStats(boostStats);
+        assertEq(adventurer.stats.strength, 0, "Strength should be 0");
+        assertEq(adventurer.stats.dexterity, 0, "Dexterity should be 0");
+        assertEq(adventurer.stats.vitality, 0, "Vitality should be 0");
+        assertEq(adventurer.stats.intelligence, 0, "Intelligence should be 0");
+        assertEq(adventurer.stats.wisdom, 0, "Wisdom should be 0");
+        assertEq(adventurer.stats.charisma, 0, "Charisma should be 0");
+    }
+
+    function test_get_discovery() public pure {
+        uint8 adventurerLevel = 1;
+        uint8 discoveryRnd = 1;
+        uint8 discoveryAmountRnd1 = 2;
+        uint8 discoveryAmountRnd2 = 3;
+
+        // discover gold
+        (Types.DiscoveryType discoveryType, uint16 amount, uint8 loot) = AdventurerLib.getDiscovery(
+            adventurerLevel, discoveryRnd, discoveryAmountRnd1, discoveryAmountRnd2
+        );
+        assertTrue(discoveryType == Types.DiscoveryType.Gold, "Should have found gold");
+        assertEq(amount, 1, "Should have found 1 gold");
+
+        // discover health
+        discoveryRnd = 140;
+        (discoveryType, amount, loot) = AdventurerLib.getDiscovery(
+            adventurerLevel, discoveryRnd, discoveryAmountRnd1, discoveryAmountRnd2
+        );
+        assertTrue(discoveryType == Types.DiscoveryType.Health, "Should have found health");
+        assertEq(amount, 2, "Should have found 2 health");
+
+        // discover non-rare loot (low RNG)
+        discoveryRnd = 255;
+        (discoveryType, amount, loot) = AdventurerLib.getDiscovery(
+            adventurerLevel, discoveryRnd, discoveryAmountRnd1, discoveryAmountRnd2
+        );
+        if (discoveryType == Types.DiscoveryType.Loot) {
+            uint8[] memory t5Items = ItemUtils.getT5Items();
+            bool found = false;
+            for (uint256 index = 0; index < t5Items.length; index++) {
+                if (loot == t5Items[index]) {
+                    found = true;
+                    break;
+                }
+            }
+            assertTrue(found, "Should have found T5 loot");
+        } else {
+            revert("Should have found T5 loot");
+        }
+
+        // increase discoveryAmountRnd1 above 50% of u8 range to get to next loot tier
+        discoveryAmountRnd1 = 128;
+        (discoveryType, amount, loot) = AdventurerLib.getDiscovery(
+            adventurerLevel, discoveryRnd, discoveryAmountRnd1, discoveryAmountRnd2
+        );
+        if (discoveryType == Types.DiscoveryType.Loot) {
+            uint8[] memory t4Items = ItemUtils.getT4Items();
+            bool found = false;
+            for (uint256 index = 0; index < t4Items.length; index++) {
+                if (loot == t4Items[index]) {
+                    found = true;
+                    break;
+                }
+            }
+            require(found, "Should have found T4 loot");
+        } else {
+            revert("Should have found T4 loot");
+        }
+
+        // increase discoveryAmountRnd1 above 80% of u8 range (255) to get to next loot tier
+        discoveryAmountRnd1 = 204;
+        (discoveryType, amount, loot) = AdventurerLib.getDiscovery(
+            adventurerLevel, discoveryRnd, discoveryAmountRnd1, discoveryAmountRnd2
+        );
+        if (discoveryType == Types.DiscoveryType.Loot) {
+            uint8[] memory t3Items = ItemUtils.getT3Items();
+            bool found = false;
+            for (uint256 index = 0; index < t3Items.length; index++) {
+                if (loot == t3Items[index]) {
+                    found = true;
+                    break;
+                }
+            }
+            require(found, "Should have found T3 loot");
+        } else {
+            revert("Should have found T3 loot");
+        }
+
+        // increase discoveryAmountRnd1 above 92% of u8 range (255) to get to next loot tier
+        discoveryAmountRnd1 = 235;
+        (discoveryType, amount, loot) = AdventurerLib.getDiscovery(
+            adventurerLevel, discoveryRnd, discoveryAmountRnd1, discoveryAmountRnd2
+        );
+        if (discoveryType == Types.DiscoveryType.Loot) {
+            uint8[] memory t2Items = ItemUtils.getT2Items();
+            bool found = false;
+            for (uint256 index = 0; index < t2Items.length; index++) {
+                if (loot == t2Items[index]) {
+                    found = true;
+                    break;
+                }
+            }
+            require(found, "Should have found T2 loot");
+        } else {
+            revert("Should have found T2 loot");
+        }
+
+        // increase discoveryAmountRnd1 above 98% of u8 range (255) to get to next loot tier
+        discoveryAmountRnd1 = 250;
+        (discoveryType, amount, loot) = AdventurerLib.getDiscovery(
+            adventurerLevel, discoveryRnd, discoveryAmountRnd1, discoveryAmountRnd2
+        );
+        if (discoveryType == Types.DiscoveryType.Loot) {
+            uint8[] memory t1Items = ItemUtils.getT1Items();
+            bool found = false;
+            for (uint256 index = 0; index < t1Items.length; index++) {
+                if (loot == t1Items[index]) {
+                    found = true;
+                    break;
+                }
+            }
+            require(found, "Should have found T1 loot");
+        } else {
+            revert("Should have found T1 loot");
+        }
+    }
 
 }

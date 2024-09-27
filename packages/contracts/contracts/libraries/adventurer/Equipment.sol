@@ -366,7 +366,7 @@ library EquipmentLib {
         uint8 itemId
     ) public pure returns (bool) {
         Types.Slot slot = LootLib.getSlot(itemId);
-        if (slot == Types.Slot.None) return true;
+        if (slot == Types.Slot.None) return false;
         if (slot == Types.Slot.Weapon && equipment.weapon.id == 0) return true;
         if (slot == Types.Slot.Chest && equipment.chest.id == 0) return true;
         if (slot == Types.Slot.Head && equipment.head.id == 0) return true;
@@ -375,7 +375,7 @@ library EquipmentLib {
         if (slot == Types.Slot.Hand && equipment.hand.id == 0) return true;
         if (slot == Types.Slot.Neck && equipment.neck.id == 0) return true;
         if (slot == Types.Slot.Ring && equipment.ring.id == 0) return true;
-        revert InvalidSlotError();
+        return false;
     }
 
     /// @notice Checks if the adventurer has a given item equipped

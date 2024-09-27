@@ -61,7 +61,7 @@ library AdventurerLib {
     function charismaPotionDiscount(
         Types.Stats memory stats
     ) internal pure returns (uint16) {
-        return AdventurerConstants.CHARISMA_POTION_DISCOUNT * stats.charisma;
+        return uint16(AdventurerConstants.CHARISMA_POTION_DISCOUNT) * stats.charisma;
     }
 
     /// @notice Calculates the charisma item discount for the adventurer based on their charisma stat.
@@ -69,7 +69,7 @@ library AdventurerLib {
     function charismaItemDiscount(
         Types.Stats memory stats
     ) internal pure returns (uint16) {
-        return AdventurerConstants.CHARISMA_ITEM_DISCOUNT * stats.charisma;
+        return uint16(AdventurerConstants.CHARISMA_ITEM_DISCOUNT) * stats.charisma;
     }
 
     /// @notice Gets the item cost for the adventurer after applying any charisma discounts.
@@ -94,7 +94,7 @@ library AdventurerLib {
         Types.Adventurer memory adventurer
     ) external pure returns (uint16) {
         uint16 charismaDiscount = charismaPotionDiscount(adventurer.stats);
-        uint16 potionPrice = AdventurerConstants.BASE_POTION_PRICE * getLevel(adventurer);
+        uint16 potionPrice = uint16(AdventurerConstants.BASE_POTION_PRICE) * getLevel(adventurer);
 
         if (charismaDiscount >= potionPrice) {
             return AdventurerConstants.MINIMUM_POTION_PRICE;
