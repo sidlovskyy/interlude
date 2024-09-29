@@ -1287,8 +1287,8 @@ contract GameTest is DiamondTest {
         // buy two items
         uint8[] memory marketInventory = game.getMarket(ADVENTURER_ID);
         Types.ItemPurchase[] memory itemsToPurchase = new Types.ItemPurchase[](2);
-        Types.ItemPurchase memory purchaseAndEquip = Types.ItemPurchase({itemId: marketInventory[4], equip: true});
-        Types.ItemPurchase memory purchaseAndNotEquip = Types.ItemPurchase({itemId: marketInventory[3], equip: false});
+        Types.ItemPurchase memory purchaseAndEquip = Types.ItemPurchase({itemId: marketInventory[3], equip: true});
+        Types.ItemPurchase memory purchaseAndNotEquip = Types.ItemPurchase({itemId: marketInventory[2], equip: false});
         itemsToPurchase[0] = purchaseAndEquip;
         itemsToPurchase[1] = purchaseAndNotEquip;
 
