@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import "forge-std/console.sol";
+import "forge-std/Test.sol";
 
 import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 
@@ -36,6 +36,7 @@ import {InfoFacet} from "../../contracts/facets/InfoFacet.sol";
 import {ItemsFacet} from "../../contracts/facets/ItemsFacet.sol";
 import {RandomnessFacet} from "../../contracts/facets/RandomnessFacet.sol";
 import {UpgradeFacet} from "../../contracts/facets/UpgradeFacet.sol";
+import {TestingFacet} from "../utils/TestingFacet.sol";
 
 import {IGame} from "../../contracts/facets/interfaces/IGame.sol";
 
@@ -67,7 +68,7 @@ contract GameTest is DiamondTest {
         _diamondInit = new DiamondInit();
         _diamondCutFacet = new DiamondCutFacet();
 
-        IDiamondCut.FacetCut[] memory cuts = new IDiamondCut.FacetCut[](11);
+        IDiamondCut.FacetCut[] memory cuts = new IDiamondCut.FacetCut[](12);
 
         cuts[0] = IDiamondCut.FacetCut({
             facetAddress: address(new DiamondLoupeFacet()),
@@ -133,6 +134,12 @@ contract GameTest is DiamondTest {
             facetAddress: address(new UpgradeFacet()),
             action: IDiamondCut.FacetCutAction.Add,
             functionSelectors: generateSelectors("UpgradeFacet")
+        });
+
+        cuts[11] = IDiamondCut.FacetCut({
+            facetAddress: address(new TestingFacet()),
+            action: IDiamondCut.FacetCutAction.Add,
+            functionSelectors: generateSelectors("TestingFacet")
         });
 
         _cuts = cuts;
@@ -1738,9 +1745,344 @@ contract GameTest is DiamondTest {
         assertEq(metadata.birthDate, startingTime, "Birth date not set correctly");
     }
 
-    // TODO: A lot of tests are missing here. To be added
+    function test_adventurer_death_ranking() public {
+        // deploy_game
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
 
-    function testUpdateAdventurerName() public {
+        address gameAddress = address(game);
+        TestingFacet gameTestFacet = TestingFacet(gameAddress);
+
+        // Create four adventurers
+        Types.Adventurer memory adventurer1 = AdventurerLib.createAdventurer(ItemId.Wand);
+        Types.Adventurer memory adventurer2 = AdventurerLib.createAdventurer(ItemId.Wand);
+        Types.Adventurer memory adventurer3 = AdventurerLib.createAdventurer(ItemId.Wand);
+        Types.Adventurer memory adventurer4 = AdventurerLib.createAdventurer(ItemId.Wand);
+        Types.Adventurer memory adventurer5 = AdventurerLib.createAdventurer(ItemId.Wand);
+
+        // Mint adventurer tokens
+        gameTestFacet.mintToken(address(this), 1);
+        gameTestFacet.mintToken(address(this), 2);
+        gameTestFacet.mintToken(address(this), 3);
+        gameTestFacet.mintToken(address(this), 4);
+        gameTestFacet.mintToken(address(this), 5);
+
+        // Set different XP values to create a ranking
+        adventurer1.xp = 50;
+        adventurer2.xp = 200;
+        adventurer3.xp = 300;
+        adventurer4.xp = 250;
+        adventurer5.xp = 225;
+
+        // Save adventurers to state
+        gameTestFacet.setAdventurer(1, adventurer1);
+        gameTestFacet.setAdventurer(2, adventurer2);
+        gameTestFacet.setAdventurer(3, adventurer3);
+        gameTestFacet.setAdventurer(4, adventurer4);
+        gameTestFacet.setAdventurer(5, adventurer5);
+
+        // Set metadata for each adventurer
+        uint64 currentTimestamp = 1000000;
+        Types.AdventurerMetadata memory metadata = Types.AdventurerMetadata({
+            birthDate: currentTimestamp,
+            deathDate: 0,
+            rankAtDeath: 0,
+            itemSpecialsSeed: 0,
+            levelSeed: 0,
+            delayStatReveal: false
+        });
+
+        gameTestFacet.setAdventurerMetadata(1, metadata);
+        gameTestFacet.setAdventurerMetadata(2, metadata);
+        gameTestFacet.setAdventurerMetadata(3, metadata);
+        gameTestFacet.setAdventurerMetadata(4, metadata);
+        gameTestFacet.setAdventurerMetadata(5, metadata);
+
+        // Process adventurer deaths
+        gameTestFacet._processAdventurerDeath(adventurer1, 1, 0, 0, false);
+        gameTestFacet._processAdventurerDeath(adventurer2, 2, 0, 0, false);
+        gameTestFacet._processAdventurerDeath(adventurer3, 3, 0, 0, false);
+        gameTestFacet._processAdventurerDeath(adventurer4, 4, 0, 0, false);
+
+        // Check leaderboard
+        Types.Leaderboard memory leaderboard = game.getLeaderboard();
+        assertEq(leaderboard.first.adventurerId, 3, "P3 should be 1st on LB");
+        assertEq(leaderboard.second.adventurerId, 4, "P4 should be 2nd on LB");
+        assertEq(leaderboard.third.adventurerId, 2, "P2 should be 3rd on LB");
+
+        // Check rank at death
+        Types.AdventurerMetadata memory metadata1 = game.getAdventurerMeta(1);
+        Types.AdventurerMetadata memory metadata2 = game.getAdventurerMeta(2);
+        Types.AdventurerMetadata memory metadata3 = game.getAdventurerMeta(3);
+        Types.AdventurerMetadata memory metadata4 = game.getAdventurerMeta(4);
+
+        assertEq(metadata1.rankAtDeath, 0, "P1 should be death rank 0");
+        assertEq(metadata2.rankAtDeath, 1, "P2 should be death rank 1");
+        assertEq(metadata3.rankAtDeath, 1, "P3 should be death rank 1");
+        assertEq(metadata4.rankAtDeath, 2, "P4 should be death rank 2");
+
+        // Adventurer 5 dies and finishes 3rd
+        gameTestFacet._processAdventurerDeath(adventurer5, 5, 0, 0, false);
+
+        // Check leaderboard
+        leaderboard = game.getLeaderboard();
+        assertEq(leaderboard.first.adventurerId, 3, "P3 should be 1st on LB");
+        assertEq(leaderboard.second.adventurerId, 4, "P4 should be 2nd on LB");
+        assertEq(leaderboard.third.adventurerId, 5, "P5 should be 3rd on LB");
+
+        // Check rank at death for Adventurer 5
+        Types.AdventurerMetadata memory metadata5 = game.getAdventurerMeta(5);
+        assertEq(metadata5.rankAtDeath, 3, "P5 should be death rank 3");
+
+        // Verify other adventurers' death ranks
+        assertEq(metadata1.rankAtDeath, 0, "P1 should be death rank 0");
+        assertEq(metadata2.rankAtDeath, 1, "P2 should be death rank 1");
+        assertEq(metadata3.rankAtDeath, 1, "P3 should be death rank 1");
+        assertEq(metadata4.rankAtDeath, 2, "P4 should be death rank 2");
+    }
+
+    function test_get_and_set_adventurer_name() public {
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        address gameAddress = address(game);
+        TestingFacet gameTestFacet = TestingFacet(gameAddress);
+
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+
+        gameTestFacet.setAdventurer(1, adventurer);
+        gameTestFacet.setAdventurerName(1, "test1");
+        gameTestFacet.mintToken(address(this), 1);
+
+        Types.AdventurerMetadata memory metadata = Types.AdventurerMetadata({
+            birthDate: startingTime,
+            deathDate: 0,
+            rankAtDeath: 0,
+            itemSpecialsSeed: 0,
+            levelSeed: 0,
+            delayStatReveal: false
+        });
+
+        gameTestFacet.setAdventurerMetadata(1, metadata);
+
+        string memory adventurerName = game.getAdventurerName(1);
+        assertEq(adventurerName, "test1", "Name not set correctly");
+
+        game.updateAdventurerName(1, "test2");
+
+        adventurerName = game.getAdventurerName(1);
+        assertEq(adventurerName, "test2", "Name not updated correctly");
+    }
+
+    function test_process_item_level_up_item_prefix_unlock() public {
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        address gameAddress = address(game);
+        TestingFacet gameTestFacet = TestingFacet(gameAddress);
+
+        gameTestFacet._setItemSpecialsSeed(1, 123);
+
+        // Initialize adventurer with greatness 19 wand
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        assertEq(adventurer.equipment.weapon.id, ItemId.Wand, "Weapon not set correctly");
+        adventurer.equipment.weapon.xp = 361;
+
+        // Set adventurer ID 1 to our adventurer
+        gameTestFacet.setAdventurer(1, adventurer);
+
+        // Verify adventurer has been set
+        adventurer = game.getAdventurer(1);
+        uint prevStatUpgradesAvailable = adventurer.statUpgradesAvailable;
+        assertEq(adventurer.equipment.weapon.id, ItemId.Wand, "Weapon not set correctly");
+        assertEq(adventurer.equipment.weapon.xp, 361, "XP not set correctly");
+
+        // Call internal _processItemLevelUp function and verify results
+        (Types.ItemLeveledUp memory itemLeveledUpEvent,) = gameTestFacet._processItemLevelUp(
+            adventurer, 1, adventurer.equipment.weapon, 18, 19
+        );
+
+        // Verify event details
+        assertEq(itemLeveledUpEvent.itemId, ItemId.Wand, "Item ID is wrong");
+        assertEq(itemLeveledUpEvent.previousLevel, 18, "Previous level is wrong");
+        assertEq(itemLeveledUpEvent.newLevel, 19, "New level is wrong");
+        assertEq(itemLeveledUpEvent.suffixUnlocked, false, "Suffix should not be unlocked");
+        assertEq(itemLeveledUpEvent.prefixesUnlocked, true, "Prefixes should be unlocked");
+        assertTrue(itemLeveledUpEvent.specials.special1 != 0, "Special1 should be set");
+        assertTrue(itemLeveledUpEvent.specials.special2 != 0, "Special2 should be set");
+        assertTrue(itemLeveledUpEvent.specials.special3 != 0, "Special3 should be set");
+        assertEq(adventurer.statUpgradesAvailable, prevStatUpgradesAvailable, "Wrong stats available");
+    }
+
+    function test_process_item_level_up_item_suffix_unlock() public {
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        address gameAddress = address(game);
+        TestingFacet gameTestFacet = TestingFacet(gameAddress);
+
+        gameTestFacet._setItemSpecialsSeed(1, 123);
+
+        // Initialize adventurer with greatness 15 wand
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        assertEq(adventurer.equipment.weapon.id, ItemId.Wand, "Weapon not set correctly");
+        adventurer.equipment.weapon.xp = 225;
+
+        // Set adventurer ID 1 to our adventurer
+        gameTestFacet.setAdventurer(1, adventurer);
+
+        // Verify adventurer has been set
+        adventurer = game.getAdventurer(1);
+        uint prevStatUpgradesAvailable = adventurer.statUpgradesAvailable;
+        assertEq(adventurer.equipment.weapon.id, ItemId.Wand, "Weapon not set correctly");
+        assertEq(adventurer.equipment.weapon.xp, 225, "XP not set correctly");
+
+        // Call internal _processItemLevelUp function and verify results
+        (Types.ItemLeveledUp memory itemLeveledUpEvent,) = gameTestFacet._processItemLevelUp(
+            adventurer, 1, adventurer.equipment.weapon, 14, 15
+        );
+
+        // Verify event details
+        assertEq(itemLeveledUpEvent.itemId, ItemId.Wand, "Item ID is wrong");
+        assertEq(itemLeveledUpEvent.previousLevel, 14, "Previous level is wrong");
+        assertEq(itemLeveledUpEvent.newLevel, 15, "New level is wrong");
+        assertEq(itemLeveledUpEvent.suffixUnlocked, true, "Suffix should be unlocked");
+        assertEq(itemLeveledUpEvent.prefixesUnlocked, false, "Prefix should not be unlocked");
+        assertTrue(itemLeveledUpEvent.specials.special1 != 0, "Special1 should be set");
+        assertTrue(itemLeveledUpEvent.specials.special2 == 0, "Special2 should be unset");
+        assertTrue(itemLeveledUpEvent.specials.special3 == 0, "Special3 should be unset");
+        assertEq(adventurer.statUpgradesAvailable, prevStatUpgradesAvailable, "Wrong stats available");
+    }
+
+    function test_process_item_level_up_no_specials_unlock() public {
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        address gameAddress = address(game);
+        TestingFacet gameTestFacet = TestingFacet(gameAddress);
+
+        gameTestFacet._setItemSpecialsSeed(1, 123);
+
+        // Initialize adventurer with greatness 14 wand
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        assertEq(adventurer.equipment.weapon.id, ItemId.Wand, "Weapon not set correctly");
+        adventurer.equipment.weapon.xp = 200;
+
+        // Set adventurer ID 1 to our adventurer
+        gameTestFacet.setAdventurer(1, adventurer);
+
+        // Verify adventurer has been set
+        adventurer = game.getAdventurer(1);
+        uint prevStatUpgradesAvailable = adventurer.statUpgradesAvailable;
+        assertEq(adventurer.equipment.weapon.id, ItemId.Wand, "Weapon not set correctly");
+        assertEq(adventurer.equipment.weapon.xp, 200, "XP not set correctly");
+
+        // Call internal _processItemLevelUp function and verify results
+        (Types.ItemLeveledUp memory itemLeveledUpEvent,) = gameTestFacet._processItemLevelUp(
+            adventurer, 1, adventurer.equipment.weapon, 13, 14
+        );
+
+        // Verify event details
+        assertEq(itemLeveledUpEvent.itemId, ItemId.Wand, "Item ID is wrong");
+        assertEq(itemLeveledUpEvent.previousLevel, 13, "Previous level is wrong");
+        assertEq(itemLeveledUpEvent.newLevel, 14, "New level is wrong");
+        assertEq(itemLeveledUpEvent.suffixUnlocked, false, "Suffix should not be unlocked");
+        assertEq(itemLeveledUpEvent.prefixesUnlocked, false, "Prefix should not be unlocked");
+        assertTrue(itemLeveledUpEvent.specials.special1 == 0, "Special1 should not be set");
+        assertTrue(itemLeveledUpEvent.specials.special2 == 0, "Special2 should not be set");
+        assertTrue(itemLeveledUpEvent.specials.special3 == 0, "Special3 should not be set");
+        assertEq(adventurer.statUpgradesAvailable, prevStatUpgradesAvailable, "Wrong stats available");
+    }
+
+    function test_process_item_level_up_greatness_20() public {
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        address gameAddress = address(game);
+        TestingFacet gameTestFacet = TestingFacet(gameAddress);
+
+        gameTestFacet._setItemSpecialsSeed(1, 123);
+
+        // Initialize adventurer with a G18 wand
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        assertEq(adventurer.equipment.weapon.id, ItemId.Wand, "Weapon not set correctly");
+        adventurer.equipment.weapon.xp = 400;
+
+        // Set adventurer ID 1 to our adventurer
+        gameTestFacet.setAdventurer(1, adventurer);
+
+        // Verify adventurer has been set
+        adventurer = game.getAdventurer(1);
+        uint prevStatUpgradesAvailable = adventurer.statUpgradesAvailable;
+        assertEq(adventurer.equipment.weapon.id, ItemId.Wand, "Weapon not set correctly");
+        assertEq(adventurer.equipment.weapon.xp, 400, "XP not set correctly");
+
+        // Call internal _processItemLevelUp function and verify results
+        Types.ItemLeveledUp memory itemLeveledUpEvent;
+        (itemLeveledUpEvent, adventurer) = gameTestFacet._processItemLevelUp(
+            adventurer, 1, adventurer.equipment.weapon, 19, 20
+        );
+
+        // Verify event details
+        assertEq(itemLeveledUpEvent.itemId, ItemId.Wand, "Item ID is wrong");
+        assertEq(itemLeveledUpEvent.previousLevel, 19, "Previous level is wrong");
+        assertEq(itemLeveledUpEvent.newLevel, 20, "New level is wrong");
+        assertEq(itemLeveledUpEvent.suffixUnlocked, false, "Suffix should not be unlocked");
+        assertEq(itemLeveledUpEvent.prefixesUnlocked, false, "Prefix should not be unlocked");
+        assertTrue(itemLeveledUpEvent.specials.special1 != 0, "Special1 should be set");
+        assertTrue(itemLeveledUpEvent.specials.special2 != 0, "Special2 should be set");
+        assertTrue(itemLeveledUpEvent.specials.special3 != 0, "Special3 should be set");
+        assertEq(adventurer.statUpgradesAvailable, prevStatUpgradesAvailable + 1, "Wrong stats available");
+    }
+
+    function test_process_item_level_up_item_suffix_and_prefix_unlock() public {
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        address gameAddress = address(game);
+        TestingFacet gameTestFacet = TestingFacet(gameAddress);
+
+        gameTestFacet._setItemSpecialsSeed(1, 123);
+
+        // Initialize adventurer with greatness 19 wand
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        assertEq(adventurer.equipment.weapon.id, ItemId.Wand, "Weapon not set correctly");
+        adventurer.equipment.weapon.xp = 361;
+
+        // Set adventurer ID 1 to our adventurer
+        gameTestFacet.setAdventurer(1, adventurer);
+
+        // Verify adventurer has been set
+        adventurer = game.getAdventurer(1);
+        uint prevStatUpgradesAvailable = adventurer.statUpgradesAvailable;
+        assertEq(adventurer.equipment.weapon.id, ItemId.Wand, "Weapon not set correctly");
+        assertEq(adventurer.equipment.weapon.xp, 361, "XP not set correctly");
+
+        // Call internal _processItemLevelUp function and verify results
+        (Types.ItemLeveledUp memory itemLeveledUpEvent,) = gameTestFacet._processItemLevelUp(
+            adventurer, 1, adventurer.equipment.weapon, 14, 19
+        );
+
+        // Verify event details
+        assertEq(itemLeveledUpEvent.itemId, ItemId.Wand, "Item ID is wrong");
+        assertEq(itemLeveledUpEvent.previousLevel, 14, "Previous level is wrong");
+        assertEq(itemLeveledUpEvent.newLevel, 19, "New level is wrong");
+        assertEq(itemLeveledUpEvent.suffixUnlocked, true, "Suffix should be unlocked");
+        assertEq(itemLeveledUpEvent.prefixesUnlocked, true, "Prefix should be unlocked");
+        assertTrue(itemLeveledUpEvent.specials.special1 != 0, "Special1 should be set");
+        assertTrue(itemLeveledUpEvent.specials.special2 != 0, "Special2 should be set");
+        assertTrue(itemLeveledUpEvent.specials.special3 != 0, "Special3 should be set");
+        assertEq(adventurer.statUpgradesAvailable, prevStatUpgradesAvailable, "Wrong stats available");
+    }
+
+    function test_update_adventurer_name() public {
         // Deploy the game
         uint64 startingBlock = 1000;
         uint64 startingTime = 1696201757;
@@ -1764,7 +2106,43 @@ contract GameTest is DiamondTest {
         assertEq(keccak256(abi.encodePacked(updatedName)), keccak256(abi.encodePacked(newName)), "Name not updated correctly");
     }
 
-    // TODO: Tests are missing here. To be added
+    function test_update_adventurer_name_dead() public {
+        uint64 startingBlock = 1000;
+        uint64 startingTime = 1696201757;
+        (IGame game,) = deployGame(startingBlock, startingTime, 0);
+
+        address gameAddress = address(game);
+        TestingFacet gameTestFacet = TestingFacet(gameAddress);
+
+        // Create a new adventurer and set to state
+        Types.Adventurer memory newAdventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        gameTestFacet.setAdventurer(1, newAdventurer);
+        gameTestFacet.mintToken(address(this), 1);
+
+        Types.AdventurerMetadata memory metadata = Types.AdventurerMetadata({
+            birthDate: startingTime,
+            deathDate: 0,
+            rankAtDeath: 0,
+            itemSpecialsSeed: 0,
+            levelSeed: 0,
+            delayStatReveal: false
+        });
+
+        gameTestFacet.setAdventurerMetadata(1, metadata);
+
+        // Verify adventurer state
+        Types.Adventurer memory adventurer = game.getAdventurer(1);
+        assertEq(adventurer.health, 100, "Health should be 100");
+        assertEq(adventurer.equipment.weapon.id, ItemId.Wand, "Weapon ID should be Wand");
+
+        // Kill the adventurer
+        adventurer.health = 0;
+        gameTestFacet.setAdventurer(1, adventurer);
+
+        // Expect a revert when trying to update the name of a dead adventurer
+        vm.expectRevert(abi.encodeWithSelector(IGameErrors.DeadAdventurerError.selector));
+        game.updateAdventurerName(1, "New Name");
+    }
 
     function test_update_adventurer_name_not_owner() public {
         (IGame game,) = deployGame(0, 0, 0);
