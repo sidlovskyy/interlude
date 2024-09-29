@@ -9,6 +9,7 @@ import "../../../contracts/libraries/Types.sol";
 import {BeastId, BeastSettings} from  "../../../contracts/libraries/beasts/BeastConstants.sol";
 import {ItemUtils} from  "../../../contracts/libraries/loot/utils/ItemUtils.sol";
 import {ItemId, ItemSuffix} from  "../../../contracts/libraries/loot/LootConstants.sol";
+import {LootLib} from  "../../../contracts/libraries/loot/LootLib.sol";
 import {AdventurerConstants} from  "../../../contracts/libraries/adventurer/constants/AdventurerConstants.sol";
 import {BagLib} from  "../../../contracts/libraries/adventurer/Bag.sol";
 import {ItemLib} from  "../../../contracts/libraries/adventurer/Item.sol";
@@ -2474,7 +2475,7 @@ contract AdventurerMetaTest is Test {
         }
     }
 
-    function test_calculate_luck() public {
+    function test_calculate_luck() public pure {
         Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
         Types.Bag memory bag = BagLib.newBag();
         assertEq(AdventurerLib.calculateLuck(adventurer.equipment, bag), 2, "Start with 2 luck");
@@ -2509,7 +2510,7 @@ contract AdventurerMetaTest is Test {
         );
     }
 
-    function test_in_battle() public {
+    function test_in_battle() public pure {
         Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
         assertEq(AdventurerLib.inBattle(adventurer), true, "New adventurer starts in battle");
 
@@ -2521,4 +2522,538 @@ contract AdventurerMetaTest is Test {
         assertEq(AdventurerLib.inBattle(adventurer), true, "Adventurer in battle");
     }
 
+    function test_is_ambushed() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+
+        // without any wisdom, should get ambushed by all entropy
+        assertTrue(
+            AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 1),
+            "No wisdom should get ambushed"
+        );
+        assertTrue(
+            AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 2),
+            "No wisdom should get ambushed"
+        );
+        assertTrue(
+            AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 3),
+            "No wisdom should get ambushed"
+        );
+        assertTrue(
+            AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 4),
+            "No wisdom should get ambushed"
+        );
+        assertTrue(
+            AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 5),
+            "No wisdom should get ambushed"
+        );
+
+        // level 1 adventurer with 1 wisdom should never get ambushed
+        adventurer.stats.wisdom = 1;
+        assertTrue(
+            !AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 1),
+            "Wise adventurer avoids ambush"
+        );
+        assertTrue(
+            !AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 2),
+            "Wise adventurer avoids ambush"
+        );
+        assertTrue(
+            !AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 3),
+            "Wise adventurer avoids ambush"
+        );
+        assertTrue(
+            !AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 4),
+            "Wise adventurer avoids ambush"
+        );
+        assertTrue(
+            !AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 5),
+            "Wise adventurer avoids ambush"
+        );
+        assertTrue(
+            !AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 6),
+            "Wise adventurer avoids ambush"
+        );
+
+        // increase adventurer to level 2, now chance is 50%
+        adventurer.xp = 4;
+
+        assertTrue(
+            !AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 1),
+            "Should not be ambushed at 1"
+        );
+        assertTrue(
+            !AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 2),
+            "Should not be ambushed at 2"
+        );
+        assertTrue(
+            !AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 3),
+            "Should not be ambushed at 3"
+        );
+        assertTrue(
+            !AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 4),
+            "Should not be ambushed at 4"
+        );
+        assertTrue(
+            !AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 5),
+            "Should not be ambushed at 5"
+        );
+        assertTrue(
+            !AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 127),
+            "Should not be ambushed at 127"
+        );
+
+        // for the top half of the u8 range (128-255)
+        assertTrue(
+            AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 128),
+            "Should be ambushed at 128"
+        );
+        assertTrue(
+            AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 129),
+            "Should be ambushed at 129"
+        );
+        assertTrue(
+            AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 254),
+            "Should be ambushed at 254"
+        );
+        assertTrue(
+            AdventurerLib.isAmbushed(adventurer.getLevel(), adventurer.stats.wisdom, 255),
+            "Should be ambushed at 255"
+        );
+    }
+
+    function test_get_gold_discovery() public pure {
+        uint8 adventurerLevel = 1;
+        uint8 entropy = 0;
+        uint16 goldDiscovery = AdventurerLib.getGoldDiscovery(adventurerLevel, entropy);
+        assertEq(goldDiscovery, 1, "Gold discovery should be 1");
+    }
+
+    function test_get_health_discovery() public pure {
+        uint8 adventurerLevel = 1;
+        uint8 entropy = 0;
+        uint16 healthDiscovery = AdventurerLib.getHealthDiscovery(adventurerLevel, entropy);
+        assertEq(healthDiscovery, 2, "Health discovery should be 2");
+    }
+
+    function isItemInSet(uint8 itemId, uint8[] memory itemSet) public pure returns (bool) {
+        for (uint256 i = 0; i < itemSet.length; i++) {
+            if (itemSet[i] == itemId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function test_is_item_in_set_found() public pure {
+        uint8[] memory itemSet = new uint8[](3);
+        itemSet[0] = ItemId.Cap;
+        itemSet[1] = ItemId.Club;
+        itemSet[2] = ItemId.Sash;
+
+        uint8 itemId = ItemId.Club;
+        assertTrue(isItemInSet(itemId, itemSet), "Item should be in set");
+    }
+
+    function test_is_item_in_set_not_found() public pure {
+        uint8[] memory itemSet = new uint8[](3);
+        itemSet[0] = ItemId.Cap;
+        itemSet[1] = ItemId.Club;
+        itemSet[2] = ItemId.Sash;
+
+        uint8 itemId = ItemId.Helm;
+        assertTrue(!isItemInSet(itemId, itemSet), "Item should not be in set");
+    }
+
+    function test_is_item_in_set_empty_set() public pure {
+        uint8[] memory itemSet = new uint8[](0);
+
+        uint8 itemId = ItemId.Cap;
+        assertTrue(!isItemInSet(itemId, itemSet), "Item should not be in empty set");
+    }
+
+    function test_is_item_in_set_single_item_found() public pure {
+        uint8[] memory itemSet = new uint8[](1);
+        itemSet[0] = ItemId.Cap;
+
+        uint8 itemId = ItemId.Cap;
+        assertTrue(isItemInSet(itemId, itemSet), "Single item should be in set");
+    }
+
+    function test_is_item_in_set_single_item_not_found() public pure {
+        uint8[] memory itemSet = new uint8[](1);
+        itemSet[0] = ItemId.Cap;
+
+        uint8 itemId = ItemId.Club;
+        assertTrue(!isItemInSet(itemId, itemSet), "Single item should not be in set");
+    }
+
+    function test_loot_discovery_distribution() public pure {
+        uint32 t5Count = 0;
+        uint32 t4Count = 0;
+        uint32 t3Count = 0;
+        uint32 t2Count = 0;
+        uint32 t1Count = 0;
+
+        uint8 rnd1 = 0;
+        uint8 rnd2 = 0;
+
+        while (rnd1 < 255) {
+            uint8[] memory t5Items = ItemUtils.getT5Items();
+            uint8[] memory t4Items = ItemUtils.getT4Items();
+            uint8[] memory t3Items = ItemUtils.getT3Items();
+            uint8[] memory t2Items = ItemUtils.getT2Items();
+            uint8[] memory t1Items = ItemUtils.getT1Items();
+            uint8[] memory jewelryItems = ItemUtils.getJewelryItems();
+
+            uint8 itemId = AdventurerLib.getLootDiscovery(rnd1, rnd2);
+
+            // Ensure no jewelry is found
+            assertTrue(!isItemInSet(itemId, jewelryItems), "No finding jewelry");
+
+            // Count the loot distribution
+            if (isItemInSet(itemId, t5Items)) {
+                t5Count++;
+            } else if (isItemInSet(itemId, t4Items)) {
+                t4Count++;
+            } else if (isItemInSet(itemId, t3Items)) {
+                t3Count++;
+            } else if (isItemInSet(itemId, t2Items)) {
+                t2Count++;
+            } else if (isItemInSet(itemId, t1Items)) {
+                t1Count++;
+            }
+
+            rnd1++;
+        }
+
+        // Assert loot tier counts
+        assertTrue(t5Count > t4Count, "T5 should be more than T4");
+        assertTrue(t4Count > t3Count, "T4 should be more than T3");
+        assertTrue(t3Count > t2Count, "T3 should be more than T2");
+        assertTrue(t2Count > t1Count, "T2 should be more than T1");
+
+        // Calculate percentages
+        uint32 totalCount = t5Count + t4Count + t3Count + t2Count + t1Count;
+        uint32 t5Percentage = (t5Count * 100) / totalCount;
+        uint32 t4Percentage = (t4Count * 100) / totalCount;
+        uint32 t3Percentage = (t3Count * 100) / totalCount;
+        uint32 t2Percentage = (t2Count * 100) / totalCount;
+        uint32 t1Percentage = (t1Count * 100) / totalCount;
+
+        // Assert distribution percentages
+        assertEq(t5Percentage, 49, "Wrong T5 percentage");
+        assertEq(t4Percentage, 29, "Wrong T4 percentage");
+        assertEq(t3Percentage, 12, "Wrong T3 percentage");
+        assertEq(t2Percentage, 5, "Wrong T2 percentage");
+        assertEq(t1Percentage, 2, "Wrong T1 percentage");
+    }
+
+    function test_get_random_discovery_distribution() public pure {
+        uint32 goldCount = 0;
+        uint32 healthCount = 0;
+        uint32 lootCount = 0;
+
+        uint8 adventurerLevel = 1;
+        uint8 discoveryTypeRnd = 0;
+
+        while (adventurerLevel < 50) {
+            while (discoveryTypeRnd < 255) {
+                (Types.DiscoveryType discoveryType,,) = AdventurerLib.getDiscovery(
+                    adventurerLevel, discoveryTypeRnd, 1, 1
+                );
+
+                // Increment discovery counts based on type
+                if (discoveryType == Types.DiscoveryType.Gold) {
+                    goldCount++;
+                } else if (discoveryType == Types.DiscoveryType.Health) {
+                    healthCount++;
+                } else if (discoveryType == Types.DiscoveryType.Loot) {
+                    lootCount++;
+                }
+
+                discoveryTypeRnd++;
+            }
+
+            // Reset for next level
+            discoveryTypeRnd = 0;
+            adventurerLevel++;
+        }
+
+        // Calculate total count
+        uint32 totalCount = goldCount + healthCount + lootCount;
+
+        // Calculate percentages
+        uint32 goldPercentage = (goldCount * 100) / totalCount;
+        uint32 healthPercentage = (healthCount * 100) / totalCount;
+        uint32 lootPercentage = (lootCount * 100) / totalCount;
+
+        // Assert percentages
+        assertEq(goldPercentage, 44, "Wrong gold percentage");
+        assertEq(healthPercentage, 45, "Wrong health percentage");
+        assertEq(lootPercentage, 10, "Wrong loot percentage");
+    }
+
+    function test_get_item_simple() public pure {
+        Types.Equipment memory equipment = Types.Equipment({
+            weapon: Types.Item({id: ItemId.Katana, xp: 15}),
+            chest: Types.Item({id: ItemId.DivineRobe, xp: 25}),
+            head: Types.Item({id: ItemId.Crown, xp: 35}),
+            waist: Types.Item({id: ItemId.BrightsilkSash, xp: 45}),
+            foot: Types.Item({id: ItemId.DivineSlippers, xp: 55}),
+            hand: Types.Item({id: ItemId.DivineGloves, xp: 65}),
+            neck: Types.Item({id: ItemId.Amulet, xp: 75}),
+            ring: Types.Item({id: ItemId.GoldRing, xp: 85})
+        });
+
+        Types.Item memory item = EquipmentLib.getItem(equipment, ItemId.Katana);
+        assertTrue(item.id == ItemId.Katana, "Wrong item id");
+        assertEq(item.xp, 15, "Wrong item xp");
+    }
+
+    function test_get_item_extended() public pure {
+        Types.Equipment memory equipment = Types.Equipment({
+            weapon: Types.Item({id: ItemId.Katana, xp: 15}),
+            chest: Types.Item({id: ItemId.DivineRobe, xp: 25}),
+            head: Types.Item({id: ItemId.Crown, xp: 35}),
+            waist: Types.Item({id: ItemId.BrightsilkSash, xp: 45}),
+            foot: Types.Item({id: ItemId.DivineSlippers, xp: 55}),
+            hand: Types.Item({id: ItemId.DivineGloves, xp: 65}),
+            neck: Types.Item({id: ItemId.Amulet, xp: 75}),
+            ring: Types.Item({id: ItemId.GoldRing, xp: 85})
+        });
+
+        Types.Item memory weapon = EquipmentLib.getItem(equipment, ItemId.Katana);
+        assertTrue(weapon.id == ItemId.Katana, "Wrong weapon id");
+        assertEq(weapon.xp, 15, "Wrong weapon xp");
+        assertTrue(LootLib.getSlot(weapon.id) == Types.Slot.Weapon, "Wrong weapon slot");
+
+        Types.Item memory chest = EquipmentLib.getItem(equipment, ItemId.DivineRobe);
+        assertTrue(chest.id == ItemId.DivineRobe, "Wrong chest id");
+        assertEq(chest.xp, 25, "Wrong chest xp");
+        assertTrue(LootLib.getSlot(chest.id) == Types.Slot.Chest, "Wrong chest slot");
+
+        Types.Item memory head = EquipmentLib.getItem(equipment, ItemId.Crown);
+        assertTrue(head.id == ItemId.Crown, "Wrong head id");
+        assertEq(head.xp, 35, "Wrong head xp");
+        assertTrue(LootLib.getSlot(head.id) == Types.Slot.Head, "Wrong head slot");
+
+        Types.Item memory waist = EquipmentLib.getItem(equipment, ItemId.BrightsilkSash);
+        assertTrue(waist.id == ItemId.BrightsilkSash, "Wrong waist id");
+        assertEq(waist.xp, 45, "Wrong waist xp");
+        assertTrue(LootLib.getSlot(waist.id) == Types.Slot.Waist, "Wrong waist slot");
+
+        Types.Item memory foot = EquipmentLib.getItem(equipment, ItemId.DivineSlippers);
+        assertTrue(foot.id == ItemId.DivineSlippers, "Wrong foot id");
+        assertEq(foot.xp, 55, "Wrong foot xp");
+        assertTrue(LootLib.getSlot(foot.id) == Types.Slot.Foot, "Wrong foot slot");
+
+        Types.Item memory hand = EquipmentLib.getItem(equipment, ItemId.DivineGloves);
+        assertTrue(hand.id == ItemId.DivineGloves, "Wrong hand id");
+        assertEq(hand.xp, 65, "Wrong hand xp");
+        assertTrue(LootLib.getSlot(hand.id) == Types.Slot.Hand, "Wrong hand slot");
+
+        Types.Item memory neck = EquipmentLib.getItem(equipment, ItemId.Amulet);
+        assertTrue(neck.id == ItemId.Amulet, "Wrong neck id");
+        assertEq(neck.xp, 75, "Wrong neck xp");
+        assertTrue(LootLib.getSlot(neck.id) == Types.Slot.Neck, "Wrong neck slot");
+
+        Types.Item memory ring = EquipmentLib.getItem(equipment, ItemId.GoldRing);
+        assertTrue(ring.id == ItemId.GoldRing, "Wrong ring id");
+        assertEq(ring.xp, 85, "Wrong ring xp");
+        assertTrue(LootLib.getSlot(ring.id) == Types.Slot.Ring, "Wrong ring slot");
+    }
+
+    function test_get_item_no_match() public pure {
+        Types.Equipment memory equipment = Types.Equipment({
+            weapon: Types.Item({id: 10, xp: 10}),
+            chest: Types.Item({id: 20, xp: 20}),
+            head: Types.Item({id: 30, xp: 30}),
+            waist: Types.Item({id: 40, xp: 40}),
+            foot: Types.Item({id: 50, xp: 50}),
+            hand: Types.Item({id: 60, xp: 60}),
+            neck: Types.Item({id: 70, xp: 70}),
+            ring: Types.Item({id: 80, xp: 80})
+        });
+
+        Types.Item memory item = EquipmentLib.getItem(equipment, 255);
+        assertEq(item.id, 0, "Should be item id 0");
+        assertEq(item.xp, 0, "Should be item xp 0");
+    }
+
+    function test_get_battle_randomness() public pure {
+        // Test case 1: Basic functionality
+        uint64 levelSeed = 1;
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        assertEq(adventurer.battleActionCount, 0, "Battle action should start at 0");
+        (uint8 rnd1, uint8 rnd2, uint8 rnd3, uint8 rnd4) = AdventurerLib.getBattleRandomness(
+            adventurer.xp, adventurer.battleActionCount, levelSeed
+        );
+        assertTrue(rnd1 != 0 && rnd2 != 0 && rnd3 != 0 && rnd4 != 0, "Randomness should not be zero");
+        assertTrue(rnd1 != rnd2, "rnd1 same as rnd2");
+        assertTrue(rnd1 != rnd3, "rnd1 same as rnd3");
+        assertTrue(rnd1 != rnd4, "rnd1 same as rnd4");
+        assertTrue(rnd2 != rnd3, "rnd2 same as rnd3");
+        assertTrue(rnd2 != rnd4, "rnd2 same as rnd4");
+        assertTrue(rnd3 != rnd4, "rnd3 same as rnd4");
+
+        // Test case 2: Different seed produces different results
+        levelSeed = 2;
+        (uint8 rnd5, uint8 rnd6, uint8 rnd7, uint8 rnd8) = AdventurerLib.getBattleRandomness(
+            adventurer.xp, adventurer.battleActionCount, levelSeed
+        );
+        assertTrue(
+            rnd1 != rnd5 || rnd2 != rnd6 || rnd3 != rnd7 || rnd4 != rnd8,
+            "entropy should affect rnd"
+        );
+
+        // Test case 3: XP affects randomness
+        adventurer.xp = 10;
+        (uint8 rnd9, uint8 rnd10, uint8 rnd11, uint8 rnd12) = AdventurerLib.getBattleRandomness(
+            adventurer.xp, adventurer.battleActionCount, levelSeed
+        );
+        adventurer.xp = 11;
+        (uint8 rnd13, uint8 rnd14, uint8 rnd15, uint8 rnd16) = AdventurerLib.getBattleRandomness(
+            adventurer.xp, adventurer.battleActionCount, levelSeed
+        );
+        assertTrue(
+            rnd9 != rnd13 || rnd10 != rnd14 || rnd11 != rnd15 || rnd12 != rnd16,
+            "XP should affect rnd"
+        );
+
+        // Test case 4: Battle action count affects randomness
+        adventurer.battleActionCount = 1;
+        (uint8 rnd17, uint8 rnd18, uint8 rnd19, uint8 rnd20) = AdventurerLib.getBattleRandomness(
+            adventurer.xp, adventurer.battleActionCount, levelSeed
+        );
+        adventurer.battleActionCount = 2;
+        (uint8 rnd21, uint8 rnd22, uint8 rnd23, uint8 rnd24) = AdventurerLib.getBattleRandomness(
+            adventurer.xp, adventurer.battleActionCount, levelSeed
+        );
+        assertTrue(
+            rnd17 != rnd21 || rnd18 != rnd22 || rnd19 != rnd23 || rnd20 != rnd24,
+            "battle count should affect rnd"
+        );
+
+        // Test case 6: Battle action count overflow
+        adventurer.battleActionCount = 255;
+        AdventurerLib.incrementBattleActionCount(adventurer);
+        assertEq(adventurer.battleActionCount, 0, "battle count should overflow");
+    }
+
+    function test_get_random_explore() public pure {
+        // exploring with zero entropy will result in a beast discovery
+        uint8 entropy = 0;
+        Types.ExploreResult discovery = AdventurerLib.getRandomExplore(entropy);
+        assertTrue(discovery == Types.ExploreResult.Beast, "adventurer should find beast");
+
+        entropy = 1;
+        discovery = AdventurerLib.getRandomExplore(entropy);
+        assertTrue(discovery == Types.ExploreResult.Obstacle, "adventurer should find obstacle");
+
+        entropy = 2;
+        discovery = AdventurerLib.getRandomExplore(entropy);
+        assertTrue(discovery == Types.ExploreResult.Discovery, "adventurer should find treasure");
+
+        // rollover and verify beast discovery
+        entropy = 3;
+        discovery = AdventurerLib.getRandomExplore(entropy);
+        assertTrue(discovery == Types.ExploreResult.Beast, "adventurer should find beast");
+    }
+
+    function test_get_random_attack_location() public pure {
+        // base cases
+        uint8 entropy = 0;
+        Types.Slot armor = AdventurerLib.getAttackLocation(entropy);
+        assertTrue(armor == Types.Slot.Chest, "should be chest");
+
+        entropy = 1;
+        armor = AdventurerLib.getAttackLocation(entropy);
+        assertTrue(armor == Types.Slot.Head, "should be head");
+
+        entropy = 2;
+        armor = AdventurerLib.getAttackLocation(entropy);
+        assertTrue(armor == Types.Slot.Waist, "should be waist");
+
+        entropy = 3;
+        armor = AdventurerLib.getAttackLocation(entropy);
+        assertTrue(armor == Types.Slot.Foot, "should be foot");
+
+        entropy = 4;
+        armor = AdventurerLib.getAttackLocation(entropy);
+        assertTrue(armor == Types.Slot.Hand, "should be hand");
+
+        // rollover and verify armor goes back to chest
+        entropy = 5;
+        armor = AdventurerLib.getAttackLocation(entropy);
+        assertTrue(armor == Types.Slot.Chest, "should be chest");
+    }
+
+    function test_get_max_health() public pure {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+
+        // assert starting state
+        assertEq(AdventurerLib.getMaxHealth(adventurer.stats), AdventurerConstants.STARTING_HEALTH, "adventurer should have max health");
+
+        // base case
+        adventurer.stats.vitality = 1;
+        // assert max health is starting health + single vitality increase
+        assertEq(
+            AdventurerLib.getMaxHealth(adventurer.stats),
+            uint16(AdventurerConstants.STARTING_HEALTH) + AdventurerConstants.HEALTH_INCREASE_PER_VITALITY,
+            "max health should be 120"
+        );
+
+        // extreme/overflow case
+        adventurer.stats.vitality = 255;
+        assertEq(AdventurerLib.getMaxHealth(adventurer.stats), AdventurerConstants.MAX_ADVENTURER_HEALTH, "wrong max health");
+    }
+
+    function test_apply_health_boost_from_vitality_unlock_gas() public {
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+        Types.SpecialPowers memory noBoostSpecials = Types.SpecialPowers({special1: ItemSuffix.of_Power, special2: 0, special3: 0});
+        adventurer.applyHealthBoostFromVitalityUnlock(noBoostSpecials);
+        assertEq(adventurer.health, 100, "health should not change");
+    }
+
+    function test_apply_health_boost_from_vitality_unlock() public {
+        // Create a new adventurer
+        Types.Adventurer memory adventurer = AdventurerLib.createAdventurer(ItemId.Wand);
+
+        // Set initial health to a known value
+        uint16 startingHealth = 10;
+        adventurer.health = startingHealth;
+
+        // Test case 1: No vitality boost
+        Types.SpecialPowers memory noBoostSpecials = Types.SpecialPowers({special1: ItemSuffix.of_Power, special2: 0, special3: 0});
+        uint16 previousHealth = adventurer.health;
+        adventurer.applyHealthBoostFromVitalityUnlock(noBoostSpecials);
+        assertEq(adventurer.health, previousHealth, "Health should not change");
+
+        // Test case 2: Vitality boost from of_Giant (3 vitality)
+        Types.SpecialPowers memory giantSpecials = Types.SpecialPowers({special1: ItemSuffix.of_Giant, special2: 0, special3: 0});
+        previousHealth = adventurer.health;
+        adventurer.applyHealthBoostFromVitalityUnlock(giantSpecials);
+        uint16 healthIncrease = 3 * AdventurerConstants.HEALTH_INCREASE_PER_VITALITY;
+        assertEq(adventurer.health, previousHealth + healthIncrease, "of giants, wrong hp increase");
+
+        // Test case 3: Vitality boost from of_Protection (2 vitality)
+        Types. SpecialPowers memory protectionSpecials = Types.SpecialPowers({special1: ItemSuffix.of_Protection, special2: 0, special3: 0});
+        previousHealth = adventurer.health;
+        adventurer.applyHealthBoostFromVitalityUnlock(protectionSpecials);
+        healthIncrease = 2 * AdventurerConstants.HEALTH_INCREASE_PER_VITALITY;
+        assertEq(adventurer.health, previousHealth + healthIncrease, "of protection, wrong hp");
+
+        // Test case 4: Vitality boost from of_Perfection (1 vitality)
+        Types.SpecialPowers memory perfectionSpecials = Types.SpecialPowers({special1: ItemSuffix.of_Perfection, special2: 0, special3: 0});
+        previousHealth = adventurer.health;
+        adventurer.applyHealthBoostFromVitalityUnlock(perfectionSpecials);
+        healthIncrease = AdventurerConstants.HEALTH_INCREASE_PER_VITALITY;
+        assertEq(adventurer.health, previousHealth + healthIncrease, "of perfection, wrong hp");
+
+        // Test case 5: No additional boost when at max health
+        adventurer.health = AdventurerLib.getMaxHealth(adventurer.stats);
+        previousHealth = adventurer.health;
+        adventurer.applyHealthBoostFromVitalityUnlock(giantSpecials);
+        assertEq(adventurer.health, previousHealth, "Health should not exceed max");
+    }
 }

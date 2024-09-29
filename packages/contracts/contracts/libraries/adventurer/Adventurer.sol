@@ -34,26 +34,26 @@ library AdventurerLib {
     ) external pure returns (Types.Adventurer memory) {
         return
             Types.Adventurer({
-                health: AdventurerConstants.STARTING_HEALTH,
-                xp: 0,
-                stats: StatsLib.newStats(),
-                gold: AdventurerConstants.STARTING_GOLD,
-                equipment: Types.Equipment({
-                    weapon: Types.Item({id: startingItem, xp: 0}),
-                    chest: Types.Item({id: 0, xp: 0}),
-                    head: Types.Item({id: 0, xp: 0}),
-                    waist: Types.Item({id: 0, xp: 0}),
-                    foot: Types.Item({id: 0, xp: 0}),
-                    hand: Types.Item({id: 0, xp: 0}),
-                    neck: Types.Item({id: 0, xp: 0}),
-                    ring: Types.Item({id: 0, xp: 0})
-                }),
-                beastHealth: BeastSettings.STARTER_BEAST_HEALTH,
-                statUpgradesAvailable: 0,
-                battleActionCount: 0,
-                mutated: false,
-                awaitingItemSpecials: false
-            });
+            health: AdventurerConstants.STARTING_HEALTH,
+            xp: 0,
+            stats: StatsLib.newStats(),
+            gold: AdventurerConstants.STARTING_GOLD,
+            equipment: Types.Equipment({
+            weapon: Types.Item({id: startingItem, xp: 0}),
+            chest: Types.Item({id: 0, xp: 0}),
+            head: Types.Item({id: 0, xp: 0}),
+            waist: Types.Item({id: 0, xp: 0}),
+            foot: Types.Item({id: 0, xp: 0}),
+            hand: Types.Item({id: 0, xp: 0}),
+            neck: Types.Item({id: 0, xp: 0}),
+            ring: Types.Item({id: 0, xp: 0})
+        }),
+            beastHealth: BeastSettings.STARTER_BEAST_HEALTH,
+            statUpgradesAvailable: 0,
+            battleActionCount: 0,
+            mutated: false,
+            awaitingItemSpecials: false
+        });
     }
 
     /// @notice Calculates the charisma potion discount for the adventurer based on their charisma stat.
@@ -154,7 +154,7 @@ library AdventurerLib {
             if (level >= AdventurerConstants.BEAST_SPECIAL_NAME_LEVEL_UNLOCK) {
                 specials = BeastLib.getSpecials(special2Rnd, special3Rnd);
             } else {
-                specials = Types.SpecialPowers({ special1: 0, special2: 0, special3: 0 });
+                specials = Types.SpecialPowers({special1: 0, special2: 0, special3: 0});
             }
 
             Types.CombatSpec memory combatSpec = Types.CombatSpec({
@@ -164,7 +164,7 @@ library AdventurerLib {
                 specials: specials
             });
 
-            return Types.Beast({ id: id, startingHealth: startingHealth, combatSpec: combatSpec });
+            return Types.Beast({id: id, startingHealth: startingHealth, combatSpec: combatSpec});
         }
     }
 
@@ -389,7 +389,6 @@ library AdventurerLib {
         }
     }
 
-
     /// @notice Increases the adventurer's experience points by the given value and returns the previous and new level
     /// @param adventurer: Adventurer to add experience points to
     /// @param amount: Amount of experience points to add to the adventurer
@@ -481,7 +480,7 @@ library AdventurerLib {
         if (item.id == ItemId.GoldRing) {
             return
                 (baseGoldAmount *
-                    AdventurerConstants.JEWELRY_BONUS_BEAST_GOLD_PERCENT *
+                AdventurerConstants.JEWELRY_BONUS_BEAST_GOLD_PERCENT *
                     item.getGreatness()) / 100;
         } else {
             return 0;
@@ -500,8 +499,8 @@ library AdventurerLib {
         if (item.id == ItemId.PlatinumRing) {
             return
                 (baseDamage *
-                    AdventurerConstants
-                        .JEWELRY_BONUS_NAME_MATCH_PERCENT_PER_GREATNESS *
+                AdventurerConstants
+                .JEWELRY_BONUS_NAME_MATCH_PERCENT_PER_GREATNESS *
                     item.getGreatness()) / 100;
         } else {
             return 0;
@@ -519,8 +518,8 @@ library AdventurerLib {
         if (item.id == ItemId.TitaniumRing) {
             return
                 (baseDamage *
-                    AdventurerConstants
-                        .JEWELRY_BONUS_CRITICAL_HIT_PERCENT_PER_GREATNESS *
+                AdventurerConstants
+                .JEWELRY_BONUS_CRITICAL_HIT_PERCENT_PER_GREATNESS *
                     item.getGreatness()) / 100;
         } else {
             return 0;
@@ -576,8 +575,8 @@ library AdventurerLib {
         Types.Adventurer memory adventurer
     ) external pure returns (bool) {
         return (adventurer.health != 0 &&
-            adventurer.beastHealth == 0 &&
-            adventurer.statUpgradesAvailable == 0 &&
+        adventurer.beastHealth == 0 &&
+        adventurer.statUpgradesAvailable == 0 &&
             !adventurer.awaitingItemSpecials);
     }
 
@@ -753,7 +752,7 @@ library AdventurerLib {
             tier: armorDetails.tier,
             itemType: armorDetails.itemType,
             level: uint8(armor.getGreatness()),
-            specials: Types.SpecialPowers({ special1: 0, special2: 0, special3: 0 })
+            specials: Types.SpecialPowers({special1: 0, special2: 0, special3: 0})
         });
 
         uint8 criticalHitChance = getDynamicCriticalHitChance(getLevel(self));
@@ -794,7 +793,7 @@ library AdventurerLib {
         uint8 level
     ) public pure returns (uint8) {
         uint8 chance = level *
-            AdventurerConstants.CRITICAL_HIT_LEVEL_MULTIPLIER;
+                        AdventurerConstants.CRITICAL_HIT_LEVEL_MULTIPLIER;
         if (chance > 100) {
             return 100;
         } else {
@@ -841,7 +840,7 @@ library AdventurerLib {
         // if execution reaches here, the necklace provides a bonus for the armor type
         return
             (baseArmor *
-                item.getGreatness() *
+            item.getGreatness() *
                 AdventurerConstants.NECKLACE_ARMOR_BONUS) / 100;
     }
 
@@ -851,10 +850,8 @@ library AdventurerLib {
     function getMaxHealth(
         Types.Stats memory stats
     ) public pure returns (uint16) {
-        uint16 vitalityHealthBoost = stats.vitality *
-            AdventurerConstants.HEALTH_INCREASE_PER_VITALITY;
-        uint16 newMaxHealth = AdventurerConstants.STARTING_HEALTH +
-            vitalityHealthBoost;
+        uint16 vitalityHealthBoost = uint16(stats.vitality) * AdventurerConstants.HEALTH_INCREASE_PER_VITALITY;
+        uint16 newMaxHealth = uint16(AdventurerConstants.STARTING_HEALTH) + vitalityHealthBoost;
 
         if (newMaxHealth > AdventurerConstants.MAX_ADVENTURER_HEALTH) {
             return AdventurerConstants.MAX_ADVENTURER_HEALTH;
