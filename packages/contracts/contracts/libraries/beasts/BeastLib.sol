@@ -41,19 +41,19 @@ library BeastLib {
 
         return
             Types.Beast({
-                id: beastId,
-                startingHealth: BeastSettings.STARTER_BEAST_HEALTH,
-                combatSpec: Types.CombatSpec({
-                    tier: getTier(beastId),
-                    itemType: getType(beastId),
-                    level: 1,
-                    specials: Types.SpecialPowers({
-                        special1: 0,
-                        special2: 0,
-                        special3: 0
-                    })
-                })
-            });
+            id: beastId,
+            startingHealth: BeastSettings.STARTER_BEAST_HEALTH,
+            combatSpec: Types.CombatSpec({
+            tier: getTier(beastId),
+            itemType: getType(beastId),
+            level: 1,
+            specials: Types.SpecialPowers({
+            special1: 0,
+            special2: 0,
+            special3: 0
+        })
+        })
+        });
     }
 
     /// @notice gets the beast id
@@ -96,10 +96,10 @@ library BeastLib {
     function getSpecials(uint8 special2Seed, uint8 special3Seed) external pure returns (Types.SpecialPowers memory) {
         return
             Types.SpecialPowers({
-                special1: 0,
-                special2: uint8(1 + (special2Seed % BeastSettings.MAX_SPECIAL2)),
-                special3: uint8(1 + (special3Seed % BeastSettings.MAX_SPECIAL3))
-            });
+            special1: 0,
+            special2: uint8(1 + (special2Seed % BeastSettings.MAX_SPECIAL2)),
+            special3: uint8(1 + (special3Seed % BeastSettings.MAX_SPECIAL3))
+        });
     }
 
     /// @notice gets the level of the beast
@@ -215,13 +215,9 @@ library BeastLib {
 
         // critical hit chance is higher on ambush
         if (isAmbush) {
-            chance = uint16(
-                adventurerLevel * BeastSettings.CRITICAL_HIT_AMBUSH_MULTIPLIER
-            );
+            chance = uint16(adventurerLevel) * BeastSettings.CRITICAL_HIT_AMBUSH_MULTIPLIER;
         } else {
-            chance = uint16(
-                adventurerLevel * BeastSettings.CRITICAL_HIT_LEVEL_MULTIPLIER
-            );
+            chance = uint16(adventurerLevel) * BeastSettings.CRITICAL_HIT_LEVEL_MULTIPLIER;
         }
 
         // Cap chance at 100%

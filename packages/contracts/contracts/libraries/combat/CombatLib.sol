@@ -2,6 +2,7 @@
 pragma solidity ^0.8.0;
 
 import "../Types.sol";
+import "../Math.sol";
 
 import "./CombatConstants.sol";
 
@@ -326,19 +327,7 @@ library CombatLib {
     /// @return uint8: the level for the given xp
     function getLevelFromXp(uint16 xp) public pure returns (uint8) {
         if (xp == 0) return 1;
-        return sqrt(xp);
-    }
-
-    // TODO: Use math sqrt
-    function sqrt(uint16 x) internal pure returns (uint8) {
-        if (x == 0) return 0;
-        uint16 z = (x + 1) / 2;
-        uint16 y = x;
-        while (z < y) {
-            y = z;
-            z = (x / z + z) / 2;
-        }
-        return uint8(y);
+        return uint8(Math.sqrt(xp));
     }
 
     // TODO: Make this part of the combat spec

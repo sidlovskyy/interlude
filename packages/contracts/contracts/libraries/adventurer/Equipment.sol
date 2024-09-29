@@ -158,7 +158,7 @@ library EquipmentLib {
         Types.Equipment memory self,
         Types.Item memory item
     ) internal pure {
-        if (LootLib.getSlot(item.id) == Types.Slot.Ring)
+        if (LootLib.getSlot(item.id) != Types.Slot.Ring)
             revert ItemIsNotRingError();
         self.ring = item;
     }
@@ -205,7 +205,7 @@ library EquipmentLib {
         Types.Equipment memory self,
         Types.Slot slot,
         uint16 amount
-    ) external pure returns (uint8, uint8) {
+    ) internal pure returns (uint8, uint8) {
         Types.Item memory item;
         if (slot == Types.Slot.Weapon) {
             item = self.weapon;
@@ -366,7 +366,7 @@ library EquipmentLib {
         uint8 itemId
     ) public pure returns (bool) {
         Types.Slot slot = LootLib.getSlot(itemId);
-        if (slot == Types.Slot.None) return true;
+        if (slot == Types.Slot.None) return false;
         if (slot == Types.Slot.Weapon && equipment.weapon.id == 0) return true;
         if (slot == Types.Slot.Chest && equipment.chest.id == 0) return true;
         if (slot == Types.Slot.Head && equipment.head.id == 0) return true;
@@ -375,7 +375,7 @@ library EquipmentLib {
         if (slot == Types.Slot.Hand && equipment.hand.id == 0) return true;
         if (slot == Types.Slot.Neck && equipment.neck.id == 0) return true;
         if (slot == Types.Slot.Ring && equipment.ring.id == 0) return true;
-        revert InvalidSlotError();
+        return false;
     }
 
     /// @notice Checks if the adventurer has a given item equipped

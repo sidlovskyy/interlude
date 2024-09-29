@@ -3,6 +3,7 @@ pragma solidity ^0.8.0;
 
 import "../Types.sol";
 import "../loot/LootLib.sol";
+import {LootSettings} from "../loot/LootConstants.sol";
 
 // @dev: While we could abstract the loop in many of the functions of this class
 //       we intentionally don't to provide maximum gas efficiency. For example, we could
@@ -13,16 +14,10 @@ import "../loot/LootLib.sol";
 library MarketLib {
     error InvalidTierError();
 
-    // TODO: Copied from LootTypes.sol, should be imported
-    uint8 internal constant NUM_ITEMS = 101;
-    uint8 internal constant NUM_ITEMS_NZ = 101;
-    uint8 internal constant NUM_ITEMS_NZ_MINUS_ONE = 100;
+    uint8 internal constant NUM_ITEMS_MINUS_ONE = LootSettings.NUM_ITEMS - 1;
 
     // number of items available per stat upgrade
     uint8 internal constant NUMBER_OF_ITEMS_PER_LEVEL = 21;
-
-    // number of loot items
-    uint8 internal constant NUM_LOOT_ITEMS = 101;
 
     // price multiplier for each tier
     uint16 internal constant TIER_PRICE = 4;
@@ -45,7 +40,7 @@ library MarketLib {
     /// @param marketSize The size of the market.
     /// @return An array of items that are available on the market.
     function getAvailableItems(uint64 seed, uint8 marketSize) external pure returns (uint8[] memory) {
-        if (marketSize >= NUM_ITEMS) {
+        if (marketSize >= LootSettings.NUM_ITEMS) {
             return getAllItems();
         }
 
@@ -68,7 +63,7 @@ library MarketLib {
     /// @return The size of the market as an unsigned 8-bit integer.
     function getMarketSize(uint8 statUpgradesAvailable) external pure returns (uint8) {
         if (statUpgradesAvailable > 5) {
-            return NUM_ITEMS;
+            return LootSettings.NUM_ITEMS;
         }
 
         return statUpgradesAvailable * NUMBER_OF_ITEMS_PER_LEVEL;
@@ -78,7 +73,7 @@ library MarketLib {
     /// @param seed a uint64 representing a unique seed.
     /// @return a uint8 representing the item ID.
     function getId(uint64 seed) internal pure returns (uint8) {
-        return uint8((seed % NUM_ITEMS) + 1);
+        return uint8((seed % LootSettings.NUM_ITEMS) + 1);
     }
 
     /// @notice Checks if an item is available on the market
@@ -87,7 +82,7 @@ library MarketLib {
     /// @return A boolean indicating if the item is available on the market.
     function isItemAvailable(uint8[] memory inventory, uint8 itemId) public pure returns (bool) {
         // TODO: This one is not converted perfectly, review later
-        if (inventory.length >= NUM_ITEMS) {
+        if (inventory.length >= LootSettings.NUM_ITEMS) {
             return true;
         }
         for (uint256 index = 0; index < inventory.length; index++) {
@@ -100,8 +95,8 @@ library MarketLib {
 
     // TODO: It could be needed to make it without loop to save gas
     function getAllItems() internal pure returns (uint8[] memory) {
-        uint8[] memory allItems = new uint8[](NUM_ITEMS);
-        for (uint8 i = 1; i <= NUM_ITEMS; i++) {
+        uint8[] memory allItems = new uint8[](LootSettings.NUM_ITEMS);
+        for (uint8 i = 1; i <= LootSettings.NUM_ITEMS; i++) {
             allItems[i - 1] = i;
         }
         return allItems;
@@ -112,8 +107,8 @@ library MarketLib {
     /// @param seed The seed to be divided.
     /// @return A tuple where the first element is a u64 representing the market seed and the second element is a u8 representing the market offset.1
     function getMarketSeedAndOffset(uint64 seed) internal pure returns (uint64, uint8) {
-        uint64 newSeed = seed / NUM_ITEMS_NZ_MINUS_ONE;
-        uint8 offset = uint8(seed % NUM_ITEMS_NZ_MINUS_ONE);
+        uint64 newSeed = seed / NUM_ITEMS_MINUS_ONE;
+        uint8 offset = uint8(seed % NUM_ITEMS_MINUS_ONE);
         return (newSeed, 1 + offset);
     }
 }
