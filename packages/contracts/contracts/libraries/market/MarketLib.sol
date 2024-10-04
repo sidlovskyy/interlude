@@ -93,11 +93,10 @@ library MarketLib {
         return false;
     }
 
-    // TODO: It could be needed to make it without loop to save gas
     function getAllItems() internal pure returns (uint8[] memory) {
         uint8[] memory allItems = new uint8[](LootSettings.NUM_ITEMS);
-        for (uint8 i = 1; i <= LootSettings.NUM_ITEMS; i++) {
-            allItems[i - 1] = i;
+        for (uint8 index = 0; index < LootSettings.NUM_ITEMS; index++) {
+            allItems[index] = index + 1;
         }
         return allItems;
     }

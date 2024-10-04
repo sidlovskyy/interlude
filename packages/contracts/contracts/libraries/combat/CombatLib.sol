@@ -330,7 +330,6 @@ library CombatLib {
         return uint8(Math.sqrt(xp));
     }
 
-    // TODO: Make this part of the combat spec
     /// @notice gets the base reward for defeating an entity.
     /// @param spec: the combat spec for the defeated entity
     /// @param adventurerLevel: the level of the adventurer
