@@ -107,8 +107,6 @@ library ItemId {
 
 library LootSettings {
     uint8 internal constant NUM_ITEMS = 101;
-    uint8 internal constant NUM_ITEMS_NZ = 101;
-    uint8 internal constant NUM_ITEMS_NZ_MINUS_ONE = 100;
     uint8 internal constant SUFFIX_UNLOCK_GREATNESS = 15;
     uint8 internal constant PREFIXES_UNLOCK_GREATNESS = 19;
 }

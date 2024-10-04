@@ -968,7 +968,6 @@ library AdventurerLib {
     /// @return (uint8, uint8, uint8, uint8): tuple of randomness
     function getBattleRandomness(uint16 xp, uint8 battleActionCount, uint64 levelSeed) external pure returns (uint8, uint8, uint8, uint8)
     {
-        // TODO: This is not converted as it. Review later.
         bytes32 hash = keccak256(abi.encodePacked(xp, levelSeed, battleActionCount));
         uint32 rnd1Uint32 = uint256ToUint32(uint256(hash));
         return uint32ToUint8s(rnd1Uint32);
@@ -981,7 +980,6 @@ library AdventurerLib {
     /// @return (uint32, uint32, uint16, uint16, uint8, uint8, uint8, uint8): tuple of randomness
     function getRandomness(uint16 adventurerXp, uint64 levelSeed) external pure returns (uint32, uint32, uint16, uint16, uint8, uint8, uint8, uint8)
     {
-        // TODO: This is not converted as it. Review later.
         bytes32 hash = keccak256(abi.encodePacked(adventurerXp, levelSeed));
         (uint64 rnd1Uint64, uint64 rnd2Uint64) = uint256ToTwoUint64(uint256(hash));
         (uint32 rnd1Uint32, uint32 rnd2Uint32, uint32 rnd3Uint32, uint32 rnd4Uint32) = splitTwoUint64(rnd1Uint64, rnd2Uint64);

@@ -81,7 +81,6 @@ library MarketLib {
     /// @param itemId The item id to check for availability
     /// @return A boolean indicating if the item is available on the market.
     function isItemAvailable(uint8[] memory inventory, uint8 itemId) public pure returns (bool) {
-        // TODO: This one is not converted perfectly, review later
         if (inventory.length >= LootSettings.NUM_ITEMS) {
             return true;
         }

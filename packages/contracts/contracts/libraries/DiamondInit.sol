@@ -71,15 +71,6 @@ contract DiamondInit is WithStorage {
         // TODO: Setting offchain uri here for later use, however it is not used in the current implementation
         gs().erc721 = IGameERC721(initArgs.erc721Address);
 
-        // On mainnet, set genesis timestamp to LSV1.0 genesis to preserve same reward distribution schedule for V1.1
-        if (block.chainid == GameConstants.MAINNET_CHAIN_ID) {
-            // TODO: This is wrong one
-            gs().genesisTimestamp = 1699552291;
-        } else {
-            // on non-mainnet, use the current block timestamp so tests run correctly
-            gs().genesisTimestamp = uint64(block.timestamp);
-        }
-
         // set the cost to play
         gs().costToPlay = GameConstants.COST_TO_PLAY;
 

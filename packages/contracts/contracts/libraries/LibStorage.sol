@@ -17,7 +17,6 @@ struct GameStorage {
     address daoAddress;
     address pgAddress;
     uint256 gameCount;
-    uint64 genesisTimestamp;
     Types.Leaderboard leaderboard;
     address paymentToken;
     address ethAddress;
