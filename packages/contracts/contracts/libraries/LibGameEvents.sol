@@ -22,7 +22,7 @@ library LibGameEvents {
         Types.Rewards memory rewards,
         Types.Leaderboard storage leaderboard,
         address clientAddress
-    ) internal {
+    ) external {
         address firstPlaceAddress = LibGameUtils._getOwner(gs().leaderboard.first.adventurerId);
         address secondPlaceAddress = LibGameUtils._getOwner(gs().leaderboard.second.adventurerId);
         address thirdPlaceAddress = LibGameUtils._getOwner(gs().leaderboard.third.adventurerId);
@@ -58,7 +58,7 @@ library LibGameEvents {
     function _eventRequestedLevelSeed(
         uint256 adventurerId,
         uint64 seed
-    ) internal {
+    ) external {
         emit IGameEvents.RequestedLevelSeed(adventurerId, gs().vrfProviderAddress, seed);
     }
 
@@ -66,7 +66,7 @@ library LibGameEvents {
         uint256 adventurerId,
         address vrfAddress,
         uint64 requestId
-    ) internal {
+    ) external {
         uint64 seed = LibGameUtils._getLevelSeed(adventurerId);
         emit IGameEvents.ReceivedLevelSeed(adventurerId, vrfAddress, seed, requestId);
     }
@@ -74,7 +74,7 @@ library LibGameEvents {
     function _eventRequestedItemSpecialsSeed(
         uint256 adventurerId,
         address vrfAddress
-    ) internal {
+    ) external {
         emit IGameEvents.RequestedItemSpecialsSeed(adventurerId, vrfAddress);
     }
 
@@ -83,7 +83,7 @@ library LibGameEvents {
         uint256 adventurerId,
         Types.Bag memory bag,
         Types.Stats memory statUpgrades
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         IGameEvents.AdventurerStateWithBag memory adventurerStateWithBag = IGameEvents.AdventurerStateWithBag({
             adventurerState: adventurerState,
@@ -105,7 +105,7 @@ library LibGameEvents {
         uint256 adventurerId,
         Types.AdventurerMetadata memory adventurerMeta,
         string calldata adventurerName
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.StartGame(
             adventurerState,
@@ -118,7 +118,7 @@ library LibGameEvents {
         Types.Adventurer memory adventurer,
         uint256 adventurerId,
         uint16 amount
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.DiscoveredGold(adventurerState, amount);
     }
@@ -127,7 +127,7 @@ library LibGameEvents {
         Types.Adventurer memory adventurer,
         uint256 adventurerId,
         uint16 amount
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.DiscoveredHealth(adventurerState, amount);
     }
@@ -136,7 +136,7 @@ library LibGameEvents {
         Types.Adventurer memory adventurer,
         uint256 adventurerId,
         uint8 itemId
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.DiscoveredLoot(adventurerState, itemId);
     }
@@ -146,7 +146,7 @@ library LibGameEvents {
         uint256 adventurerId,
         bool dodged,
         IGameEvents.ObstacleDetails memory obstacleDetails
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         IGameEvents.ObstacleEvent memory obstacleEvent = IGameEvents.ObstacleEvent({
             adventurerState: adventurerState,
@@ -165,7 +165,7 @@ library LibGameEvents {
         uint256 adventurerId,
         uint32 seed,
         Types.Beast memory beast
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.DiscoveredBeast(adventurerState, seed, beast.id, beast.combatSpec);
     }
@@ -174,7 +174,7 @@ library LibGameEvents {
         Types.Adventurer memory adventurer,
         uint256 adventurerId,
         IGameEvents.BattleDetails memory beastBattleDetails
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.AttackedBeast(adventurerState, beastBattleDetails);
     }
@@ -183,7 +183,7 @@ library LibGameEvents {
         Types.Adventurer memory adventurer,
         uint256 adventurerId,
         IGameEvents.BattleDetails memory beastBattleDetails
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.AttackedByBeast(adventurerState, beastBattleDetails);
     }
@@ -192,7 +192,7 @@ library LibGameEvents {
         Types.Adventurer memory adventurer,
         uint256 adventurerId,
         IGameEvents.BattleDetails memory beastBattleDetails
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.AmbushedByBeast(adventurerState, beastBattleDetails);
     }
@@ -207,7 +207,7 @@ library LibGameEvents {
         uint16 xpEarnedAdventurer,
         uint16 xpEarnedItems,
         uint16 goldEarned
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.SlayedBeast(
             adventurerState,
@@ -227,7 +227,7 @@ library LibGameEvents {
         uint256 adventurerId,
         uint32 seed,
         Types.Beast memory beast
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.FleeFailed(IGameEvents.FleeEvent(adventurerState, seed, beast.id, beast.combatSpec));
     }
@@ -237,7 +237,7 @@ library LibGameEvents {
         uint256 adventurerId,
         uint32 seed,
         Types.Beast memory beast
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.FleeSucceeded(IGameEvents.FleeEvent(adventurerState, seed, beast.id, beast.combatSpec));
     }
@@ -249,7 +249,7 @@ library LibGameEvents {
         uint8[] memory equippedItems,
         uint8[] memory baggedItems,
         uint8[] memory droppedItems
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         IGameEvents.AdventurerStateWithBag memory adventurerStateWithBag = IGameEvents.AdventurerStateWithBag({
             adventurerState: adventurerState,
@@ -270,7 +270,7 @@ library LibGameEvents {
         Types.Bag memory bag,
         uint8[] memory equippedItems,
         uint8[] memory unequippedItems
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         IGameEvents.AdventurerStateWithBag memory adventurerStateWithBag = IGameEvents.AdventurerStateWithBag({
             adventurerState: adventurerState,
@@ -285,7 +285,7 @@ library LibGameEvents {
         uint256 adventurerId,
         Types.Bag memory bag,
         uint8[] memory itemIds
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         IGameEvents.AdventurerStateWithBag memory adventurerStateWithBag = IGameEvents.AdventurerStateWithBag({
             adventurerState: adventurerState,
@@ -299,7 +299,7 @@ library LibGameEvents {
         Types.Adventurer memory adventurer,
         uint256 adventurerId,
         Types.ItemLeveledUp[] memory items
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.ItemsLeveledUp(adventurerState, items);
     }
@@ -308,7 +308,7 @@ library LibGameEvents {
         uint256 adventurerId,
         Types.Adventurer memory adventurer,
         uint8 rank
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.NewHighScore(adventurerState, rank);
     }
@@ -316,7 +316,7 @@ library LibGameEvents {
     function _eventAdventurerDied(
         IGameEvents.AdventurerState memory adventurerState,
         IGameEvents.DeathDetails memory deathDetails
-    ) internal {
+    ) external {
         emit IGameEvents.AdventurerDied(adventurerState, deathDetails);
     }
 
@@ -325,7 +325,7 @@ library LibGameEvents {
         address vrfAddress,
         uint256 seed,
         uint64 requestId
-    ) internal {
+    ) external {
         emit IGameEvents.ReceivedItemSpecialsSeed(adventurerId, vrfAddress, seed, requestId);
     }
 
@@ -334,7 +334,7 @@ library LibGameEvents {
         uint256 adventurerId,
         uint8 previousLevel,
         uint8 newLevel
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.AdventurerLeveledUp(adventurerState, previousLevel, newLevel);
     }
@@ -342,7 +342,7 @@ library LibGameEvents {
     function _eventUpgradesAvailable(
         Types.Adventurer memory adventurer,
         uint256 adventurerId
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         uint8[] memory items = LibGameUtils._getMarket(adventurerId, adventurer.statUpgradesAvailable);
         emit IGameEvents.UpgradesAvailable(adventurerState, items);
@@ -353,7 +353,7 @@ library LibGameEvents {
         uint256 adventurerId,
         Types.Bag memory bag,
         Types.LootWithPrice[] memory purchases
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         IGameEvents.AdventurerStateWithBag memory adventurerStateWithBag = IGameEvents.AdventurerStateWithBag({
             adventurerState: adventurerState,
@@ -369,7 +369,7 @@ library LibGameEvents {
         uint8 quantity,
         uint16 cost,
         uint16 health
-    ) internal {
+    ) external {
         IGameEvents.AdventurerState memory adventurerState = _getAdventurerState(adventurer, adventurerId);
         emit IGameEvents.PurchasedPotions(adventurerState, quantity, cost, health);
     }

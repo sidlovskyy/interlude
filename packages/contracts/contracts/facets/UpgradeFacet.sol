@@ -210,12 +210,8 @@ contract UpgradeFacet is WithStorage, IUpgradeFacet {
         Types.Bag memory bag,
         uint8 itemId
     ) internal pure returns (Types.LootWithPrice memory) {
-        // create an immutable copy of our adventurer to use for validation
-        // TODO: Check this one, it may not be a copy of the adventurer
-        Types.Adventurer memory immutableAdventurer = adventurer;
-
         // assert adventurer does not already own the item
-        LibGameUtils._assertItemNotOwned(immutableAdventurer, bag, itemId);
+        LibGameUtils._assertItemNotOwned(adventurer, bag, itemId);
 
         // assert item is valid
         LibGameUtils._assertValidItemId(itemId);
@@ -230,7 +226,7 @@ contract UpgradeFacet is WithStorage, IUpgradeFacet {
         uint16 charismaAdjustedPrice = AdventurerLib.charismaAdjustedItemPrice(adventurer.stats, baseItemPrice);
 
         // check adventurer has enough gold to buy the item
-        LibGameUtils._assertHasEnoughGold(immutableAdventurer, charismaAdjustedPrice);
+        LibGameUtils._assertHasEnoughGold(adventurer, charismaAdjustedPrice);
 
         // deduct charisma adjusted cost of item from adventurer's gold balance.
         adventurer.deductGold(charismaAdjustedPrice);

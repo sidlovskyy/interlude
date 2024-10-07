@@ -7,6 +7,7 @@ import {Types} from "../libraries/Types.sol";
 
 import {BeastLib} from "../libraries/beasts/BeastLib.sol";
 
+import {LootSettings} from "../libraries/loot/LootConstants.sol";
 import {LootLib} from "../libraries/loot/LootLib.sol";
 
 import {MarketLib} from "../libraries/market/MarketLib.sol";
@@ -110,8 +111,7 @@ contract AdventurerFacet is WithStorage, IAdventurerFacet {
         // assert specials seed is not 0
         if (specialsSeed == 0) revert IGameErrors.ItemSpecialsUnavailableError();
 
-        // TODO: Use constants here?
-        for (uint8 itemId = 1; itemId <= 101; itemId++) {
+        for (uint8 itemId = 1; itemId <= LootSettings.NUM_ITEMS; itemId++) {
             Types.SpecialPowers memory specialPower = Types.SpecialPowers({
                 special1: LootLib.getSuffix(itemId, specialsSeed),
                 special2: LootLib.getPrefix1(itemId, specialsSeed),

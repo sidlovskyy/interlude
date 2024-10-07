@@ -81,7 +81,6 @@ library MarketLib {
     /// @param itemId The item id to check for availability
     /// @return A boolean indicating if the item is available on the market.
     function isItemAvailable(uint8[] memory inventory, uint8 itemId) public pure returns (bool) {
-        // TODO: This one is not converted perfectly, review later
         if (inventory.length >= LootSettings.NUM_ITEMS) {
             return true;
         }
@@ -93,11 +92,10 @@ library MarketLib {
         return false;
     }
 
-    // TODO: It could be needed to make it without loop to save gas
     function getAllItems() internal pure returns (uint8[] memory) {
         uint8[] memory allItems = new uint8[](LootSettings.NUM_ITEMS);
-        for (uint8 i = 1; i <= LootSettings.NUM_ITEMS; i++) {
-            allItems[i - 1] = i;
+        for (uint8 index = 0; index < LootSettings.NUM_ITEMS; index++) {
+            allItems[index] = index + 1;
         }
         return allItems;
     }

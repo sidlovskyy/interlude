@@ -330,7 +330,7 @@ library LootLib {
     // @param id The item id.
     // @return The tier of the item.
     function getTier(uint8 id) public pure returns (Types.Tier) {
-        // TODO: Note this one was simplified compared to the original
+        // NOTE: This one was simplified compared to the original
         return getItem(id).tier;
     }
 
@@ -338,7 +338,7 @@ library LootLib {
     // @param id the id of the Loot item to get slot for
     // @return Slot the slot of the Loot item
     function getSlot(uint8 id) public pure returns (Types.Slot) {
-        // TODO: Note this one was simplified compared to the original
+        // NOTE: This one was simplified compared to the original
         return getItem(id).slot;
     }
 

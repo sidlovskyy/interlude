@@ -90,18 +90,12 @@ library CombatLib {
     function getAttackHp(
         Types.CombatSpec memory weapon
     ) internal pure returns (uint16) {
-        // TODO: This could be simplified
-        if (weapon.tier == Types.Tier.T1)
-            return weapon.level * getTierDamageMultiplier(Types.Tier.T1);
-        if (weapon.tier == Types.Tier.T2)
-            return weapon.level * getTierDamageMultiplier(Types.Tier.T2);
-        if (weapon.tier == Types.Tier.T3)
-            return weapon.level * getTierDamageMultiplier(Types.Tier.T3);
-        if (weapon.tier == Types.Tier.T4)
-            return weapon.level * getTierDamageMultiplier(Types.Tier.T4);
-        if (weapon.tier == Types.Tier.T5)
-            return weapon.level * getTierDamageMultiplier(Types.Tier.T5);
-        return 0;
+        // NOTE: This one is simplified compared to original one
+        if (weapon.tier == Types.Tier.None) {
+            return 0;
+        }
+
+        return weapon.level * getTierDamageMultiplier(weapon.tier);
     }
 
     /// @notice gets the armor HP of a piece of armor
@@ -110,18 +104,12 @@ library CombatLib {
     function getArmorHp(
         Types.CombatSpec memory armor
     ) internal pure returns (uint16) {
-        // TODO: This could be simplified
-        if (armor.tier == Types.Tier.T1)
-            return armor.level * getTierDamageMultiplier(Types.Tier.T1);
-        if (armor.tier == Types.Tier.T2)
-            return armor.level * getTierDamageMultiplier(Types.Tier.T2);
-        if (armor.tier == Types.Tier.T3)
-            return armor.level * getTierDamageMultiplier(Types.Tier.T3);
-        if (armor.tier == Types.Tier.T4)
-            return armor.level * getTierDamageMultiplier(Types.Tier.T4);
-        if (armor.tier == Types.Tier.T5)
-            return armor.level * getTierDamageMultiplier(Types.Tier.T5);
-        return 0;
+        // NOTE: This one is simplified compared to original one
+        if (armor.tier == Types.Tier.None) {
+            return 0;
+        }
+
+        return armor.level * getTierDamageMultiplier(armor.tier);
     }
 
     /// @notice Adjusts the damage dealt based on the elemental compatibility of the weapon and armor types
@@ -330,7 +318,6 @@ library CombatLib {
         return uint8(Math.sqrt(xp));
     }
 
-    // TODO: Make this part of the combat spec
     /// @notice gets the base reward for defeating an entity.
     /// @param spec: the combat spec for the defeated entity
     /// @param adventurerLevel: the level of the adventurer

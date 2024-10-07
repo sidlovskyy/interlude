@@ -22,7 +22,7 @@ const config: HardhatUserConfig = {
   diamondAbi: {
     // This plugin will combine all ABIs from any Smart Contract with `Facet` in the name or path and output it as `InterludeSurvivor.json`
     name: 'InterludeSurvivor',
-    include: ['Facet', 'LibAdventurerActions', 'LibBeastActions', 'LibCommonActions', 'LibItemsActions'],
+    include: ['Facet', 'LibAdventurerActions', 'LibBeastActions', 'LibCommonActions', 'LibItemsActions', 'LibGameEvents'],
     // We explicitly set `strict` to `true` because we want to validate our facets don't accidentally provide overlapping functions
     strict: false,
     // We use our diamond utils to filter some functions we ignore from the combined ABI

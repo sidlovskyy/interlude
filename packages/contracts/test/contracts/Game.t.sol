@@ -1237,7 +1237,7 @@ contract GameTest is DiamondTest {
         uint256 originalCharisma = adventurer.stats.charisma;
 
         // call upgrade_stats with stat upgrades
-        // TODO: test with more than one which is challenging
+        // NOTE: test with more than one which is challenging
         // because we need a multi-level or G20 stat unlocks
         Types.ItemPurchase[] memory shoppingCart = new Types.ItemPurchase[](0);
         Types.Stats memory statUpgrades = Types.Stats({

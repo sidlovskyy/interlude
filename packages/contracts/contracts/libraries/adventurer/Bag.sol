@@ -86,7 +86,7 @@ library BagLib {
     // @param self The instance of the Bag
     // @param adventurer The instance of the Adventurer
     // @param itemId The id of the item to be added
-    // TODO: Adventurer is removed from parameters here
+    // NOTE: Adventurer is removed from parameters here
     function addNewItem(Types.Bag memory bag, uint8 itemId) internal pure {
         Types.Item memory item = ItemLib.newItem(itemId);
         addItem(bag, item);
